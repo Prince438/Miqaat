@@ -1,0 +1,1540 @@
+/* Miqaat: masjid salaah time dashboard. Everything runs locally; nothing is fetched from the internet. */
+(function () {
+'use strict';
+
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const PRAYERS = [
+  { k: 'fajr', en: 'Fajr', ar: 'الفجر' },
+  { k: 'zuhr', en: 'Zuhr', ar: 'الظهر' },
+  { k: 'asr', en: 'Asr', ar: 'العصر' },
+  { k: 'maghrib', en: 'Maghrib', ar: 'المغرب' },
+  { k: 'isha', en: 'Isha', ar: 'العشاء' },
+];
+const HIJRI_MONTHS = ['Muharram', 'Safar', "Rabi' al-Awwal", "Rabi' al-Thani", 'Jumada al-Ula', 'Jumada al-Ukhra', 'Rajab', "Sha'ban", 'Ramadan', 'Shawwal', "Dhul Qa'dah", 'Dhul Hijjah'];
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+const KEY = 'miqaat.settings.v1';
+
+const DEFAULTS = {
+  masjid: { name: 'Masjid', nameAr: '' },
+  loc: { lat: -26.553, lng: 27.944 },
+  source: 'calculated',
+  calc: { method: 'Karachi', madhab: 'Hanafi', fajrAngle: 18, ishaAngle: 18, adjust: { fajr: 0, sunrise: 0, zuhr: 0, asr: 0, maghrib: 0, isha: 0 } },
+  timetable: null,
+  overrides: {},
+  monthLock: {},
+  ownClock: { on: false, offset: 0 },
+  ui: { settings: 'simple' },
+  jamaat: {
+    fajr: { mode: 'offset', time: '05:00', offset: 30 },
+    zuhr: { mode: 'fixed', time: '13:00', offset: 30 },
+    asr: { mode: 'offset', time: '17:00', offset: 20 },
+    maghrib: { mode: 'offset', time: '18:30', offset: 4 },
+    isha: { mode: 'offset', time: '20:00', offset: 20 },
+  },
+  adhaan: {
+    fajr: { mode: 'auto', time: '04:00', offset: 0 }, zuhr: { mode: 'auto', time: '12:15', offset: 0 }, asr: { mode: 'auto', time: '16:45', offset: 0 },
+    maghrib: { mode: 'auto', time: '18:40', offset: 0 }, isha: { mode: 'auto', time: '20:05', offset: 0 },
+  },
+  jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
+  hijri: { adjust: 0, atMaghrib: true, extra30: null },
+  display: { theme: 'emerald', clock: 'astrolabe', h24: true, seconds: true, nightDim: false, depth: true, noticeAnim: 'slide', roll: true, sky: true, shimmer: false, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 100, backOn: true, backOp: 90, backCol: 0, pstyle: 'plate', panim: 'both', pspeed: 'slow', pglow: 'normal' },
+  notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
+  janazah: [],
+  nikah: [],
+  alert: { enabled: true, minutes: 8, chime: true, text: 'Please switch your phone to silent' },
+  notices: ['Open settings with the round button in the corner to add your masjid name, jamaat times and announcements.'],
+  reminders: { builtin: true, custom: [], seconds: 25 },
+};
+
+/* ---------------- settings store ---------------- */
+function merge(base, extra) {
+  if (Array.isArray(base) || base === null || typeof base !== 'object') return extra === undefined ? base : extra;
+  const out = {};
+  for (const k of Object.keys(base)) out[k] = merge(base[k], extra && typeof extra === 'object' ? extra[k] : undefined);
+  return out;
+}
+function load() {
+  try { return merge(DEFAULTS, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return merge(DEFAULTS, {}); }
+}
+let S = load();
+let rev = 0;
+function save() { rev++; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep running with in-memory settings */ } }
+const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
+function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
+
+/* ---------------- time helpers ---------------- */
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const mdKey = d => pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 12);
+function at(day, hm) {
+  if (!hm) return null;
+  const m = /^(\d{1,2}):(\d{2})/.exec(hm); if (!m) return null;
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), +m[1], +m[2], 0);
+}
+function fmt(d) {
+  if (!d) return '–';
+  let h = d.getHours(); const m = pad(d.getMinutes());
+  if (S.display.h24) return pad(h) + ':' + m;
+  h = h % 12 || 12; return h + ':' + m;
+}
+const hoursOf = d => d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+
+/* ---------------- salaah times for a day ---------------- */
+function calculate(day) {
+  const A = window.adhan;
+  const c = new A.Coordinates(+S.loc.lat || 0, +S.loc.lng || 0);
+  const mk = () => {
+    let p;
+    if (S.calc.method === 'Custom' || !A.CalculationMethod[S.calc.method]) {
+      p = A.CalculationMethod.Other(); p.fajrAngle = +S.calc.fajrAngle || 18; p.ishaAngle = +S.calc.ishaAngle || 18;
+    } else p = A.CalculationMethod[S.calc.method]();
+    p.madhab = S.calc.madhab === 'Hanafi' ? A.Madhab.Hanafi : A.Madhab.Shafi;
+    return p;
+  };
+  const p = mk(); const a = S.calc.adjust;
+  p.adjustments = { fajr: +a.fajr || 0, sunrise: +a.sunrise || 0, dhuhr: +a.zuhr || 0, asr: +a.asr || 0, maghrib: +a.maghrib || 0, isha: +a.isha || 0 };
+  const t = new A.PrayerTimes(c, day, p);
+  const p0 = mk(); p0.methodAdjustments = { fajr: 0, sunrise: 0, dhuhr: 0, asr: 0, maghrib: 0, isha: 0 };
+  const plain = new A.PrayerTimes(c, day, p0), noon = plain.dhuhr; // without any minute adjustments: true solar noon and sunset
+  const ok = x => (x instanceof Date && !isNaN(x) ? x : null);
+  return { fajr: ok(t.fajr), sunrise: ok(t.sunrise), zuhr: ok(t.dhuhr), asr: ok(t.asr), maghrib: ok(t.maghrib), isha: ok(t.isha), zawaal: ok(noon), sunset: ok(plain.maghrib) };
+}
+
+const cache = new Map();
+function dayInfo(day, noOverride) {
+  const ck = dayKey(day) + '#' + rev + (noOverride ? 'b' : '');
+  if (cache.has(ck)) return cache.get(ck);
+  if (cache.size > 12) cache.clear();
+  let begins, ttRow = null, note = '';
+  if (S.source === 'timetable') {
+    if (S.timetable) ttRow = S.timetable[mdKey(day)] || (mdKey(day) === '02-29' ? S.timetable['02-28'] : null);
+    if (ttRow) {
+      begins = {};
+      for (const k of ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha', 'zawaal', 'sunset']) begins[k] = at(day, ttRow[k]);
+      if (!begins.sunset) begins.sunset = begins.maghrib;
+    } else note = S.timetable ? 'No timetable entry for this date, so calculated times are shown.' : 'No timetable loaded yet, so calculated times are shown.';
+  }
+  if (!begins) begins = calculate(day);
+  const friday = day.getDay() === 5 && S.jumuah.show;
+  // times changed by hand for this one date, in the Month tab
+  const ov = noOverride ? null : (S.overrides || {})[dayKey(day)];
+  if (ov) for (const k of ['sunrise', 'zawaal', 'sunset']) if (ov[k]) begins[k] = at(day, ov[k]) || begins[k];
+  const jamaat = {}, adhaan = {};
+  for (const { k } of PRAYERS) {
+    // the adhaan: when the salaah time begins, unless the masjid sets its own
+    const a = (S.adhaan || {})[k] || { mode: 'auto' }; let ad = begins[k];
+    if (ttRow && ttRow['a_' + k]) ad = at(day, ttRow['a_' + k]);
+    else if (a.mode === 'fixed') ad = at(day, a.time) || begins[k];
+    else if (a.mode === 'offset' && begins[k]) ad = new Date(begins[k].getTime() + (+a.offset || 0) * 60000);
+    if (k === 'zuhr' && friday) ad = at(day, S.jumuah.adhaan) || ad;
+    if (ov && ov['a_' + k]) ad = at(day, ov['a_' + k]) || ad;
+    adhaan[k] = ad;
+    const j = S.jamaat[k]; let t = null;
+    if (ttRow && ttRow['j_' + k]) t = at(day, ttRow['j_' + k]);
+    else if (j.mode === 'fixed') t = at(day, j.time);
+    else if (ad) t = new Date(ad.getTime() + (+j.offset || 0) * 60000);
+    if (k === 'zuhr' && friday) t = at(day, S.jumuah.salaah) || t;
+    if (ov && ov['j_' + k]) t = at(day, ov['j_' + k]) || t;
+    jamaat[k] = t;
+  }
+  const info = { day, begins, adhaan, jamaat, friday, note };
+  cache.set(ck, info);
+  return info;
+}
+
+/* Which salaah's time it is now, and which jamaat comes next. */
+function status(now) {
+  const today = dayInfo(now), tomorrow = dayInfo(addDays(now, 1)), b = today.begins;
+  let current = null;
+  if (b.fajr && now < b.fajr) current = 'isha';
+  else if (b.sunrise && now < b.sunrise) current = 'fajr';
+  else if (b.zuhr && now < b.zuhr) current = null;
+  else if (b.asr && now < b.asr) current = 'zuhr';
+  else if (b.maghrib && now < b.maghrib) current = 'asr';
+  else if (b.isha && now < b.isha) current = 'maghrib';
+  else current = 'isha';
+  let next = null, running = null;
+  for (const info of [today, tomorrow]) {
+    for (const p of PRAYERS) {
+      const t = info.jamaat[p.k]; if (!t) continue;
+      if (info === today && now >= t && now - t < (+S.alert.minutes || 0) * 60000) running = { p, t, info };
+      if (!next && t > now) next = { p, t, info, isToday: info === today };
+    }
+    if (next) break;
+  }
+  return { today, current, next, running };
+}
+
+/* ---------------- dial ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+function pt(r, h) { const a = (h - 12) / 24 * 2 * Math.PI; return [500 + r * Math.sin(a), 500 - r * Math.cos(a)]; }
+function arc(r, h1, h2) {
+  if (h2 <= h1) h2 += 24;
+  const [x1, y1] = pt(r, h1), [x2, y2] = pt(r, h2);
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${h2 - h1 > 12 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+function el(name, attrs, text) {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  return e;
+}
+function star(R, r, n, rot) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n; const q = i % 2 ? r : R; pts.push((500 + q * Math.sin(a)).toFixed(1) + ',' + (500 - q * Math.cos(a)).toFixed(1)); }
+  return pts.join(' ');
+}
+/* Gradients for the raised metal, domed face and bead. They follow the theme colours and only show when depth is on. */
+function depthDefs(svg) {
+  const d = el('defs', {});
+  d.innerHTML = `
+    <linearGradient id="gMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--metal-pale)"/><stop offset=".35" style="stop-color:var(--metal)"/>
+      <stop offset=".6" style="stop-color:var(--bevel-dark)"/><stop offset=".8" style="stop-color:var(--metal)"/><stop offset="1" style="stop-color:var(--metal-pale)"/>
+    </linearGradient>
+    <radialGradient id="gFace" cx=".38" cy=".3" r=".85">
+      <stop offset="0" style="stop-color:var(--lift)"/><stop offset=".7" style="stop-color:var(--ground)"/><stop offset="1" style="stop-color:var(--ground-deep)"/>
+    </radialGradient>
+    <radialGradient id="gBead" cx=".35" cy=".3" r=".8">
+      <stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:var(--text)"/><stop offset="1" style="stop-color:var(--bevel-dark)"/>
+    </radialGradient>
+    <linearGradient id="gNiche" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" style="stop-color:var(--ground-deep)"/><stop offset=".55" style="stop-color:var(--ground)"/><stop offset="1" style="stop-color:var(--lift)"/>
+    </linearGradient>
+    <linearGradient id="gGloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/>
+    </linearGradient>`;
+  svg.append(d);
+}
+let dialSig = '';
+function drawDial(st, now) {
+  const { today } = st, b = today.begins;
+  const style = S.display.clock;
+  const sig = dayKey(now) + rev + st.current + S.display.h24 + style;
+  if (sig === dialSig) return; dialSig = sig;
+  const svg = $('#dial'); svg.textContent = '';
+  const H = k => (b[k] ? hoursOf(b[k]) : null);
+  document.body.dataset.clock = style;
+  svg.setAttribute('viewBox', style === 'digital' ? '0 0 1000 200' : '0 0 1000 1000');
+  handTurns = null;
+  depthDefs(svg);
+  if (style === 'analogue') return drawAnalogue(svg);
+  if (style === 'arabic') return drawAnalogue(svg, true);
+  if (style === 'horizon') return drawHorizon(svg, st, now);
+  if (style === 'countdown') return drawRing(svg, st);
+  if (style === 'digital') return drawStrip(svg, st, H);
+  if (style === 'mihrab') return drawMihrab(svg, st);
+
+  svg.append(el('circle', { class: 'dp d-face', cx: 500, cy: 500, r: 462 }));
+  // rosette behind the clock, echoing the wall pattern
+  svg.append(el('polygon', { class: 'd-rose', points: star(318, 318 * 0.765, 8, 0) }));
+  svg.append(el('polygon', { class: 'd-rose', points: star(318, 318 * 0.765, 8, Math.PI / 8) }));
+  svg.append(el('circle', { class: 'd-rim', cx: 500, cy: 500, r: 462 }));
+  svg.append(el('circle', { class: 'd-rim', cx: 500, cy: 500, r: 388 }));
+
+  for (let h = 0; h < 24; h++) {
+    const major = h % 6 === 0; const [x1, y1] = pt(462, h), [x2, y2] = pt(major ? 446 : 452, h);
+    svg.append(el('line', { class: 'd-tick' + (major ? ' major' : ''), x1, y1, x2, y2 }));
+    if (h % 2 === 0) {
+      const [x, y] = pt(484, h);
+      svg.append(el('text', { class: 'd-hour', x, y }, S.display.h24 ? pad(h) : String(h % 12 || 12)));
+    }
+  }
+  // daylight and night
+  if (H('sunrise') != null && H('maghrib') != null) {
+    svg.append(el('path', { class: 'd-nightring', d: arc(396, H('maghrib'), H('sunrise')) }));
+    svg.append(el('path', { class: 'd-day', d: arc(396, H('sunrise'), H('maghrib')) }));
+  }
+  // the time of each salaah
+  const spans = [['fajr', 'fajr', 'sunrise'], ['zuhr', 'zuhr', 'asr'], ['asr', 'asr', 'maghrib'], ['maghrib', 'maghrib', 'isha'], ['isha', 'isha', 'fajr']];
+  for (const [k, from, to] of spans) {
+    if (H(from) == null || H(to) == null) continue;
+    svg.append(el('path', { class: 'd-seg' + (st.current === k ? ' now' : ''), d: arc(425, H(from) + 0.04, H(to) - 0.04), style: `stroke:var(--${k})` }));
+  }
+  for (const p of PRAYERS) {
+    const h = H(p.k); if (h == null) continue;
+    const [x1, y1] = pt(404, h), [x2, y2] = pt(446, h);
+    svg.append(el('line', { class: 'd-mark', x1, y1, x2, y2 }));
+    const [x, y] = pt(338, h);
+    const label = p.k === 'zuhr' && today.friday ? "Jumu'ah" : p.en;
+    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x, y }, label));
+    const j = today.jamaat[p.k];
+    if (j) { const [jx, jy] = pt(425, hoursOf(j)); svg.append(el('rect', { class: 'd-jamaat', x: jx - 7, y: jy - 7, width: 14, height: 14, transform: `rotate(45 ${jx} ${jy})` })); }
+  }
+  svg.append(el('circle', { class: 'dp d-bezel', cx: 500, cy: 500, r: 462 }));
+  svg.append(el('circle', { class: 'dp d-groove', cx: 500, cy: 500, r: 406 }));
+  svg.append(el('circle', { class: 'dp d-sheen', cx: 500, cy: 500, r: 438 }));
+  const g = el('g', { id: 'hand' });
+  g.append(el('line', { class: 'd-hand', x1: 500, y1: 500 - 372, x2: 500, y2: 500 - 408 }));
+  g.append(el('circle', { class: 'd-bead', cx: 500, cy: 500 - 425, r: 15 }));
+  svg.append(g);
+  handTurns = null;
+}
+/* A classic 12-hour face with hands. */
+const AR_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const arNum = n => String(n).split('').map(d => AR_DIGITS[+d]).join('');
+function drawAnalogue(svg, arabic) {
+  svg.append(el('circle', { class: 'dp d-face', cx: 500, cy: 500, r: 478 }));
+  svg.append(el('polygon', { class: 'd-rose', points: star(300, 300 * 0.765, 8, 0) }));
+  svg.append(el('polygon', { class: 'd-rose', points: star(300, 300 * 0.765, 8, Math.PI / 8) }));
+  svg.append(el('circle', { class: 'd-rim strong', cx: 500, cy: 500, r: 478 }));
+  svg.append(el('circle', { class: 'd-rim', cx: 500, cy: 500, r: 462 }));
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, sin = Math.sin(a), cos = Math.cos(a);
+    if (i % 5) svg.append(el('line', { class: 'd-tick', x1: 500 + 462 * sin, y1: 500 - 462 * cos, x2: 500 + 448 * sin, y2: 500 - 448 * cos }));
+    else {
+      const x = 500 + 438 * sin, y = 500 - 438 * cos;
+      if (arabic) svg.append(el('polygon', { class: 'a-mark', points: star(16, 16 * 0.62, 8, 0).split(' ').map(q => { const [px, py] = q.split(','); return (+px - 500 + x).toFixed(1) + ',' + (+py - 500 + y).toFixed(1); }).join(' ') }));
+      else svg.append(el('rect', { class: 'a-mark', x: x - 11, y: y - 11, width: 22, height: 22, transform: `rotate(45 ${x} ${y})` }));
+      svg.append(el('text', { class: 'a-num' + (arabic ? ' ar' : ''), x: 500 + 362 * sin, y: 500 - 362 * cos }, arabic ? arNum(i / 5 || 12) : String(i / 5 || 12)));
+    }
+  }
+  svg.append(el('circle', { class: 'dp d-bezel wide', cx: 500, cy: 500, r: 478 }));
+  if (arabic) { // lancet-shaped hands, each ending in a small lozenge
+    svg.append(el('path', { id: 'hH', class: 'a-blade hour', d: 'M500 560L482 500L500 300L488 282L500 250L512 282L500 300L518 500Z' }));
+    svg.append(el('path', { id: 'hM', class: 'a-blade min', d: 'M500 570L488 500L500 180L491 166L500 140L509 166L500 180L512 500Z' }));
+    svg.append(el('line', { id: 'hS', class: 'a-hand sec', x1: 500, y1: 590, x2: 500, y2: 112 }));
+  } else {
+    svg.append(el('line', { id: 'hH', class: 'a-hand hour', x1: 500, y1: 545, x2: 500, y2: 265 }));
+    svg.append(el('line', { id: 'hM', class: 'a-hand min', x1: 500, y1: 555, x2: 500, y2: 140 }));
+    svg.append(el('line', { id: 'hS', class: 'a-hand sec', x1: 500, y1: 590, x2: 500, y2: 112 }));
+  }
+  svg.append(el('circle', { class: 'a-hub', cx: 500, cy: 500, r: 17 }));
+}
+/* The day laid out as a straight band from midnight to midnight, under a large digital clock. */
+function drawStrip(svg, st, H) {
+  const X = h => 20 + h / 24 * 960;
+  svg.append(el('rect', { class: 's-night', x: 20, y: 80, width: 960, height: 40 }));
+  if (H('sunrise') != null && H('maghrib') != null) svg.append(el('rect', { class: 's-day', x: X(H('sunrise')), y: 68, width: X(H('maghrib')) - X(H('sunrise')), height: 5 }));
+  const spans = [['fajr', H('fajr'), H('sunrise')], ['zuhr', H('zuhr'), H('asr')], ['asr', H('asr'), H('maghrib')], ['maghrib', H('maghrib'), H('isha')], ['isha', H('isha'), 24], ['isha', 0, H('fajr')]];
+  for (const [k, a, z] of spans) {
+    if (a == null || z == null || z <= a) continue;
+    svg.append(el('rect', { class: 's-seg' + (st.current === k ? ' now' : ''), x: X(a) + 1.5, y: 80, width: Math.max(0, X(z) - X(a) - 3), height: 40, style: `fill:var(--${k})` }));
+  }
+  for (const p of PRAYERS) {
+    const h = H(p.k); if (h == null) continue;
+    const up = p.k === 'maghrib';
+    svg.append(el('line', { class: 'd-mark', x1: X(h), y1: up ? 58 : 80, x2: X(h), y2: up ? 120 : 138 }));
+    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: X(h), y: up ? 36 : 162 }, p.k === 'zuhr' && st.today.friday ? "Jumu'ah" : p.en));
+    const j = st.today.jamaat[p.k];
+    if (j) { const jx = X(hoursOf(j)); svg.append(el('rect', { class: 'd-jamaat', x: jx - 6, y: 94, width: 12, height: 12, transform: `rotate(45 ${jx} 100)` })); }
+  }
+  svg.append(el('rect', { class: 'dp s-gloss', x: 20, y: 80, width: 960, height: 40 }));
+  const g = el('g', { id: 'hand' });
+  g.append(el('line', { class: 'd-hand', x1: 0, y1: 70, x2: 0, y2: 130 }));
+  g.append(el('circle', { class: 'd-bead', cx: 0, cy: 100, r: 13 }));
+  svg.append(g);
+}
+/* A mihrab arch framing the clock, with one lamp for each salaah of the day. */
+function drawMihrab(svg, st) {
+  svg.append(el('path', { class: 'dp m-niche', d: 'M150 965V480A430 430 0 0 1 500 70A430 430 0 0 1 850 480V965Z' }));
+  svg.append(el('path', { class: 'm-arch', d: 'M150 965V480A430 430 0 0 1 500 70A430 430 0 0 1 850 480V965' }));
+  svg.append(el('path', { class: 'm-arch thin', d: 'M190 965V486A392 392 0 0 1 500 122A392 392 0 0 1 810 486V965' }));
+  svg.append(el('rect', { class: 'm-base', x: 110, y: 960, width: 780, height: 10 }));
+  svg.append(el('polygon', { class: 'm-star', points: star(62, 62 * 0.765, 8, 0).split(' ').map(q => { const [x, y] = q.split(','); return x + ',' + (y - 235).toFixed(1); }).join(' ') }));
+  svg.append(el('circle', { class: 'm-star', cx: 500, cy: 265, r: 22 }));
+  PRAYERS.forEach((p, i) => {
+    const x = 500 + (i - 2) * 96, y = 880;
+    svg.append(el('rect', { class: 'm-lamp' + (st.current === p.k ? ' now' : ''), x: x - 15, y: y - 15, width: 30, height: 30, transform: `rotate(45 ${x} ${y})`, style: `--c:var(--${p.k})` }));
+  });
+}
+/* The sun's path across the sky from sunrise to Maghrib, and the moon's path below the horizon through the night. */
+let hor = null;
+const HX = 500, HY = 520, HR = 400, NR = 105;
+const dayPt = f => [HX - HR * Math.cos(Math.PI * f), HY - HR * Math.sin(Math.PI * f)];
+const nightPt = g => [HX + HR * Math.cos(Math.PI * g), HY + NR * Math.sin(Math.PI * g)];
+function horizonPos(t) {
+  const h = hor; if (!h) return null;
+  if (t >= h.rise && t <= h.set) return { day: true, p: dayPt((t - h.rise) / (h.set - h.rise)) };
+  const [a, b] = t < h.rise ? [h.prevSet, h.rise] : [h.set, h.nextRise];
+  return { day: false, p: nightPt(Math.min(1, Math.max(0, (t - a) / (b - a)))) };
+}
+function drawHorizon(svg, st, now) {
+  const t = st.today.begins, y = dayInfo(addDays(now, -1)).begins, n = dayInfo(addDays(now, 1)).begins;
+  if (!t.sunrise || !t.maghrib) { hor = null; return; }
+  hor = { rise: t.sunrise, set: t.maghrib, prevSet: y.maghrib || new Date(t.sunrise - 12 * 3600e3), nextRise: n.sunrise || new Date(t.maghrib.getTime() + 12 * 3600e3) };
+  const d = el('defs', {});
+  d.innerHTML = `<radialGradient id="gSun"><stop offset="0" stop-color="#fff6d6"/><stop offset=".45" style="stop-color:var(--zuhr)"/><stop offset="1" style="stop-color:var(--zuhr);stop-opacity:0"/></radialGradient>
+    <linearGradient id="gSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--metal-pale);stop-opacity:.16"/><stop offset="1" style="stop-color:var(--metal-pale);stop-opacity:0"/></linearGradient>`;
+  svg.append(d);
+  svg.append(el('path', { class: 'h-dome', d: `M${HX - HR} ${HY}A${HR} ${HR} 0 0 1 ${HX + HR} ${HY}Z` }));
+  svg.append(el('path', { class: 'h-arc', d: `M${HX - HR} ${HY}A${HR} ${HR} 0 0 1 ${HX + HR} ${HY}` }));
+  svg.append(el('path', { class: 'h-arc night', d: `M${HX + HR} ${HY}A${HR} ${NR} 0 0 1 ${HX - HR} ${HY}` }));
+  svg.append(el('line', { class: 'h-ground', x1: 40, y1: HY, x2: 960, y2: HY }));
+  for (const p of PRAYERS) {
+    const tm = t[p.k]; if (!tm) continue;
+    const pos = horizonPos(tm); if (!pos) continue;
+    const [x, yy] = pos.p, out = pos.day ? 1 : -1;
+    const nx = (x - HX) / HR, ny = pos.day ? (yy - HY) / HR : (yy - HY) / NR;
+    const len = Math.hypot(nx, ny) || 1, ox = nx / len, oy = ny / len;
+    svg.append(el('circle', { class: 'h-mark' + (st.current === p.k ? ' now' : ''), cx: x, cy: yy, r: 11, style: `fill:var(--${p.k})` }));
+    let tx = x + ox * (pos.day ? 52 : 40), ty = yy + oy * (pos.day ? 52 : 40);
+    if (p.k === 'maghrib') { tx = x - 10; ty = yy - 44; }
+    if (!pos.day) ty += 12;
+    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: tx, y: ty }, p.k === 'zuhr' && st.today.friday ? "Jumu'ah" : p.en));
+  }
+  const g = el('g', { id: 'hand' });
+  g.append(el('circle', { class: 'h-glow', r: 70 }));
+  g.append(el('circle', { class: 'h-sun', r: 24 }));
+  g.append(el('path', { class: 'h-moon', d: 'M-6 -22A22 22 0 1 0 14 17A17 17 0 1 1 -6 -22Z' }));
+  svg.append(g);
+}
+/* A ring that empties as the next jamaat comes closer, coloured for that salaah. */
+let ring = null;
+function drawRing(svg, st) {
+  const nxt = st.next; ring = null;
+  const C = 2 * Math.PI * 430;
+  svg.append(el('circle', { class: 'r-track', cx: 500, cy: 500, r: 430 }));
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30, major = i % 5 === 0;
+    svg.append(el('line', { class: 'd-tick' + (major ? ' major' : ''), x1: 500 + 470 * Math.sin(a), y1: 500 - 470 * Math.cos(a), x2: 500 + (major ? 452 : 460) * Math.sin(a), y2: 500 - (major ? 452 : 460) * Math.cos(a) }));
+  }
+  if (!nxt) return;
+  // the interval starts at the most recent jamaat before now (or this salaah's beginning, if later)
+  const now = clock(); let start = null;
+  for (const info of [dayInfo(addDays(now, -1)), st.today]) for (const p of PRAYERS) { const j = info.jamaat[p.k], b = info.begins[p.k]; for (const x of [j, b]) if (x && x <= now && (!start || x > start)) start = x; }
+  if (!start || nxt.t - start > 12 * 3600e3) start = new Date(nxt.t - 3 * 3600e3);
+  ring = { start, end: nxt.t, C };
+  svg.append(el('circle', { id: 'ringArc', class: 'r-arc', cx: 500, cy: 500, r: 430, transform: 'rotate(-90 500 500)', style: `stroke:var(--${nxt.p.k});stroke-dasharray:${C.toFixed(1)}` }));
+  const g = el('g', { id: 'ringBead' }); g.append(el('circle', { class: 'd-bead', cx: 500, cy: 70, r: 16 })); svg.append(g);
+}
+let handTurns = null;
+function moveHand(now) {
+  const style = S.display.clock;
+  if (style === 'horizon') {
+    const g = $('#hand'), pos = horizonPos(now); if (!g || !pos) return;
+    g.setAttribute('transform', `translate(${pos.p[0].toFixed(1)} ${pos.p[1].toFixed(1)})`); g.classList.toggle('night', !pos.day);
+    return;
+  }
+  if (style === 'countdown') {
+    const a = document.getElementById('ringArc'); if (!a || !ring) return;
+    const left = Math.min(1, Math.max(0, (ring.end - now) / (ring.end - ring.start)));
+    a.style.strokeDashoffset = (ring.C * (1 - left)).toFixed(1);
+    const b = document.getElementById('ringBead'); if (b) b.setAttribute('transform', `rotate(${(360 * (1 - left)).toFixed(2)} 500 500)`);
+    return;
+  }
+  if (style === 'analogue' || style === 'arabic') {
+    const turn = (id, deg) => { const n = document.getElementById(id); if (n) n.setAttribute('transform', `rotate(${deg.toFixed(2)} 500 500)`); };
+    turn('hH', (hoursOf(now) % 12) * 30); turn('hM', (now.getMinutes() + now.getSeconds() / 60) * 6); turn('hS', now.getSeconds() * 6);
+    const sec = document.getElementById('hS'); if (sec) sec.style.display = S.display.seconds ? '' : 'none';
+    return;
+  }
+  const g = $('#hand'); if (!g) return;
+  if (style === 'digital') { g.style.transform = ''; g.setAttribute('transform', `translate(${(20 + hoursOf(now) / 24 * 960).toFixed(1)} 0)`); return; }
+  const deg = (hoursOf(now) - 12) / 24 * 360;
+  if (handTurns === null) g.style.transition = 'none'; else g.style.transition = '';
+  handTurns = deg;
+  g.style.transformOrigin = '500px 500px';
+  g.style.transform = `rotate(${deg}deg)`;
+}
+
+/* ---------------- dashboard ---------------- */
+function hijriParts(now, st, adj) {
+  let d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  const mag = st.today.begins.maghrib;
+  if (S.hijri.atMaghrib && mag && now >= mag) d = addDays(d, 1);
+  d = addDays(d, adj === undefined ? (+S.hijri.adjust || 0) : adj);
+  const read = dt => {
+    try {
+      const parts = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric' }).formatToParts(dt);
+      const v = t => parseInt((parts.find(p => p.type === t) || {}).value, 10);
+      const m = v('month'), y = v('year'), dd = v('day');
+      return !m || !y || y > 1700 ? null : { d: dd, m, y };
+    } catch (e) { return null; }
+  };
+  const h = read(d), x = S.hijri.extra30;
+  // a month the masjid declared to have 30 days where the calendar has 29: every later date moves back by one
+  if (h && x && (adj === undefined) && (h.y > x.y || (h.y === x.y && h.m > x.m))) {
+    const p = read(addDays(d, -1));
+    if (p && p.d === 29 && p.m === x.m && p.y === x.y) return { d: 30, m: x.m, y: x.y };
+    return p;
+  }
+  return h;
+}
+function hijriText(now, st) { const h = hijriParts(now, st); return h ? h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y : ''; }
+function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
+let rowsSig = '', lastIntro = '';
+/* How far through the current salaah's time we are, for the progress bar on its row. */
+function rowProgress(st, now) {
+  const r = $('#rows .row.now'); if (!r || !st.current) return;
+  const t = st.today.begins, tm = dayInfo(addDays(now, 1)).begins, ye = dayInfo(addDays(now, -1)).begins;
+  let a = t[st.current], z = null;
+  if (st.current === 'fajr') z = t.sunrise;
+  else if (st.current === 'zuhr') z = t.asr;
+  else if (st.current === 'asr') z = t.maghrib;
+  else if (st.current === 'maghrib') z = t.isha;
+  else if (st.current === 'isha') { if (t.fajr && now < t.fajr) { a = ye.isha; z = t.fajr; } else z = tm.fajr; }
+  if (!a || !z || z <= a) return;
+  r.style.setProperty('--p', (Math.min(1, Math.max(0, (now - a) / (z - a))) * 100).toFixed(2) + '%');
+}
+function render() {
+  const now = clock();
+  const st = status(now);
+  const { today } = st;
+
+  document.body.dataset.theme = S.display.theme; patternTile();
+  document.body.dataset.depth = S.display.depth ? 'on' : 'off';
+  document.body.dataset.anim = S.display.noticeAnim || 'slide';
+  const D = S.display, bd = document.body.dataset;
+  bd.pstyle = D.pstyle || 'plate'; bd.panim = D.panim || 'both'; bd.pspeed = D.pspeed || 'slow'; bd.pglow = D.pglow || 'normal';
+  bd.table = D.table || 'rows';
+  document.body.style.setProperty('--backop', D.backOn === false ? 0 : Math.min(100, Math.max(0, D.backOp === undefined ? 90 : +D.backOp)) / 100);
+  document.body.style.setProperty('--backcol', Math.min(100, Math.max(0, +D.backCol || 0)) / 100);
+  document.body.style.setProperty('--colop', Math.min(100, Math.max(10, +D.colOp || 100)) / 100); bd.tdepth = D.tdepth ? 'on' : 'off'; bd.tintro = D.tintro ? 'on' : 'off'; bd.tlight = D.tlight ? 'on' : 'off'; bd.tprog = D.tprog ? 'on' : 'off';
+  document.body.classList.toggle('shimmer', !!S.display.shimmer);
+  livingSky(now);
+  setText($('#mName'), S.masjid.name || 'Masjid');
+  setText($('#mNameAr'), S.masjid.nameAr || '');
+  setText($('#hijri'), hijriText(now, st));
+  setText($('#greg'), now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+
+  // clock
+  const h = S.display.h24 ? pad(now.getHours()) : String(now.getHours() % 12 || 12);
+  const sig = h + pad(now.getMinutes()) + (S.display.seconds ? pad(now.getSeconds()) : '') + S.display.h24;
+  const c = $('#clock');
+  if (c.dataset.sig !== sig) {
+    const prev = (c.dataset.sig || '').split(''), cur = (h + pad(now.getMinutes())).split(''), roll = S.display.roll && prev.length;
+    c.dataset.sig = sig;
+    const off = h.length === 1 && prev.length && (prev.length - 1 - (S.display.seconds ? 2 : 0)) !== cur.length;
+    const b = (x, i) => `<b${roll && !off && prev[i] !== x ? ' class="r"' : ''}>${x}</b>`;
+    c.innerHTML = cur.slice(0, h.length).map((x, i) => b(x, i)).join('') + '<i>:</i>' + cur.slice(h.length).map((x, i) => b(x, i + h.length)).join('') +
+      (S.display.seconds ? `<small${roll ? ' class="r"' : ''}>${pad(now.getSeconds())}</small>` : '');
+  }
+
+  // next jamaat
+  if (st.next) {
+    const name = st.next.p.k === 'zuhr' && st.next.info.friday ? "Jumu'ah" : st.next.p.en;
+    const secs = Math.max(0, Math.round((st.next.t - now) / 1000));
+    setText($('#nextLabel'), name + (name === "Jumu'ah" ? ' salaah in' : ' jamaat in'));
+    setText($('#countdown'), Math.floor(secs / 3600) + ':' + pad(Math.floor(secs / 60) % 60) + ':' + pad(secs % 60));
+    $('#countdown').classList.toggle('soon', secs <= 300);
+  } else { setText($('#nextLabel'), ''); setText($('#countdown'), ''); }
+
+  // table
+  const nextKey = st.next && st.next.isToday ? st.next.p.k : '';
+  // the next thing to happen today, an adhaan or a jamaat; that one time is highlighted
+  let hot = null;
+  for (const p of PRAYERS) for (const [kind, t] of [['a', today.adhaan[p.k]], ['j', today.jamaat[p.k]]]) if (t && t > now && (!hot || t < hot.t)) hot = { k: p.k, kind, t };
+  const hotKey = hot ? hot.k + hot.kind : '';
+  const hp = hijriParts(now, st); const ramadan = !!hp && hp.m === 9;
+  const sig2 = dayKey(now) + rev + st.current + nextKey + hotKey + ramadan;
+  if (sig2 !== rowsSig) {
+    rowsSig = sig2;
+    const introKey = dayKey(now) + st.current + S.display.table, intro = introKey !== lastIntro; lastIntro = introKey;
+    $('#rows').classList.toggle('enter', false); if (intro) { void $('#rows').offsetWidth; $('#rows').classList.add('enter'); }
+    $('#rows').innerHTML = PRAYERS.map((p, i) => {
+      const jum = p.k === 'zuhr' && today.friday, j = today.jamaat[p.k];
+      const past = j && now >= j && st.current !== p.k && nextKey !== p.k && !(st.current === 'isha' && now < (today.begins.fajr || now));
+      return `<div class="row${st.current === p.k ? ' now' : ''}${nextKey === p.k ? ' next' : ''}${past ? ' past' : ''}" style="--c:var(--${p.k});--i:${i}"><i class="shine"></i><i class="prog"></i>
+        <div class="who"><span class="chip"></span><span class="en">${jum ? "Jumu'ah" : p.en}</span><span class="ar" lang="ar" dir="rtl">${jum ? 'الجمعة' : p.ar}</span></div>
+        <div class="t begins${hotKey === p.k + 'a' ? ' hot' : ''}">${fmt(today.adhaan[p.k])}</div><div class="t jam${hotKey === p.k + 'j' ? ' hot' : ''}">${fmt(today.jamaat[p.k])}</div></div>`;
+    }).join('') + (S.jumuah.show && !today.friday
+      ? `<div class="row jum" style="--c:var(--metal);--i:5"><i class="shine"></i><i class="prog"></i>
+        <div class="who"><span class="chip"></span><span class="en">Jumu'ah</span><span class="ar" lang="ar" dir="rtl">الجمعة</span></div>
+        <div class="t begins">${fmt(at(now, S.jumuah.adhaan))}</div><div class="t jam">${fmt(at(now, S.jumuah.salaah))}</div></div>` : '');
+    $('#rows').classList.toggle('six', S.jumuah.show && !today.friday);
+    const b = today.begins;
+    const mi = (label, t, cls) => `<div class="mi${cls ? ' ' + cls : ''}"><span>${label}</span><b>${fmt(t)}</b></div>`;
+    $('#sunBox').innerHTML = ramadan
+      ? mi('Suhoor ends', b.fajr, 'rm') + mi('Iftaar', b.maghrib, 'rm')
+      : mi('Sunrise', b.sunrise) + (b.zawaal ? mi('Zawaal', b.zawaal) : '') + (b.sunset ? mi('Sunset', b.sunset) : '');
+    $('#jumuahBox').innerHTML = S.jumuah.show ? mi("Jumu'ah khutbah", at(now, S.jumuah.khutbah), 'jm') : '';
+    setText($('#sourceNote'), today.note);
+    if (!$('#settings').hidden) settingsLive();
+  }
+  drawDial(st, now);
+  moveHand(now);
+  rowProgress(st, now);
+  clockLive();
+  showAlert(st, now);
+  showBanner(st, now);
+  nightDim(st, now);
+}
+
+/* ---------------- janazah notices ---------------- */
+function janazahWhen(j, now) {
+  let day = '';
+  if (j.date) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(j.date);
+    if (m) {
+      const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d);
+      day = k === dayKey(now) ? 'today' : k === dayKey(addDays(now, 1)) ? 'tomorrow' : 'on ' + d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+  }
+  let time = (j.time || '').trim();
+  const hm = /^(\d{1,2})[:.h](\d{2})$/.exec(time);
+  if (hm) time = 'at ' + fmt(at(now, pad(+hm[1]) + ':' + hm[2]));
+  else if (time) time = time[0].toLowerCase() + time.slice(1);
+  return [day, time].filter(Boolean).join(' ');
+}
+/* A notice stays up until an hour after the janazah (or the end of that day when no clock time is given). With no date it stays until removed. */
+function specialActive(key, now) {
+  const need = SPECIAL[key].need;
+  return (S[key] || []).filter(j => {
+    if (!j || !(j[need] || '').trim()) return false;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(j.date || ''); if (!m) return true;
+    const hm = /^(\d{1,2})[:.h](\d{2})$/.exec((j.time || '').trim());
+    const end = hm ? new Date(+m[1], +m[2] - 1, +m[3], +hm[1] + 1, +hm[2]) : new Date(+m[1], +m[2] - 1, +m[3] + 1);
+    return now < end;
+  });
+}
+/* The dua made for the newly married (Abu Dawud 2130, Tirmidhi 1091). */
+const NIKAH_DUA = 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
+function nikahText(n, now) {
+  const v = k => (n[k] || '').trim();
+  const groom = v('groom') + (v('groomOf') ? ', son of ' + v('groomOf') + ',' : '');
+  const bride = v('bride') ? v('bride') + (v('brideOf') ? ', daughter of ' + v('brideOf') : '') : (v('brideOf') ? 'the daughter of ' + v('brideOf') : '');
+  const title = 'Nikah of ' + (bride ? groom + (v('bride') ? ' and ' : ' to ') + bride : groom.replace(/,$/, ''));
+  const when = janazahWhen(n, now), lines = [];
+  if (when || v('place')) lines.push('Nikah ' + [when, v('place') ? 'at ' + v('place') : ''].filter(Boolean).join(' '));
+  if (v('walimah')) lines.push('Walimah: ' + v('walimah'));
+  if (v('note')) lines.push(v('note'));
+  return { title, lines };
+}
+const SPECIAL = {
+  janazah: { need: 'name', every: 'janazahEvery', ar: () => window.ISTIRJA || '', text: (j, now) => janazahText(j, now), solemn: true },
+  nikah: { need: 'groom', every: 'nikahEvery', ar: () => NIKAH_DUA, text: nikahText, solemn: false },
+};
+function specialEvent(key, entry, when) {
+  const t = SPECIAL[key].text(entry, when);
+  return { kind: key, entry, at: when, ar: SPECIAL[key].ar(), phrase: true, solemn: SPECIAL[key].solemn, c: '', title: t.title, sub: t.lines.join('\n') };
+}
+function janazahText(j, now) {
+  const when = janazahWhen(j, now), place = (j.place || '').trim(), burial = (j.burial || '').trim();
+  const lines = [];
+  const pFrom = (j.pickupPlace || '').trim(); let pTime = (j.pickupTime || '').trim();
+  const phm = /^(\d{1,2})[:.h](\d{2})$/.exec(pTime);
+  if (phm) pTime = 'at ' + fmt(at(now, pad(+phm[1]) + ':' + phm[2])); else if (pTime) pTime = pTime[0].toLowerCase() + pTime.slice(1);
+  if (pFrom || pTime) lines.push('Pickup ' + [pFrom ? 'from ' + pFrom : '', pTime].filter(Boolean).join(' '));
+  if (when || place) lines.push('Janazah salaah ' + [when, place ? 'at ' + place : ''].filter(Boolean).join(' '));
+  if (burial) lines.push('Burial at ' + burial);
+  return { title: 'Janazah of ' + j.name.trim() + ((j.note || '').trim() ? ', ' + j.note.trim() : ''), lines };
+}
+
+/* ---------------- slide-in notices ---------------- */
+const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+function parseTimed(line) {
+  const m = /^(?:([a-z]{3})[a-z]*\s+)?(\d{1,2})[:.](\d{2})\s*\|\s*(.+)$/i.exec(line.trim()); if (!m) return null;
+  const day = m[1] ? DAYS.indexOf(m[1].toLowerCase()) : -1; if (m[1] && day < 0) return null;
+  if (+m[2] > 23 || +m[3] > 59) return null;
+  return { day, hm: pad(+m[2]) + ':' + m[3], text: m[4].trim() };
+}
+/* "12:30, 13:10" -> the times that can be read, and the pieces that cannot. */
+function parseTimes(str) {
+  const ok = [], bad = [];
+  String(str || '').split(/[,;\s]+/).filter(Boolean).forEach(x => {
+    const m = /^(\d{1,2})[:.h](\d{2})$/.exec(x);
+    if (m && +m[1] < 24 && +m[2] < 60) ok.push(pad(+m[1]) + ':' + m[2]); else bad.push(x);
+  });
+  return { ok, bad };
+}
+/* Every notice that has a set time on the given day. Each has a start, an end and a plain name used in overlap warnings. */
+function eventsForDay(day) {
+  const ev = [], t = dayInfo(day), N = S.notify, dur = Math.max(10, +N.seconds || 45) * 1000;
+  const add = e => { if (e.at) { e.end = new Date(e.at.getTime() + (e.len || dur)); ev.push(e); } };
+  for (const p of PRAYERS) {
+    const jum = p.k === 'zuhr' && t.friday, name = jum ? "Jumu'ah" : p.en, ar = jum ? 'الجمعة' : p.ar;
+    const b = t.begins[p.k], j = t.jamaat[p.k];
+    if (N.begins && b) add({ id: 'b' + p.k, kind: 'system', at: b, ar, c: p.k, title: (jum ? 'Zuhr' : p.en) + ' time has begun', sub: j ? (jum ? "Jumu'ah salaah at " : 'Jamaat at ') + fmt(j) : '' });
+    if (+N.before > 0 && j) add({ id: 'j' + p.k, kind: 'system', at: new Date(j - N.before * 60000), ar, c: p.k, title: name + (jum ? ' salaah in ' : ' jamaat in ') + N.before + ' minutes', sub: 'at ' + fmt(j) });
+    if (S.alert.enabled && j) add({ id: 'a' + p.k, kind: 'alert', at: j, len: Math.max(1, +S.alert.minutes || 1) * 60000, title: 'the full-screen ' + name + (jum ? ' salaah' : ' jamaat') + ' notice' });
+  }
+  if (t.friday) add({ id: 'kh', kind: 'system', at: at(day, S.jumuah.khutbah), ar: 'الجمعة', c: 'zuhr', title: "The Jumu'ah khutbah is starting", sub: '' });
+  (N.timed || []).forEach((line, i) => { const x = parseTimed(line); if (x && (x.day < 0 || x.day === day.getDay())) add({ id: 't' + i, kind: 'timed', line: i, at: at(day, x.hm), ar: '', c: '', title: x.text, sub: '' }); });
+  Object.keys(SPECIAL).forEach(key => (S[key] || []).forEach((j, i) => {
+    parseTimes(j && j.showAt).ok.forEach(hm => {
+      const when = at(day, hm); if (!specialActive(key, when).includes(j)) return;
+      add(Object.assign(specialEvent(key, j, when), { id: key + i + hm, sp: key + i, len: panelDur(key) }));
+    });
+  }));
+  return ev;
+}
+/* Notices whose times overlap in the coming week. Whichever starts first stays on screen, so the other is cut short or hidden. */
+function findConflicts() {
+  const out = [], seen = new Set(), base = clock();
+  for (let d = 0; d < 7; d++) {
+    const day = addDays(base, d), ev = eventsForDay(day).sort((x, y) => x.at - y.at);
+    const dayText = d === 0 ? 'today' : d === 1 ? 'tomorrow' : 'on ' + day.toLocaleDateString('en-GB', { weekday: 'long' });
+    for (let i = 0; i < ev.length; i++) for (let k = i + 1; k < ev.length; k++) {
+      const a = ev[i], b = ev[k];
+      if (b.at >= a.end) break;
+      if (a.kind === 'alert' && b.kind === 'alert') continue;
+      const key = a.id + '|' + b.id; if (seen.has(key)) continue; seen.add(key);
+      out.push({ a, b, dayText });
+    }
+  }
+  return out;
+}
+const evName = e => (e.kind === 'alert' ? e.title : '"' + e.title + '"') + ' (' + fmt(e.at) + (e.kind === 'alert' ? ' to ' + fmt(e.end) : '') + ')';
+let bannerShown = '', bannerPreview = 0, previewSpecial = null;
+function showBanner(st, now) {
+  const box = $('#banner'), N = S.notify, dur = Math.max(10, +N.seconds || 45) * 1000;
+  // of the notices due now, the one that started first stays up
+  let e = eventsForDay(now).filter(x => x.kind !== 'alert' && now >= x.at && now < x.end).sort((x, y) => x.at - y.at)[0];
+  if (!e) { // nothing with a set time is due: a regular janazah or nikah slide-in may take the gap
+    for (const key of Object.keys(SPECIAL)) {
+      const list = specialActive(key, now), every = +N[SPECIAL[key].every] || 0;
+      if (!list.length || every < 1) continue;
+      const slot = Math.floor((now.getHours() * 60 + now.getMinutes()) / every);
+      const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, slot * every);
+      if (now - start < (panelDur(key) || dur)) { e = Object.assign(specialEvent(key, list[slot % list.length], now), { id: key + 's' + slot, at: start }); break; }
+    }
+  }
+  if (Date.now() < bannerPreview) {
+    e = { id: 'preview' + bannerPreview, at: now, ar: 'العصر', c: 'asr', title: 'Asr jamaat in 10 minutes', sub: 'at ' + fmt(st.today.jamaat.asr) };
+    if (previewSpecial) e = Object.assign(specialEvent(previewSpecial.key, previewSpecial.entry, now), { id: e.id });
+  }
+  const isPanel = !!e && $('#alert').hidden && (e.kind === 'nikah' || e.kind === 'janazah');
+  nikahPanel(isPanel && e.kind === 'nikah' ? e : null, now);
+  janazahPanel(isPanel && e.kind === 'janazah' ? e : null, now);
+  if (!e || !$('#alert').hidden || isPanel) { box.classList.remove('in'); holdTicker(false); return; }
+  const id = dayKey(now) + e.id;
+  if (bannerShown !== id) {
+    bannerShown = id;
+    box.style.setProperty('--c', e.c ? `var(--${e.c})` : 'var(--metal)');
+    $('#bannerAr').textContent = e.ar; $('#bannerTitle').textContent = e.title; $('#bannerSub').textContent = e.sub;
+    $('#bannerTitle').classList.toggle('small', e.title.length > 60 || !!e.phrase); $('#bannerTitle').classList.toggle('tiny', !!e.phrase && e.title.length > 70);
+    $('#bannerAr').classList.toggle('phrase', !!e.phrase); $('#bannerSub').classList.toggle('two', e.sub.includes('\n')); $('#bannerSub').classList.toggle('three', e.sub.split('\n').length > 2);
+    box.classList.toggle('solemn', !!e.solemn); box.classList.toggle('joy', !!e.phrase && !e.solemn);
+    $('#bannerAr').classList.toggle('longp', (e.ar || '').length > 50);
+    if (S.notify.chime && now - e.at < 15000) chime([[659.25, 0]]);
+  }
+  box.classList.add('in');
+  holdTicker(true);
+}
+/* While a slide-in notice covers the bottom of the screen, the reminder panel steps away and its rotation pauses; it carries on where it left off afterwards. */
+let tkHeld = false, tkDue = 0, tkLeft = 0;
+function holdTicker(on) {
+  if (on === tkHeld) return;
+  tkHeld = on;
+  $('#ticker').classList.toggle('held', on);
+  if (on) { tkLeft = Math.max(0, tkDue - Date.now()); clearTimeout(tkTimer); }
+  else { clearTimeout(tkTimer); const ms = Math.max(6000, tkLeft); tkDue = Date.now() + ms; tkTimer = setTimeout(() => showTicker(true), ms); }
+}
+/* ---------------- nikah panel ---------------- */
+const nikahDur = () => Math.max(10, +S.notify.nikahSeconds || 60) * 1000;
+const panelDur = key => key === 'nikah' ? nikahDur() : key === 'janazah' ? Math.max(10, +S.notify.janazahSeconds || 60) * 1000 : 0;
+/* "2026-11-21" -> Today / Tomorrow / Saturday 21 November; "13:30" -> at 13:30; words are kept as written. */
+function dayWords(iso, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
+  const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d);
+  return k === dayKey(now) ? 'Today' : k === dayKey(addDays(now, 1)) ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+function timeWords(str, now) {
+  const t = (str || '').trim(), hm = /^(\d{1,2})[:.h](\d{2})$/.exec(t);
+  if (hm) return 'at ' + fmt(at(now, pad(+hm[1]) + ':' + hm[2]));
+  return t ? t[0].toUpperCase() + t.slice(1) : '';
+}
+let janazahShown = '';
+function janazahPanel(e, now) {
+  const box = $('#janazahPanel'), on = !!e;
+  document.body.classList.toggle('side-left', on);
+  box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) { janazahShown = ''; return; }
+  const id = dayKey(now) + e.id;
+  if (janazahShown === id) return; janazahShown = id;
+  const j = e.entry || {}, v = k => esc((j[k] || '').trim());
+  const row = (label, lines) => { lines = lines.filter(Boolean); return lines.length ? `<div class="jp-row jp-a"><div class="jp-k">${label}</div>${lines.map(l => `<div class="jp-v">${l}</div>`).join('')}</div>` : ''; };
+  const day = dayWords(j.date, now), time = esc(timeWords(j.time, now));
+  $('#jpBody').innerHTML = `
+    <div class="jp-top">
+      <div class="jp-ar jp-a" lang="ar" dir="rtl">${esc(window.ISTIRJA || '')}</div>
+      <div class="jp-lead jp-a">The janazah of</div>
+      <div class="jp-name jp-a">${v('name')}</div>
+      ${v('note') ? `<div class="jp-note jp-a">${v('note')}</div>` : ''}
+    </div>
+    <div class="jp-rows">
+      ${row('Pickup', [v('pickupPlace') ? 'From ' + v('pickupPlace') : '', esc(timeWords(j.pickupTime, now))])}
+      ${row('Janazah salaah', [[esc(day), day && time ? time[0].toLowerCase() + time.slice(1) : time].filter(Boolean).join(', '), v('place')])}
+      ${row('Burial', [v('burial')])}
+    </div>
+    <div class="jp-bot jp-a">Please remember the deceased and the family in your duas.</div>`;
+  $$('#jpBody .jp-a').forEach((x, i) => x.style.setProperty('--d', (0.8 + i * 0.14).toFixed(2) + 's'));
+  box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
+}
+let nikahShown = '';
+function nikahPanel(e, now) {
+  const box = $('#nikahPanel'), on = !!e;
+  document.body.classList.toggle('side', on);
+  box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) { nikahShown = ''; return; }
+  const id = dayKey(now) + e.id;
+  if (nikahShown === id) return; nikahShown = id;
+  const n = e.entry || {}, v = k => esc((n[k] || '').trim());
+  let date = '';
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(n.date || '');
+  if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d); date = k === dayKey(now) ? 'Today' : k === dayKey(addDays(now, 1)) ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  let time = (n.time || '').trim(); const hm = /^(\d{1,2})[:.h](\d{2})$/.exec(time);
+  if (hm) time = 'at ' + fmt(at(now, pad(+hm[1]) + ':' + hm[2])); else if (time) time = time[0].toUpperCase() + time.slice(1);
+  const bride = v('bride'), brideOf = v('brideOf');
+  const brideHtml = bride ? `<div class="nk-name nk-a">${bride}</div>` + (brideOf ? `<div class="nk-of nk-a">daughter of ${brideOf}</div>` : '')
+    : brideOf ? `<div class="nk-of nk-a">the daughter of</div><div class="nk-name sm nk-a">${brideOf}</div>` : '';
+  $('#nkBody').innerHTML = `
+    <div class="nk-top">
+      <div class="nk-bism nk-a" lang="ar" dir="rtl">${esc(window.BISMILLAH || '')}</div>
+      <div class="nk-lead nk-a">The nikah of</div>
+      <div class="nk-name nk-a">${v('groom')}</div>
+      ${v('groomOf') ? `<div class="nk-of nk-a">son of ${v('groomOf')}</div>` : ''}
+      ${brideHtml ? `<div class="nk-and nk-a"><i></i><span>${bride ? 'and' : 'to'}</span><i></i></div>` + brideHtml : ''}
+    </div>
+    <div class="nk-mid">
+      <svg class="nk-rule nk-a" viewBox="0 0 200 20"><path d="M0 10H78M122 10H200"/><g transform="translate(100 10)"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g></svg>
+      ${date ? `<div class="nk-date nk-a">${esc(date)}</div>` : ''}
+      ${time ? `<div class="nk-time nk-a">${esc(time)}</div>` : ''}
+      ${v('place') ? `<div class="nk-place nk-a">${v('place')}</div>` : ''}
+      ${v('walimah') ? `<div class="nk-wal nk-a"><b>Walimah</b>${v('walimah')}</div>` : ''}
+      ${v('note') ? `<div class="nk-note nk-a">${v('note')}</div>` : ''}
+    </div>
+    <div class="nk-bot">
+      <div class="nk-dua nk-a" lang="ar" dir="rtl">${esc(NIKAH_DUA)}</div>
+      <div class="nk-dua-en nk-a">May Allah bless you, send His blessings upon you, and join you both in goodness.</div>
+    </div>`;
+  $$('#nkBody .nk-a').forEach((x, i) => x.style.setProperty('--d', (0.85 + i * 0.11).toFixed(2) + 's'));
+  drawNikahFrame();
+  box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
+  if (S.notify.chime && now - e.at < 15000) chime([[523.25, 0], [783.99, 0.5]]);
+}
+/* The card's frame: a gold pointed arch with flower sprays, drawn to the panel's real size so the arch keeps its shape. */
+function drawNikahFrame() {
+  const box = $('#nikahPanel'), svg = $('#nkFrame');
+  const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const f = x => x.toFixed(1), tall = H > W;
+  const flower = (x, y, r, rot, d) => {
+    let g = `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><g class="nk-bloom" style="--d:${d}s">`;
+    for (const a of [-58, 58]) g += `<ellipse class="nk-leaf" cx="0" cy="${f(-r * 1.55)}" rx="${f(r * .42)}" ry="${f(r * 1.05)}" transform="rotate(${a + 180})"/>`;
+    for (let i = 0; i < 5; i++) g += `<ellipse class="nk-petal" cx="0" cy="${f(-r * .55)}" rx="${f(r * .42)}" ry="${f(r * .62)}" transform="rotate(${i * 72})"/>`;
+    return g + `<circle class="nk-heart" r="${f(r * .3)}"/></g></g>`;
+  };
+  const bud = (x, y, r, rot, d) => `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})"><g class="nk-bloom" style="--d:${d}s"><ellipse class="nk-leaf" cx="${f(r * 1.1)}" cy="0" rx="${f(r * 1.1)}" ry="${f(r * .4)}"/><circle class="nk-petal" r="${f(r * .62)}"/><circle class="nk-heart" r="${f(r * .22)}"/></g></g>`;
+  const spray = (x, y, r, rot, d, b1 = rot - 35, b2 = rot + 215) => flower(x, y, r, rot, d)
+    + bud(x + Math.cos(b1 * Math.PI / 180) * r * 2.3, y + Math.sin(b1 * Math.PI / 180) * r * 2.3, r * .55, b1, d + .15)
+    + bud(x + Math.cos(b2 * Math.PI / 180) * r * 2.3, y + Math.sin(b2 * Math.PI / 180) * r * 2.3, r * .55, b2, d + .25);
+  let out = `<defs><linearGradient id="nkGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3dc9a"/><stop offset=".3" stop-color="#c9a24b"/><stop offset=".55" stop-color="#8f6a26"/><stop offset=".8" stop-color="#d9b866"/><stop offset="1" stop-color="#f6e3a8"/></linearGradient></defs>`;
+  const m = Math.min(W, H) * .06;
+  if (tall) {
+    const arch = mm => { const span = W - 2 * mm, ab = mm + .866 * span, top = `A${f(span)} ${f(span)} 0 0 1 ${f(W / 2)} ${f(mm)}A${f(span)} ${f(span)} 0 0 1 ${f(W - mm)} ${f(ab)}`;
+      return { ab, top: `M${f(mm)} ${f(ab)}${top}Z`, d: `M${f(mm)} ${f(H - mm)}V${f(ab)}${top}V${f(H - mm)}Z` }; };
+    const a1 = arch(m), a2 = arch(m + W * .028);
+    out += `<path class="nk-span" fill-rule="evenodd" d="M0 0H${W}V${f(a1.ab)}H0Z ${a1.top}"/>`;
+    out += `<path class="nk-line thick" pathLength="1" d="${a1.d}"/><path class="nk-line" pathLength="1" d="${a2.d}"/>`;
+    for (let y = a1.ab + 34; y < H - m - 40; y += 30) out += `<circle class="nk-dot" cx="${f(m + W * .014)}" cy="${f(y)}" r="1.7"/><circle class="nk-dot" cx="${f(W - m - W * .014)}" cy="${f(y)}" r="1.7"/>`;
+    const r = W * .03, sy = m + .1 * H;
+    out += `<g transform="translate(${f(W / 2)} ${f(sy)})"><g class="nk-bloom star" style="--d:1.1s"><rect x="${f(-r)}" y="${f(-r)}" width="${f(2 * r)}" height="${f(2 * r)}"/><rect x="${f(-r)}" y="${f(-r)}" width="${f(2 * r)}" height="${f(2 * r)}" transform="rotate(45)"/><circle r="${f(r * .38)}"/></g></g>`;
+    out += spray(W / 2, m + W * .045, W * .036, 0, 1.5, 28, 152);
+    out += spray(m, a1.ab, W * .03, -20, 1.7) + spray(W - m, a1.ab, W * .03, 200, 1.75);
+    out += spray(m + W * .05, H - m - W * .02, W * .042, -50, 1.9) + spray(W - m - W * .05, H - m - W * .02, W * .042, 230, 1.95);
+  } else {
+    const k = W * .012;
+    out += `<rect class="nk-line thick" pathLength="1" x="${f(m)}" y="${f(m)}" width="${f(W - 2 * m)}" height="${f(H - 2 * m)}" rx="${f(m * .6)}"/><rect class="nk-line" pathLength="1" x="${f(m + k)}" y="${f(m + k)}" width="${f(W - 2 * m - 2 * k)}" height="${f(H - 2 * m - 2 * k)}" rx="${f(m * .4)}"/>`;
+    const r = H * .045;
+    out += spray(m + r, m + r, r, 45, 1.5) + spray(W - m - r, m + r, r, 135, 1.55) + spray(m + r, H - m - r, r, -45, 1.6) + spray(W - m - r, H - m - r, r, 225, 1.65) + spray(W / 2, m, r * .9, 90, 1.7);
+  }
+  svg.innerHTML = out;
+}
+
+/* Living sky: the light over the wall follows the time of day, with faint stars after Isha. */
+let skyBuilt = false;
+function livingSky(now) {
+  const box = $('#sky');
+  if (!S.display.sky) { box.dataset.phase = 'off'; return; }
+  if (!skyBuilt) {
+    skyBuilt = true; let html = '';
+    for (let i = 0; i < 90; i++) {
+      const x = (i * 37.7) % 100, y = (i * 61.3 + (i % 7) * 9) % 72, sz = 1 + (i % 3) * .5;
+      html += `<i style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;width:${sz}px;height:${sz}px;animation-delay:${(i % 11) * .7}s;animation-duration:${4 + (i % 5)}s"></i>`;
+    }
+    box.innerHTML = html;
+  }
+  const b = dayInfo(now).begins; let phase = 'day';
+  if (b.fajr && now < b.fajr) phase = 'night';
+  else if (b.sunrise && now < b.sunrise) phase = 'dawn';
+  else if (b.asr && now >= b.asr && b.maghrib && now < b.maghrib && b.maghrib - now < 75 * 60000) phase = 'late';
+  else if (b.maghrib && now >= b.maghrib && b.isha && now < b.isha) phase = 'dusk';
+  else if (b.isha && now >= b.isha) phase = 'night';
+  if (box.dataset.phase !== phase) box.dataset.phase = phase;
+}
+
+/* Optional: dim the screen through the night, from an hour after Isha jamaat until half an hour before Fajr. */
+function nightDim(st, now) {
+  let on = false;
+  if (S.display.nightDim) {
+    const t = st.today, f = t.begins.fajr, i = t.jamaat.isha || t.begins.isha;
+    if (f && now < f - 30 * 60000) on = true;
+    if (i && now > i.getTime() + 60 * 60000) on = true;
+  }
+  $('#dim').classList.toggle('on', on);
+}
+
+/* ---------------- jamaat notice ---------------- */
+let chimed = '', previewUntil = 0;
+function showAlert(st, now) {
+  const box = $('#alert');
+  let run = S.alert.enabled ? st.running : null;
+  if (Date.now() < previewUntil) run = { p: PRAYERS[2], t: now, info: st.today, preview: true };
+  if (!run) { box.hidden = true; return; }
+  const jum = run.p.k === 'zuhr' && run.info.friday;
+  setText($('#alertAr'), jum ? 'الجمعة' : run.p.ar);
+  setText($('#alertTitle'), jum ? "Jumu'ah salaah" : run.p.en + ' jamaat');
+  setText($('#alertMsg'), S.alert.text || '');
+  setText($('#alertClock'), fmt(now));
+  box.hidden = false;
+  const id = dayKey(now) + run.p.k + (run.preview ? previewUntil : '');
+  if (chimed !== id) { chimed = id; if (S.alert.chime && (run.preview || now - run.t < 15000)) chime(); }
+}
+function chime(notes) {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ctx = new AC();
+    (notes || [[523.25, 0], [659.25, 0.9], [783.99, 1.8]]).forEach(([f, t]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0, ctx.currentTime + t);
+      g.gain.linearRampToValueAtTime(0.28, ctx.currentTime + t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + t + 2.6);
+      o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 2.7);
+    });
+    setTimeout(() => ctx.close(), 6000);
+  } catch (e) { /* no sound device */ }
+}
+
+/* ---------------- announcements and reminders ---------------- */
+let tkIndex = parseInt(new URLSearchParams(location.search).get('tk') || '-1', 10), tkTimer = null;
+function tickerItems() {
+  const notices = (S.notices || []).filter(Boolean).map(t => ({ kind: 'notice', en: t }));
+  { // tell people the day before a fixed jamaat time changes (this happens with a loaded timetable)
+    const n = clock(), a = dayInfo(n), b = dayInfo(addDays(n, 1)), ch = [];
+    for (const p of PRAYERS) {
+      if (p.k === 'zuhr' && (a.friday || b.friday)) continue;
+      const tt = S.source === 'timetable' && S.timetable && (S.timetable[mdKey(n)] || {})['j_' + p.k];
+      if (!tt || !a.jamaat[p.k] || !b.jamaat[p.k]) continue;
+      if (fmt(a.jamaat[p.k]) !== fmt(b.jamaat[p.k])) ch.push(p.en + ' ' + fmt(b.jamaat[p.k]));
+    }
+    if (ch.length) notices.unshift({ kind: 'notice', en: 'Jamaat times from tomorrow: ' + ch.join(', ') });
+  }
+  // one ayah, then one hadith (your own reminders take turns with the ahadith), and so on
+  const builtin = S.reminders.builtin ? (window.REMINDERS || []) : [];
+  const A = builtin.filter(r => r.kind === 'ayah');
+  const H = builtin.filter(r => r.kind === 'hadith').concat((S.reminders.custom || []).filter(Boolean).map(line => { const [en, ref] = line.split('|'); return { kind: 'custom', en: en.trim(), ref: (ref || '').trim() }; }));
+  let rem = [];
+  if (A.length && H.length) for (let i = 0; i < Math.max(A.length, H.length); i++) rem.push(A[i % A.length], H[i % H.length]);
+  else rem = A.concat(H);
+  const jz = []; Object.keys(SPECIAL).forEach(key => specialActive(key, clock()).forEach(j => { const t = SPECIAL[key].text(j, clock()); jz.push({ kind: 'special', ar: SPECIAL[key].ar(), en: t.title, lines: t.lines }); }));
+  const weave = list => { if (!jz.length) return list; const o = []; let k = 0; if (!list.length) return jz; list.forEach((x, i) => { if (i % 2 === 0) o.push(jz[k++ % jz.length]); o.push(x); }); return o; };
+  if (!notices.length) return weave(rem);
+  if (!rem.length) return weave(notices);
+  const out = []; const n = Math.max(notices.length, rem.length);
+  // alternate, starting each cycle of reminders on a different day so the same one is not always first
+  const shift = rem.length % 2 ? clock().getDate() % rem.length : (clock().getDate() % (rem.length / 2)) * 2; // even, so ayah and hadith keep alternating
+  for (let i = 0; i < n; i++) { out.push(notices[i % notices.length]); out.push(rem[(i + shift) % rem.length]); }
+  return weave(out);
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function showTicker(advance) {
+  const items = tickerItems(); const box = $('#ticker');
+  clearTimeout(tkTimer);
+  const ms = Math.max(8, +S.reminders.seconds || 25) * 1000;
+  if (tkHeld) tkLeft = ms; // paused under a notice: start the full time once it is gone
+  else { tkDue = Date.now() + ms; tkTimer = setTimeout(() => showTicker(true), ms); }
+  if (!items.length) { box.innerHTML = ''; return; }
+  if (advance) tkIndex++;
+  if (tkIndex < 0) tkIndex = 0;
+  const it = items[tkIndex % items.length];
+  const paint = () => {
+    box.dataset.kind = it.kind;
+    if (it.kind === 'special') box.innerHTML = `<div class="tk-ar long" lang="ar">${esc(it.ar)}</div><div class="tk-notice jzt">${esc(it.en)}</div><div class="tk-en small">${esc(it.lines.join('. '))}</div>`;
+    else if (it.kind === 'notice') box.innerHTML = `<div class="tk-notice${it.en.length > 110 ? ' small' : ''}">${esc(it.en)}</div>`;
+    else box.innerHTML = (it.ar ? `<div class="tk-ar${it.ar.length > 100 ? ' long' : ''}" lang="ar">${esc(it.ar)}</div>` : '') +
+      `<div class="tk-en${it.ar ? '' : ' solo'}${it.en.length > 120 ? ' small' : ''}">${esc(it.en)}</div>` + (it.ref ? `<div class="tk-ref">${esc(it.ref)}</div>` : '');
+    box.classList.remove('out');
+    // the travelling glint lives inside the panel, so it fades and sweeps with it; its position carries on from where it was
+    const g = document.createElement('i'); g.className = 'glint';
+    const lap = parseFloat(getComputedStyle(document.body).getPropertyValue('--glintT')) || 16;
+    g.style.animationDelay = (-((performance.now() / 1000) % lap)).toFixed(2) + 's';
+    box.append(g);
+    // shrink the text a little at a time until it fits inside the panel, so vowel marks never spill over the edge
+    let fs = 1, fa = 1; box.style.setProperty('--fs', 1); box.style.setProperty('--fa', 1);
+    const over = () => box.scrollHeight > box.clientHeight + 1;
+    while (fa > 0.78 && over()) { fa -= 0.04; box.style.setProperty('--fa', fa.toFixed(2)); } // the Arabic gives way first
+    while (fs > 0.6 && over()) { fs -= 0.04; box.style.setProperty('--fs', fs.toFixed(2)); }
+    if (advance) { box.classList.remove('in'); void box.offsetWidth; box.classList.add('in'); }
+  };
+  if (advance && items.length > 1) { box.classList.add('out'); setTimeout(paint, 600); } else paint();
+}
+
+/* ---------------- timetable files ---------------- */
+function parseCsvLine(line, sep) {
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur); return out.map(s => s.trim());
+}
+function parseDate(s) {
+  s = s.trim().toLowerCase(); let m;
+  if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/.exec(s))) return [+m[2], +m[3]];
+  if ((m = /^(\d{1,2})[-/. ]+([a-z]{3})/.exec(s))) { const i = MONTHS.indexOf(m[2]); return i < 0 ? null : [i + 1, +m[1]]; }
+  if ((m = /^([a-z]{3})[a-z]*[-/. ]+(\d{1,2})/.exec(s))) { const i = MONTHS.indexOf(m[1]); return i < 0 ? null : [i + 1, +m[2]]; }
+  if ((m = /^(\d{1,2})[-/.](\d{1,2})/.exec(s))) { let d = +m[1], mo = +m[2]; if (mo > 12 && d <= 12) [d, mo] = [mo, d]; return [mo, d]; }
+  return null;
+}
+/* Accepts 5:10, 05:10:00, 5.10, 5:10 PM. Afternoon and evening salaah written on a 12-hour clock are moved to the afternoon. */
+function parseTime(s, col) {
+  if (!s) return ''; const m = /^(\d{1,2})[:.h](\d{2})(?::\d{2})?\s*([ap])?/i.exec(s.trim()); if (!m) return null;
+  let h = +m[1]; const mi = +m[2]; if (h > 23 || mi > 59) return null;
+  if (m[3]) { h = h % 12 + (/p/i.test(m[3]) ? 12 : 0); }
+  else if (/asr|maghrib|isha|sunset/.test(col) && h < 12) h += 12;
+  else if (/zuhr/.test(col) && h < 10) h += 12;
+  else if (/zawaal/.test(col) && h < 6) h += 12;
+  return pad(h) + ':' + pad(mi);
+}
+const COLS = [
+  ['date', /^(date|day)/],
+  ['a_fajr', /fajr.*(adh|azaan|azan)/], ['a_zuhr', /(zuhr|dhuhr|zohr|thuhr).*(adh|azaan|azan)/], ['a_asr', /asr.*(adh|azaan|azan)/], ['a_maghrib', /maghrib.*(adh|azaan|azan)/], ['a_isha', /(isha|esha).*(adh|azaan|azan)/],
+  ['j_fajr', /fajr.*(jam|iqa)|(jam|iqa).*fajr/], ['j_zuhr', /(zuhr|dhuhr|zohr|thuhr).*(jam|iqa)|(jam|iqa).*(zuhr|dhuhr|zohr|thuhr)/],
+  ['j_asr', /asr.*(jam|iqa)|(jam|iqa).*asr/], ['j_maghrib', /maghrib.*(jam|iqa)|(jam|iqa).*maghrib/], ['j_isha', /(isha|esha).*(jam|iqa)|(jam|iqa).*(isha|esha)/],
+  ['fajr', /fajr|subh/], ['sunrise', /sunrise|shuruq|ishraq/], ['zawaal', /zawaal|zawal/], ['sunset', /sunset|ghurub/], ['zuhr', /zuhr|dhuhr|zohr|thuhr/], ['asr', /asr/], ['maghrib', /maghrib/], ['isha', /isha|esha/],
+];
+function parseTimetable(text) {
+  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return { error: 'This file is empty.' };
+  const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : (lines[0].includes('\t') ? '\t' : ',');
+  const head = parseCsvLine(lines[0], sep).map(h => h.toLowerCase());
+  const map = head.map(h => { const hit = COLS.find(([, re]) => re.test(h)); return hit ? hit[0] : null; });
+  const need = ['date', 'fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'].filter(k => !map.includes(k));
+  if (need.length) return { error: 'The first row must name the columns. Missing: ' + need.join(', ') + '. Download the template to see the layout.' };
+  const table = {}; const bad = [];
+  lines.slice(1).forEach((line, i) => {
+    const cells = parseCsvLine(line, sep); const row = {}; let md = null, ok = true;
+    map.forEach((k, ci) => {
+      if (!k) return; const v = cells[ci] || '';
+      if (k === 'date') md = parseDate(v);
+      else { const t = parseTime(v, k); if (t === null) ok = false; else if (t) row[k] = t; }
+    });
+    if (!md || md[0] < 1 || md[0] > 12 || md[1] < 1 || md[1] > 31 || !ok || !row.fajr || !row.maghrib) { bad.push(i + 2); return; }
+    table[pad(md[0]) + '-' + pad(md[1])] = row;
+  });
+  return { table, days: Object.keys(table).length, bad };
+}
+function templateCsv() {
+  const y = clock().getFullYear(); const keepSource = S.source; S.source = 'calculated';
+  const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const f = d => (d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '');
+  const rows = ['Date,Fajr,Sunrise,Zuhr,Asr,Maghrib,Isha,Fajr Jamaat,Zuhr Jamaat,Asr Jamaat,Maghrib Jamaat,Isha Jamaat'];
+  for (let d = new Date(y, 0, 1, 12); d.getFullYear() === y; d = addDays(d, 1)) {
+    const b = calculate(d);
+    rows.push([pad(d.getDate()) + ' ' + names[d.getMonth()], f(b.fajr), f(b.sunrise), f(b.zuhr), f(b.asr), f(b.maghrib), f(b.isha), '', '', '', '', ''].join(','));
+  }
+  S.source = keepSource;
+  return rows.join('\r\n');
+}
+/* The Windows app saves a file. The web version cannot start downloads, so it copies the text instead. */
+/* Downloads work in the Windows app and on a normal website; inside a sandboxed preview frame they are blocked, so the text is copied instead. */
+function canDownload() { if (isDesktop) return true; try { return window.self === window.top; } catch (e) { return false; } }
+function download(name, text, type, statusEl) {
+  if (canDownload()) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: type || 'text/plain' })); a.download = name;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    return;
+  }
+  const say = t => { if (statusEl) { statusEl.dataset.fresh = '1'; statusEl.textContent = t; } };
+  const done = () => say('Copied. Paste it into Notepad and save it as ' + name + '.');
+  try { navigator.clipboard.writeText(text).then(done, () => say('Copying was blocked by the browser. This works in the Windows app.')); }
+  catch (e) { say('Copying was blocked by the browser. This works in the Windows app.'); }
+}
+function readFile(input, cb) {
+  const f = input.files[0]; if (!f) return;
+  const r = new FileReader(); r.onload = () => { cb(String(r.result)); input.value = ''; }; r.readAsText(f);
+}
+
+/* ---------------- settings panel ---------------- */
+const isDesktop = !!window.shell;
+const fs = fn => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* full screen refused */ } };
+const shell = window.shell || {
+  toggleFullscreen() { fs(() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())); },
+  leaveFullscreen() { if (document.fullscreenElement) fs(() => document.exitFullscreen()); },
+  getPrefs: async () => ({}), setPrefs() {}, quit() {},
+};
+
+function fillForm() {
+  $$('#settings [data-bind]').forEach(inp => {
+    const v = getPath(S, inp.dataset.bind);
+    if (inp.type === 'checkbox') inp.checked = !!v;
+    else if (inp.type === 'radio') inp.checked = inp.value === v;
+    else if (inp.hasAttribute('data-lines')) inp.value = (v || []).join('\n');
+    else inp.value = v == null ? '' : v;
+  });
+  $('#timeRows').innerHTML = PRAYERS.map(p => `<div class="tcard" data-k="${p.k}">
+    <div class="tc-head"><strong>${p.en}</strong><span class="tc-today"></span></div>
+    <div class="tc-line"><span class="tc-lab">Adhaan</span>
+      <select data-a="${p.k}.mode" aria-label="${p.en} adhaan"><option value="auto">When the salaah time begins</option><option value="offset">Minutes after the time begins</option><option value="fixed">Fixed time</option></select>
+      <input type="time" data-a="${p.k}.time" aria-label="${p.en} adhaan time"><input type="number" min="0" max="120" data-a="${p.k}.offset" aria-label="${p.en} adhaan minutes after the time begins"></div>
+    <div class="tc-line"><span class="tc-lab">Salaah</span>
+      <select data-j="${p.k}.mode" aria-label="${p.en} salaah"><option value="offset">Minutes after the adhaan</option><option value="fixed">Fixed time</option></select>
+      <input type="time" data-j="${p.k}.time" aria-label="${p.en} salaah time"><input type="number" min="0" max="120" data-j="${p.k}.offset" aria-label="${p.en} salaah minutes after the adhaan"></div>
+  </div>`).join('') + `<div class="tcard" data-k="jumuah">
+    <div class="tc-head"><strong>Jumu'ah</strong><span class="tc-today">Fridays</span></div>
+    <div class="tc-line"><span class="tc-lab">Adhaan</span><span class="tc-fixed">Fixed time</span><input type="time" data-bind="jumuah.adhaan" aria-label="Jumu'ah adhaan time"></div>
+    <div class="tc-line"><span class="tc-lab">Salaah</span><span class="tc-fixed">Fixed time</span><input type="time" data-bind="jumuah.salaah" aria-label="Jumu'ah salaah time"></div>
+  </div>`;
+  $$('#timeRows [data-j]').forEach(inp => { inp.value = getPath(S.jamaat, inp.dataset.j); });
+  $$('#timeRows [data-a]').forEach(inp => { inp.value = getPath(S.adhaan, inp.dataset.a); });
+  $$('#timeRows [data-bind]').forEach(inp => { inp.value = getPath(S, inp.dataset.bind) || ''; });
+  janazahForm(); nikahForm(); clockForm(); hijriForm(); applyMode();
+  settingsLive();
+}
+function nikahForm() {
+  const box = $('#nkList'); const list = S.nikah || [];
+  const f = (j, k, label, ph, type) => `<label>${label}<input type="${type || 'text'}" data-jz="${k}" value="${esc(j[k] || '')}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
+  box.innerHTML = list.map((j, i) => `<div class="jz" data-kind="nikah" data-i="${i}">
+    <h4>Groom</h4>
+    <div class="two">${f(j, 'groom', 'Name of the groom')}${f(j, 'groomOf', 'Son of (optional)')}</div>
+    <h4>Bride</h4>
+    <div class="two">${f(j, 'bride', 'Name of the bride (optional)')}${f(j, 'brideOf', 'Daughter of (optional)')}</div>
+    <p class="hint">Leave the bride's name empty to announce her as "the daughter of".</p>
+    <h4>Nikah</h4>
+    <div class="two">${f(j, 'date', 'Date', '', 'date')}${f(j, 'time', 'Time', '14:00 or After Asr')}</div>
+    ${f(j, 'place', 'Where the nikah is')}
+    ${f(j, 'walimah', 'Walimah details (optional)', 'Saturday 19:00 at Roshnee Hall')}
+    ${f(j, 'note', 'Extra line (optional)', 'All are welcome')}
+    <h4>On screen</h4>
+    ${f(j, 'showAt', 'Show this notice at exact times (optional)', '12:30, 13:05')}
+    <p class="status warn jzWarn"></p>
+    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div>`).join('')
+    || '<p class="hint">No nikah notices at the moment.</p>';
+}
+function janazahForm() {
+  const box = $('#jzList'); const list = S.janazah || [];
+  const f = (j, k, label, ph, type) => `<label>${label}<input type="${type || 'text'}" data-jz="${k}" value="${esc(j[k] || '')}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
+  box.innerHTML = list.map((j, i) => `<div class="jz" data-kind="janazah" data-i="${i}">
+    ${f(j, 'name', 'Name of the deceased')}
+    ${f(j, 'note', 'Relation or note (optional)', 'father of Yusuf and Ahmed')}
+    <h4>Pickup</h4>
+    <div class="two">${f(j, 'pickupPlace', 'Pickup from (optional)', '12 Crescent Street, Roshnee')}${f(j, 'pickupTime', 'Pickup time', '13:30 or After Zuhr')}</div>
+    <h4>Janazah salaah</h4>
+    <div class="two">${f(j, 'date', 'Date', '', 'date')}${f(j, 'time', 'Time', '14:00 or After Zuhr')}</div>
+    ${f(j, 'place', 'Where the janazah salaah is')}
+    <h4>Burial</h4>
+    ${f(j, 'burial', 'Burial place (optional)')}
+    <h4>On screen</h4>
+    ${f(j, 'showAt', 'Show this notice at exact times (optional)', '12:30, 13:05')}
+    <p class="status warn jzWarn"></p>
+    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div>`).join('')
+    || '<p class="hint">No janazah notices at the moment.</p>';
+}
+function settingsLive() {
+  if (!$('#timeRows').children.length) return;
+  { const now = clock(), L = lockOf(now), pane = $('[data-pane="times"]');
+    pane.classList.toggle('lockedpane', !!L); $('#timesLock').hidden = !L;
+    if (L) setText($('#timesLockText'), MONTH_NAMES[now.getMonth()] + ' ' + now.getFullYear() + ' follows the Month table, so times can only be changed there. Untick "The dashboard follows this table" in the Month tab to use these settings again. Settings here still apply to months that are not ticked.');
+    $$('[data-pane="times"] input, [data-pane="times"] select, [data-pane="times"] .rowbtns button').forEach(x => { x.disabled = !!L; }); }
+  $('#calcBox').hidden = S.source !== 'calculated';
+  $('#ttBox').hidden = S.source !== 'timetable';
+  $('#customAngles').hidden = S.calc.method !== 'Custom';
+  $$('#themePick button').forEach(b => b.classList.toggle('on', b.dataset.themeV === S.display.theme));
+  $$('#clockPick button').forEach(b => b.classList.toggle('on', b.dataset.clockV === S.display.clock));
+  $('#backSliders').classList.toggle('off', S.display.backOn === false); $$('#backSliders input').forEach(i => { i.disabled = S.display.backOn === false; });
+  setText($('#backColVal'), (+S.display.backCol || 0) === 0 ? 'matches the background' : (+S.display.backCol) + '%');
+  setText($('#backOpVal'), (S.display.backOp === undefined ? 90 : +S.display.backOp) + '%');
+  const cols = ['pillars', 'arches'].includes(S.display.table);
+  $('#colOpBox').hidden = !cols; setText($('#colOpVal'), (+S.display.colOp || 100) + '%');
+  $$('#pstylePick button').forEach(b => b.classList.toggle('on', b.dataset.pstyleV === (S.display.pstyle || 'plate')));
+  $$('#tablePick button').forEach(b => b.classList.toggle('on', b.dataset.tableV === (S.display.table || 'rows')));
+  $$('#animPick button').forEach(b => b.classList.toggle('on', b.dataset.animV === (S.display.noticeAnim || 'slide')));
+  const info = dayInfo(clock());
+  for (const p of PRAYERS) {
+    const fixed = S.jamaat[p.k].mode === 'fixed', am = (S.adhaan[p.k] || {}).mode || 'auto';
+    $(`[data-j="${p.k}.time"]`).hidden = !fixed; $(`[data-j="${p.k}.offset"]`).hidden = fixed;
+    $(`[data-a="${p.k}.time"]`).hidden = am !== 'fixed'; $(`[data-a="${p.k}.offset"]`).hidden = am !== 'offset';
+    const card = $(`.tcard[data-k="${p.k}"]`), bad = [];
+    const tt = S.source === 'timetable' && S.timetable && S.timetable[mdKey(clock())];
+    if (info.adhaan[p.k] && info.begins[p.k] && info.adhaan[p.k] < info.begins[p.k]) bad.push('the adhaan is before the salaah time begins (' + fmt(info.begins[p.k]) + ')');
+    if (info.jamaat[p.k] && info.adhaan[p.k] && info.jamaat[p.k] < info.adhaan[p.k]) bad.push('the salaah is before the adhaan');
+    card.querySelector('.tc-today').textContent = 'Today: adhaan ' + fmt(info.adhaan[p.k]) + ', salaah ' + fmt(info.jamaat[p.k]) + (tt && (tt['a_' + p.k] || tt['j_' + p.k]) ? ' (from timetable)' : '');
+    card.classList.toggle('bad', bad.length > 0);
+    card.dataset.warn = bad.length ? 'Check: ' + bad.join(', and ') + '.' : '';
+  }
+  $('#todayPreview').innerHTML = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'].map(k => `<div>${k[0].toUpperCase() + k.slice(1)}<b>${fmt(info.begins[k])}</b></div>`).join('');
+
+  // overlapping and unreadable notice times
+  const conf = findConflicts(), say = (x, other, day) => evName(x) + ' overlaps with ' + evName(other) + ' ' + day + '.';
+  const badLines = (S.notify.timed || []).map((l, i) => (parseTimed(l) ? '' : 'Line ' + (i + 1) + ' cannot be read. Write the time, then | and the message, for example 15:00 | Madrasah classes begin')).filter(Boolean);
+  const lines = conf.map(c => say(c.b, c.a, c.dayText));
+  const nc = $('#notifyConflicts');
+  nc.classList.toggle('warn', !!(lines.length || badLines.length));
+  nc.textContent = badLines.concat(lines.length ? ['Overlapping notices in the next 7 days. Whichever starts first stays on screen, so the other is cut short or hidden:'].concat(lines.map(l => '• ' + l)) : ['No notices overlap in the next 7 days.']).join('\n');
+  $$('#settings .jz').forEach(card => {
+    const key = card.dataset.kind, i = +card.dataset.i, j = (S[key] || [])[i] || {}, w = [], need = SPECIAL[key].need;
+    const pt = parseTimes(j.showAt);
+    if (pt.bad.length) w.push('Cannot read: ' + pt.bad.join(', ') + '. Write times like 12:30, separated by commas.');
+    if (pt.ok.length && !(j[need] || '').trim()) w.push('Add the name of the ' + (key === 'nikah' ? 'groom' : 'deceased') + ' before this notice can show.');
+    pt.ok.forEach(hm => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(j.date || ''); if (m && (j[need] || '').trim() && !specialActive(key, new Date(+m[1], +m[2] - 1, +m[3], +hm.slice(0, 2), +hm.slice(3))).includes(j)) w.push(hm + ' is after this notice comes down, so it will not show then.'); });
+    conf.forEach(c => { if (c.a.sp === key + i) w.push(say(c.a, c.b, c.dayText)); else if (c.b.sp === key + i) w.push(say(c.b, c.a, c.dayText)); });
+    card.querySelector('.jzWarn').textContent = w.join('\n');
+  });
+  if (!$('#ttStatus').dataset.fresh) setText($('#ttStatus'), S.timetable ? Object.keys(S.timetable).length + ' days loaded.' : 'No timetable loaded.');
+}
+function changed() { save(); rowsSig = ''; dialSig = ''; render(); settingsLive(); showTicker(false); }
+
+/* ---------------- month grid ---------------- */
+const MCOLS = [
+  ['a_fajr', 'Fajr', 'Adhaan'], ['j_fajr', 'Fajr', 'Salaah'], ['sunrise', 'Sun', 'Sunrise'], ['zawaal', 'Sun', 'Zawaal'],
+  ['a_zuhr', 'Zuhr', 'Adhaan'], ['j_zuhr', 'Zuhr', 'Salaah'], ['a_asr', 'Asr', 'Adhaan'], ['j_asr', 'Asr', 'Salaah'],
+  ['sunset', 'Sun', 'Sunset'], ['a_maghrib', 'Maghrib', 'Adhaan'], ['j_maghrib', 'Maghrib', 'Salaah'], ['a_isha', 'Isha', 'Adhaan'], ['j_isha', 'Isha', 'Salaah'],
+];
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+let mView = null;
+const monthKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+const lockOf = d => (S.monthLock || {})[typeof d === 'string' ? d : monthKey(d)];
+const hm24 = d => (d ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : '');
+/* Tick: copy every time the month would use into the table, so nothing else can move it. Untick: remove those copies again. */
+function lockMonth(y, m, on) {
+  const mk = y + '-' + pad(m + 1), days = new Date(y, m + 1, 0).getDate();
+  S.overrides = S.overrides || {}; S.monthLock = S.monthLock || {};
+  if (on) {
+    const filled = {};
+    for (let d = 1; d <= days; d++) {
+      const day = new Date(y, m, d, 12), key = dayKey(day), info = dayInfo(day), ov = S.overrides[key] || (S.overrides[key] = {});
+      MCOLS.forEach(([k]) => { if (!ov[k]) { const v = hm24(mValue(info, k)); if (v) { ov[k] = v; (filled[key] = filled[key] || {})[k] = v; } } });
+    }
+    S.monthLock[mk] = { filled };
+  } else {
+    const L = S.monthLock[mk]; if (!L) return;
+    Object.entries(L.filled || {}).forEach(([key, ks]) => { const ov = S.overrides[key]; if (!ov) return; Object.entries(ks).forEach(([k, v]) => { if (ov[k] === v) delete ov[k]; }); if (!Object.keys(ov).length) delete S.overrides[key]; });
+    delete S.monthLock[mk];
+  }
+}
+function mValue(info, key) {
+  if (key[1] === '_') return (key[0] === 'a' ? info.adhaan : info.jamaat)[key.slice(2)];
+  return info.begins[key];
+}
+function monthGrid(full) {
+  if (!mView) { const n = clock(); mView = { y: n.getFullYear(), m: n.getMonth() }; }
+  const days = new Date(mView.y, mView.m + 1, 0).getDate(), table = $('#mGrid');
+  if (full) {
+    $('#mTitle').textContent = MONTH_NAMES[mView.m] + ' ' + mView.y;
+    $('#mLock').checked = !!lockOf(mView.y + '-' + pad(mView.m + 1));
+    $('#mLockLabel').textContent = 'The dashboard follows this table for all of ' + MONTH_NAMES[mView.m] + ' ' + mView.y;
+    const groups = []; MCOLS.forEach(([, g]) => { const last = groups[groups.length - 1]; if (last && last[0] === g) last[1]++; else groups.push([g, 1]); });
+    let html = '<thead><tr><th rowspan="2">Day</th>' + groups.map(([g, n]) => `<th colspan="${n}" class="g">${g === 'Sun' ? '' : g}</th>`).join('') + '</tr><tr>'
+      + MCOLS.map(([, , l]) => `<th>${l}</th>`).join('') + '</tr></thead><tbody>';
+    html += '<tr class="fill"><td>Every day</td>' + MCOLS.map(([k]) => `<td><input data-fill="${k}" inputmode="numeric" aria-label="Set ${k} for every day"></td>`).join('') + '</tr>';
+    for (let d = 1; d <= days; d++) {
+      const day = new Date(mView.y, mView.m, d, 12), fri = day.getDay() === 5;
+      html += `<tr data-d="${dayKey(day)}"${fri ? ' class="fri"' : ''}><td>${day.toLocaleDateString('en-GB', { weekday: 'short' })} ${d}${fri ? '<small>Jumu\'ah</small>' : ''}</td>`
+        + MCOLS.map(([k]) => `<td><input data-m="${k}" inputmode="numeric" aria-label="${k} on ${dayKey(day)}"></td>`).join('') + '</tr>';
+    }
+    table.innerHTML = html + '</tbody>';
+  }
+  let changedCount = 0;
+  $$('#mGrid tbody tr[data-d]').forEach(tr => {
+    const key = tr.dataset.d, [y, m, d] = key.split('-').map(Number), day = new Date(y, m - 1, d, 12);
+    const base = dayInfo(day), ov = (S.overrides || {})[key] || {}, L = lockOf(key.slice(0, 7)), filled = (L && L.filled && L.filled[key]) || {};
+    tr.querySelectorAll('input[data-m]').forEach(inp => {
+      const k = inp.dataset.m, set = !!ov[k] && ov[k] !== filled[k];
+      inp.classList.toggle('locked', !!ov[k] && !set);
+      inp.placeholder = fmt(mValue(base, k)) === '–' ? '' : fmt(mValue(base, k));
+      if (document.activeElement !== inp) { inp.value = ov[k] ? fmt(at(day, ov[k])) : ''; inp.classList.remove('bad'); }
+      inp.classList.toggle('set', set); if (set) changedCount++;
+    });
+  });
+  const lockedView = !!lockOf(mView.y + '-' + pad(mView.m + 1));
+  $('#mGrid').classList.toggle('locked', lockedView);
+  setText($('#mStatus'), (lockedView ? 'This month follows the table. Times can only be changed here. ' : '')
+    + (changedCount ? changedCount + ' time' + (changedCount === 1 ? '' : 's') + ' changed by hand this month.' : lockedView ? '' : 'Nothing changed by hand this month. Every box shows the time that will be used.'));
+}
+function mSet(key, k, raw) {
+  const v = raw.trim();
+  S.overrides = S.overrides || {};
+  const ov = S.overrides[key] || (S.overrides[key] = {}), L = lockOf(key.slice(0, 7)), keep = L && L.filled && L.filled[key] && L.filled[key][k];
+  if (!v) { if (keep) ov[k] = keep; else delete ov[k]; }
+  else { const t = parseTime(v, k); if (!t) return false; ov[k] = t; }
+  if (!Object.keys(ov).length) delete S.overrides[key];
+  return true;
+}
+function wireMonth() {
+  $('#mPrev').onclick = () => { mView.m--; if (mView.m < 0) { mView.m = 11; mView.y--; } monthGrid(true); };
+  $('#mNext').onclick = () => { mView.m++; if (mView.m > 11) { mView.m = 0; mView.y++; } monthGrid(true); };
+  $('#mGrid').addEventListener('change', e => {
+    const inp = e.target; if (!inp.dataset.m) return;
+    if (!mSet(inp.closest('tr').dataset.d, inp.dataset.m, inp.value)) { inp.classList.add('bad'); setText($('#mStatus'), 'Write times like 13:00 or 1:00 PM.'); return; }
+    inp.classList.remove('bad'); changed(); monthGrid(false);
+  });
+  $('#mGrid').addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || !e.target.matches('input')) return;
+    e.preventDefault();
+    const td = e.target.closest('td'), tr = td.parentElement, i = [...tr.children].indexOf(td), next = tr.nextElementSibling;
+    e.target.dispatchEvent(new Event('change', { bubbles: true }));
+    if (next && next.children[i]) next.children[i].querySelector('input').focus();
+  });
+  $('#mLock').onchange = e => { lockMonth(mView.y, mView.m, e.target.checked); changed(); monthGrid(true); };
+  $('#timesGoMonth').onclick = () => $('[data-tab="month"]').click();
+  $('#mFill').onclick = () => {
+    const fills = $$('#mGrid [data-fill]').filter(i => i.value.trim()); let bad = false;
+    fills.forEach(i => { if (!parseTime(i.value, i.dataset.fill)) { i.classList.add('bad'); bad = true; } });
+    if (bad) { setText($('#mStatus'), 'Write times like 13:00 or 1:00 PM.'); return; }
+    if (!fills.length) { setText($('#mStatus'), 'Type a time in the "Every day" row first, under the column you want to fill.'); return; }
+    $$('#mGrid tbody tr[data-d]').forEach(tr => fills.forEach(i => mSet(tr.dataset.d, i.dataset.fill, i.value)));
+    fills.forEach(i => { i.value = ''; i.classList.remove('bad'); });
+    changed(); monthGrid(false);
+  };
+  let armed = 0;
+  $('#mClear').onclick = e => {
+    if (Date.now() - armed > 4000) { armed = Date.now(); e.target.textContent = 'Click again to clear this month'; setTimeout(() => { e.target.textContent = 'Clear changes for this month'; }, 4000); return; }
+    const mk = mView.y + '-' + pad(mView.m + 1), pre = mk + '-', L = lockOf(mk);
+    Object.keys(S.overrides || {}).forEach(k => { if (k.startsWith(pre)) delete S.overrides[k]; });
+    if (L) Object.entries(L.filled || {}).forEach(([key, ks]) => { S.overrides[key] = Object.assign({}, ks); }); // a followed month goes back to the times it was ticked with
+    e.target.textContent = 'Clear changes for this month'; changed(); monthGrid(false);
+  };
+}
+
+/* ---------------- date and time ---------------- */
+function clockForm() {
+  const on = !!(S.ownClock && S.ownClock.on), now = clock();
+  $('#ownTime').checked = on; $('#ownBox').hidden = !on;
+  $('#ownDate').value = dayKey(now); $('#ownTimeVal').value = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+  setText($('#pcHint'), on ? 'The dashboard is using your own date and time, not this computer\'s clock.' : 'The dashboard follows this computer\'s clock and time zone, so keep Windows set to the correct time, or tick the box above to set your own.');
+}
+function clockLive() {
+  if ($('#settings').hidden) return;
+  const now = clock();
+  setText($('#clockNow'), now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()));
+  setText($('#clockSource'), S.ownClock && S.ownClock.on ? 'Your own date and time' : 'This computer\'s clock');
+}
+function wireClock() {
+  $('#ownTime').onchange = e => {
+    S.ownClock = { on: e.target.checked, offset: e.target.checked ? (+(S.ownClock || {}).offset || 0) : 0 };
+    changed(); clockForm(); clockLive();
+    setText($('#ownStatus'), e.target.checked ? 'Set the date and time below, then press "Set date and time".' : 'Following this computer\'s clock again.');
+  };
+  $('#ownSet').onclick = () => {
+    const d = $('#ownDate').value, t = $('#ownTimeVal').value;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d), hm = /^(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(t);
+    if (!m || !hm) { setText($('#ownStatus'), 'Choose both a date and a time first.'); return; }
+    const want = new Date(+m[1], +m[2] - 1, +m[3], +hm[1], +hm[2], +(hm[3] || 0));
+    S.ownClock = { on: true, offset: want - realNow() };
+    changed(); clockLive(); setText($('#ownStatus'), 'Date and time set. The clock keeps running from here.');
+  };
+  $('#ownNudge').onclick = e => {
+    const n = +e.target.dataset.n; if (!n) return;
+    S.ownClock = { on: true, offset: (+(S.ownClock || {}).offset || 0) + n * 1000 };
+    changed(); clockForm(); clockLive();
+  };
+  $('#ownReset').onclick = () => { S.ownClock = { on: true, offset: 0 }; changed(); clockForm(); clockLive(); setText($('#ownStatus'), 'Matched to this computer\'s clock. Adjust from here if needed.'); };
+}
+
+/* ---------------- Hijri date ---------------- */
+function hijriForm() {
+  const now = clock(), st = { today: dayInfo(now) }, h = hijriParts(now, st);
+  setText($('#hijriNow'), h ? h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y : '–');
+  const adj = +S.hijri.adjust || 0;
+  setText($('#hijriAdj'), adj ? (adj > 0 ? '+' : '') + adj + ' day' + (Math.abs(adj) === 1 ? '' : 's') + ' from the calculated date' : 'The calculated date, no adjustment');
+  if (h && document.activeElement !== $('#hjDay') && document.activeElement !== $('#hjYear')) { $('#hjDay').value = h.d; $('#hjMonth').value = h.m; $('#hjYear').value = h.y; }
+}
+/* Find the adjustment that makes today's Hijri date read as the date chosen. A 30th that the calendar does not have is reached as the day after the 29th. */
+function setHijri(d, m, y, flag) {
+  const now = clock(), st = { today: dayInfo(now) };
+  for (let r = 0; r <= 45; r++) for (const a of r ? [r, -r] : [0]) {
+    const h = hijriParts(now, st, a); if (h && h.d === d && h.m === m && h.y === y) return a;
+  }
+  if (d === 30) for (let r = 0; r <= 45; r++) for (const a of r ? [r, -r] : [0]) {
+    const h = hijriParts(now, st, a); if (h && h.d === 29 && h.m === m && h.y === y) return flag ? { a: a + 1, extra: true } : a + 1;
+  }
+  return null;
+}
+function wireHijri() {
+  $('#hjSet').onclick = () => {
+    const d = +$('#hjDay').value, m = +$('#hjMonth').value, y = +$('#hjYear').value;
+    if (!(d >= 1 && d <= 30) || !(y > 1300 && y < 1700)) { setText($('#hjStatus'), 'Choose a day from 1 to 30 and a year like 1448.'); return; }
+    S.hijri.extra30 = null;
+    let a = setHijri(d, m, y, true);
+    if (a === null) { setText($('#hjStatus'), 'That date is too far from today. Check the month and year.'); return; }
+    if (a.extra) { S.hijri.extra30 = { m, y }; a = a.a; }
+    S.hijri.adjust = a; changed(); hijriForm(); setText($('#hjStatus'), 'Hijri date set. It moves on by itself each day' + (S.hijri.atMaghrib ? ' at Maghrib.' : ' at midnight.'));
+  };
+  $('#hjBack').onclick = () => { S.hijri.adjust = (+S.hijri.adjust || 0) - 1; changed(); hijriForm(); setText($('#hjStatus'), ''); };
+  $('#hjFwd').onclick = () => { S.hijri.adjust = (+S.hijri.adjust || 0) + 1; changed(); hijriForm(); setText($('#hjStatus'), ''); };
+  $('#hjReset').onclick = () => { S.hijri.adjust = 0; S.hijri.extra30 = null; changed(); hijriForm(); setText($('#hjStatus'), 'Back to the calculated date.'); };
+}
+
+/* Simple shows the everyday settings; All settings shows everything. */
+function applyMode() {
+  const simple = (S.ui && S.ui.settings) !== 'all', box = $('#settings');
+  box.classList.toggle('simple', simple);
+  $$('.smode button').forEach(b => b.classList.toggle('on', b.dataset.mode === (simple ? 'simple' : 'all')));
+  const cur = $('#sTabs button.on');
+  if (simple && cur && cur.classList.contains('adv')) $('[data-tab="masjid"]').click();
+}
+
+function openSettings() { fillForm(); $('#settings').hidden = false; shell.getPrefs().then(p => { $('#prefFull').checked = !!(p && p.startFullscreen); $('#prefAuto').checked = !!(p && p.autostart); }); $('#sClose').focus(); }
+function closeSettings() { $('#settings').hidden = true; }
+
+function wire() {
+  $('#gear').onclick = openSettings; $('#sClose').onclick = closeSettings;
+  $('#sTabs').onclick = e => {
+    const t = e.target.dataset.tab; if (!t) return;
+    $$('#sTabs button').forEach(b => b.classList.toggle('on', b === e.target));
+    $$('#settings [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t; });
+    $('#settings').classList.toggle('wide', t === 'month');
+    if (t === 'month') monthGrid(true);
+  };
+  $('#settings').addEventListener('input', e => {
+    const inp = e.target;
+    if (inp.dataset.jz) { const card = inp.closest('.jz'); S[card.dataset.kind][+card.dataset.i][inp.dataset.jz] = inp.value; return changed(); }
+    if (inp.dataset.a) { setPath(S.adhaan, inp.dataset.a, inp.type === 'number' ? (parseFloat(inp.value) || 0) : inp.value); return changed(); }
+    if (inp.dataset.j) { setPath(S.jamaat, inp.dataset.j, inp.type === 'number' ? (parseFloat(inp.value) || 0) : inp.value); return changed(); }
+    const path = inp.dataset.bind; if (!path) return;
+    let v;
+    if (inp.type === 'checkbox') v = inp.checked;
+    else if (inp.type === 'range') v = +inp.value;
+    else if (inp.type === 'radio') { if (!inp.checked) return; v = inp.value; }
+    else if (inp.type === 'number') { v = parseFloat(inp.value); if (isNaN(v)) return; }
+    else if (inp.hasAttribute('data-lines')) v = inp.value.split('\n').map(s => s.trim()).filter(Boolean);
+    else v = inp.value;
+    setPath(S, path, v); changed();
+  });
+  $('#themePick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.theme = b.dataset.themeV; changed(); } };
+  wireMonth(); wireClock(); wireHijri();
+  $('.smode').onclick = e => { const m = e.target.dataset.mode; if (!m) return; S.ui = { settings: m }; save(); applyMode(); };
+  $('#pstylePick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.pstyle = b.dataset.pstyleV; changed(); } };
+  $('#tablePick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.table = b.dataset.tableV; changed(); } };
+  $('#animPick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.noticeAnim = b.dataset.animV; changed(); bannerPreview = Date.now() + 5000; render(); } };
+  $('#clockPick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.clock = b.dataset.clockV; changed(); } };
+  $('#jzAdd').onclick = () => { S.janazah = (S.janazah || []).concat([{ name: '', note: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', burial: '', showAt: '', pickupPlace: '', pickupTime: '' }]); changed(); janazahForm(); const f = $('#jzList .jz:last-child input'); if (f) f.focus(); };
+  $('#nkAdd').onclick = () => { S.nikah = (S.nikah || []).concat([{ groom: '', groomOf: '', bride: '', brideOf: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', walimah: '', note: '', showAt: '' }]); changed(); nikahForm(); const f = $('#nkList .jz:last-child input'); if (f) f.focus(); };
+  const cardClick = e => {
+    const act = e.target.dataset.jzAct; if (!act) return; const card = e.target.closest('.jz'), key = card.dataset.kind, i = +card.dataset.i;
+    if (act === 'remove') { S[key].splice(i, 1); changed(); janazahForm(); nikahForm(); settingsLive(); }
+    else if ((S[key][i][SPECIAL[key].need] || '').trim()) { const ms = key === 'nikah' ? 14000 : 9000; previewSpecial = { key, entry: S[key][i] }; bannerPreview = Date.now() + ms; closeSettings(); render(); setTimeout(() => { previewSpecial = null; openSettings(); $('[data-tab="' + key + '"]').click(); }, ms + 1500); }
+  };
+  $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
+  $('#testBanner').onclick = () => { bannerPreview = Date.now() + 9000; closeSettings(); render(); setTimeout(openSettings, 10500); };
+  $('#testAlert').onclick = () => { previewUntil = Date.now() + 6000; closeSettings(); render(); setTimeout(openSettings, 6200); };
+  $('#prefFull').onchange = e => shell.setPrefs({ startFullscreen: e.target.checked });
+  $('#prefAuto').onchange = e => shell.setPrefs({ autostart: e.target.checked });
+  $('#btnFull').onclick = () => shell.toggleFullscreen();
+  $('#btnQuit').onclick = () => shell.quit();
+
+  const ttMsg = (t, bad) => { const s = $('#ttStatus'); s.dataset.fresh = '1'; s.className = 'status' + (bad ? ' bad' : ''); s.textContent = t; };
+  $('#ttTemplate').onclick = () => download('salaah-timetable.csv', templateCsv(), 'text/csv', $('#ttStatus'));
+  $('#ttLoad').onclick = () => $('#ttFile').click();
+  $('#ttFile').onchange = e => readFile(e.target, text => {
+    const r = parseTimetable(text);
+    if (r.error) return ttMsg(r.error, true);
+    if (!r.days) return ttMsg('No usable rows were found. Dates should look like 01 Jan and times like 05:10.', true);
+    S.timetable = r.table; changed();
+    ttMsg(r.days + ' days loaded.' + (r.days < 365 ? '\nDays that are missing will show calculated times.' : '') + (r.bad.length ? '\nSkipped rows that could not be read: ' + r.bad.slice(0, 12).join(', ') + (r.bad.length > 12 ? ' and more' : '') + '.' : ''), r.bad.length > 0);
+  });
+  $('#ttClear').onclick = () => { S.timetable = null; changed(); ttMsg('Timetable removed.'); };
+
+  $('#bkSave').onclick = () => download('miqaat-settings.json', JSON.stringify(S, null, 1), 'application/json', $('#bkStatus'));
+  $('#bkLoad').onclick = () => $('#bkFile').click();
+  $('#bkFile').onchange = e => readFile(e.target, text => {
+    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.masjid) throw 0; S = merge(DEFAULTS, o); changed(); fillForm(); setText($('#bkStatus'), 'Settings loaded.'); }
+    catch (err) { setText($('#bkStatus'), 'That file is not a Miqaat settings file.'); }
+  });
+  let resetArmed = 0;
+  $('#bkReset').onclick = e => {
+    if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = 'Click again to reset everything'; setTimeout(() => { e.target.textContent = 'Reset all settings'; }, 4000); return; }
+    S = merge(DEFAULTS, {}); changed(); fillForm(); e.target.textContent = 'Reset all settings'; setText($('#bkStatus'), 'All settings reset.');
+  };
+
+  document.addEventListener('keydown', e => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
+    if (e.key === 'F11') { e.preventDefault(); shell.toggleFullscreen(); }
+    else if (e.key === 'Escape') { if (!$('#settings').hidden) closeSettings(); else shell.leaveFullscreen(); }
+    else if (!typing && (e.key === 's' || e.key === 'S' || e.key === 'F2')) { if ($('#settings').hidden) openSettings(); }
+  });
+  let idleT;
+  const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if ($('#settings').hidden) document.body.classList.add('idle'); }, 5000); };
+  document.addEventListener('mousemove', wake); wake();
+}
+
+/* ---------------- layout scaling ---------------- */
+function fit() {
+  const w = innerWidth, h = innerHeight, portrait = h > w * 1.05;
+  document.body.classList.toggle('portrait', portrait);
+  const u = portrait ? Math.min(w / 96, h / 168) : Math.min(w / 160, h / 90);
+  document.documentElement.style.fontSize = u + 'px';
+  if (document.body.classList.contains('side')) drawNikahFrame();
+}
+/* Each theme has its own wall pattern: eight-point stars, twelve-point stars on a lattice of circles, or interlaced petals. */
+const THEME_PATTERN = { emerald: 'khatam', midnight: 'khatam', parchment: 'khatam', alhambra: 'khatam', kiswah: 'hex', madinah: 'hex', iznik: 'petal', samarkand: 'trellis', andalus: 'zellige', plum: 'petal', sahara: 'trellis' };
+let tileKind = '';
+function patternTile() {
+  const kind = THEME_PATTERN[S.display.theme] || 'khatam';
+  if (kind === tileKind) return; tileKind = kind;
+  const poly = (cx, cy, R, r, n) => { const q = []; for (let i = 0; i < n * 2; i++) { const a = i * Math.PI / n; const d = i % 2 ? r : R; q.push((cx + d * Math.sin(a)).toFixed(2) + ',' + (cy - d * Math.cos(a)).toFixed(2)); } return `<polygon points="${q.join(' ')}"/>`; };
+  let w = 120, h = 120, body = '';
+  if (kind === 'khatam') { const R = 60, r = R * Math.SQRT1_2 / Math.cos(Math.PI / 8); body = poly(60, 60, R, r, 8) + poly(60, 60, R * 0.42, r * 0.42, 8); }
+  else if (kind === 'hex') {
+    h = 120 * Math.sqrt(3);
+    for (const [x, y] of [[60, h / 2], [0, 0], [120, 0], [0, h], [120, h]]) body += `<circle cx="${x}" cy="${y.toFixed(2)}" r="60"/>` + poly(x, y, 42, 30, 12);
+  } else if (kind === 'trellis') { // a diamond lattice with a quatrefoil in each opening
+    body = '<path d="M0 60L60 0L120 60L60 120Z"/>';
+    for (const [x, y] of [[60, 60], [0, 0], [120, 0], [0, 120], [120, 120]]) for (const [dx, dy] of [[0, -13], [13, 0], [0, 13], [-13, 0]]) body += `<circle cx="${x + dx}" cy="${y + dy}" r="11"/>`;
+  } else if (kind === 'zellige') { // interlocking eight-point stars joined by crosses
+    for (const [x, y] of [[0, 0], [120, 0], [0, 120], [120, 120], [60, 60]]) { const R = 42, r = R * Math.SQRT1_2 / Math.cos(Math.PI / 8); body += poly(x, y, R, r, 8); }
+    body += '<path d="M60 0V18M60 102V120M0 60H18M102 60H120"/>';
+  } else {
+    for (const [x, y] of [[60, 60], [0, 0], [120, 0], [0, 120], [120, 120]]) body += `<circle cx="${x}" cy="${y}" r="60"/>`;
+    body += poly(60, 60, 14, 14 * 0.6, 4);
+  }
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h.toFixed(2)}"><g fill="none" stroke="#000" stroke-width="1.6">${body}</g></svg>`;
+  const st = document.documentElement.style;
+  st.setProperty('--tile', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  st.setProperty('--tile-size', `12rem ${(12 * h / w).toFixed(3)}rem`);
+}
+
+/* A test hook: ?now=2026-11-16T17:10:00 freezes the clock for checking layouts. */
+const fake = new URLSearchParams(location.search).get('now');
+/* The dashboard's clock: the computer's, or the masjid's own when "Use my own date and time" is ticked (kept as a difference from the computer's clock, so it keeps running). */
+function clock() {
+  if (fake) return new Date(new Date(fake).getTime() + (S.ownClock && S.ownClock.on ? +S.ownClock.offset || 0 : 0));
+  return new Date(Date.now() + (S.ownClock && S.ownClock.on ? +S.ownClock.offset || 0 : 0));
+}
+const realNow = () => (fake ? new Date(fake) : new Date());
+window.__miqaat = { parseTimetable, templateCsv, dayInfo, status, get S() { return S; }, set(p, v) { setPath(S, p, v); changed(); }, openSettings, preview() { previewUntil = Date.now() + 60000; render(); } };
+
+patternTile(); fit(); wire();
+if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownload()) { $('#ttTemplate').textContent = 'Copy template'; $('#bkSave').textContent = 'Copy settings'; } }
+/* On a website, keep a copy of every file so the dashboard still opens and runs with no internet. */
+if (!isDesktop && canDownload() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available here */ }
+}
+{ const q = new URLSearchParams(location.search);
+  if (q.get('theme')) S.display.theme = q.get('theme');
+  if (q.get('clock')) S.display.clock = q.get('clock');
+  if (q.get('anim')) S.display.noticeAnim = q.get('anim');
+  if (q.get('table')) S.display.table = q.get('table');
+  if (q.get('pstyle')) S.display.pstyle = q.get('pstyle');
+  if (q.get('panim')) S.display.panim = q.get('panim');
+  if (q.get('flat')) S.display.tdepth = false;
+  if (q.get('colop')) S.display.colOp = +q.get('colop');
+  if (q.get('backop')) S.display.backOp = +q.get('backop');
+  if (q.get('backoff')) S.display.backOn = false;
+  if (q.get('backcol')) S.display.backCol = +q.get('backcol');
+  if (q.get('shimmer')) S.display.shimmer = true;
+  if (q.get('demo')) { S.masjid.name = 'Masjid an-Noor'; S.masjid.nameAr = 'مسجد النور'; }
+  if (q.get('lock')) setTimeout(() => { lockMonth(2026, 10, true); S.overrides['2026-11-18'] = Object.assign(S.overrides['2026-11-18'] || {}, { j_asr: '17:15' }); changed(); if ($('[data-tab="' + (q.get('panel') || 'month') + '"]')) $('[data-tab="' + (q.get('panel') || 'month') + '"]').click(); }, 120);
+  if (q.get('hadj')) S.hijri.adjust = +q.get('hadj');
+  if (q.get('nonotice')) S.notices = [];
+  if (q.get('mode')) S.ui = { settings: q.get('mode') };
+  if (q.get('own')) S.ownClock = { on: true, offset: 35 * 60000 };
+  if (q.get('ov')) S.overrides = { '2026-11-20': { j_zuhr: '13:20' }, '2026-11-16': { a_asr: '16:50', j_asr: '17:10' }, '2026-11-17': { j_maghrib: '18:45' } };
+  if (q.get('panel')) setTimeout(() => { openSettings(); const b = document.querySelector('[data-tab="' + q.get('panel') + '"]'); if (b) b.click(); }, 50);
+  if (q.get('alert')) previewUntil = Date.now() + 60000;
+  if (q.get('banner')) bannerPreview = Date.now() + 60000;
+  if (q.get('jz')) S.janazah = [{ name: 'Hajee Ebrahim Moosa', note: 'father of Yusuf and Ahmed', date: '2026-11-16', time: 'After Zuhr', place: 'Masjid an-Noor', burial: 'Roshnee Cemetery', pickupPlace: q.get('pick') ? '12 Crescent Street, Roshnee' : '', pickupTime: q.get('pick') || '', showAt: q.get('jz') === '1' ? '' : q.get('jz') }];
+  if (q.get('jzp') && S.janazah.length) { previewSpecial = { key: 'janazah', entry: S.janazah[0] }; bannerPreview = Date.now() + 60000; }
+  if (q.get('nk')) { S.nikah = [{ groom: 'Muhammad Patel', groomOf: 'Yusuf Patel', bride: '', brideOf: 'Ismail Kajee', date: '2026-11-21', time: 'After Asr', place: 'Masjid an-Noor', walimah: 'Sunday 13:00 at Roshnee Hall', note: '', showAt: '' }]; if (q.get('nk') === 'p') { previewSpecial = { key: 'nikah', entry: S.nikah[0] }; bannerPreview = Date.now() + 60000; } }
+  if (q.get('adh')) { S.adhaan.zuhr = { mode: 'fixed', time: '12:15', offset: 0 }; S.adhaan.asr = { mode: 'offset', time: '', offset: 10 }; S.jamaat.zuhr = { mode: 'fixed', time: '12:10', offset: 0 }; }
+  if (q.get('timed')) S.notify.timed = q.get('timed').split('~'); }
+render(); showTicker(false);
+addEventListener('resize', fit);
+setInterval(render, 500);
+})();
