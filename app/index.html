@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miqaat</title>
+<meta name="description" content="Masjid salaah time dashboard">
+<meta name="theme-color" content="#0b2a24">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="emerald">
+
+<div id="wall"></div>
+<div id="sky" data-phase="off"></div>
+<div id="stage">
+  <header class="top">
+    <div class="masjid">
+      <h1 id="mName"></h1>
+      <span id="mNameAr" lang="ar" dir="rtl"></span>
+    </div>
+    <div class="dates">
+      <div id="hijri"></div>
+      <div id="greg"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="dialwrap">
+      <div class="dial">
+        <svg id="dial" viewBox="0 0 1000 1000" role="img" aria-label="Today's salaah times around a 24 hour dial"></svg>
+        <div class="core">
+          <div id="clock" aria-live="off"></div>
+          <div id="nextLabel"></div>
+          <div id="countdown"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="times">
+      <div class="thead"><span></span><span>Adhaan</span><span>Jamaat</span></div>
+      <div id="rows"></div>
+      <div class="minor">
+        <div id="sunBox"></div>
+        <div id="jumuahBox"></div>
+      </div>
+      <div id="sourceNote"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="rule"><svg viewBox="-12 -12 24 24"><path d="M0-11 3.2-7.8H7.8V-3.2L11 0 7.8 3.2V7.8H3.2L0 11-3.2 7.8H-7.8V3.2L-11 0-7.8-3.2V-7.8H-3.2Z"/></svg></div>
+    <div id="ticker"></div>
+  </footer>
+</div>
+
+<aside id="janazahPanel" aria-live="polite" aria-hidden="true">
+  <div class="jp-body" id="jpBody"></div>
+</aside>
+<aside id="nikahPanel" aria-live="polite" aria-hidden="true">
+  <svg id="nkFrame" aria-hidden="true"></svg>
+  <div class="nk-body" id="nkBody"></div>
+</aside>
+
+<div id="banner" aria-live="polite">
+  <div id="bannerAr" lang="ar" dir="rtl"></div>
+  <div class="banner-text"><div id="bannerTitle"></div><div id="bannerSub"></div></div>
+</div>
+<div id="dim"></div>
+
+<div id="alert" hidden>
+  <div class="alert-in">
+    <div id="alertAr" lang="ar" dir="rtl"></div>
+    <div id="alertTitle"></div>
+    <div id="alertMsg"></div>
+    <div id="alertClock"></div>
+  </div>
+</div>
+
+<button id="gear" title="Settings (S)" aria-label="Open settings">&#9881;</button>
+
+<aside id="settings" hidden aria-label="Settings">
+  <div class="s-head">
+    <h2>Settings</h2>
+    <div class="smode" role="group" aria-label="Which settings to show"><button data-mode="simple">Simple</button><button data-mode="all">All settings</button></div>
+    <button id="sClose" class="btn">Close</button>
+  </div>
+  <nav class="s-tabs" id="sTabs">
+    <button data-tab="masjid" class="on">General</button>
+    <button data-tab="times">Salaah times</button>
+    <button class="adv" data-tab="month">Month</button>
+    <button data-tab="jamaat">Jumu'ah and alerts</button>
+    <button data-tab="display">Display</button>
+    <button data-tab="messages">Messages</button>
+    <button data-tab="janazah">Janazah</button>
+    <button data-tab="nikah">Nikah</button>
+    <button class="adv" data-tab="backup">Backup</button>
+  </nav>
+
+  <div class="s-body">
+    <p class="smode-note">Showing the everyday settings. Choose <b>All settings</b> at the top to see everything.</p>
+    <section data-pane="masjid">
+      <label>Masjid name<input type="text" data-bind="masjid.name"></label>
+      <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>
+      <h3>Location</h3>
+      <p class="hint">Used to calculate the beginning times. Right-click the masjid in Google Maps to copy its latitude and longitude. South is a negative latitude.</p>
+      <div class="two">
+        <label>Latitude<input type="number" step="0.0001" data-bind="loc.lat"></label>
+        <label>Longitude<input type="number" step="0.0001" data-bind="loc.lng"></label>
+      </div>
+
+      <h3 class="adv">Date and time</h3>
+      <div class="clocknow adv"><span id="clockSource"></span><b id="clockNow"></b></div>
+      <label class="check adv"><input type="checkbox" id="ownTime">Use my own date and time instead of this computer's clock</label>
+      <div class="adv" id="ownBox" hidden>
+        <div class="two">
+          <label>Date<input type="date" id="ownDate"></label>
+          <label>Time<input type="time" step="1" id="ownTimeVal"></label>
+        </div>
+        <div class="rowbtns"><button class="btn primary" id="ownSet">Set date and time</button><button class="btn" id="ownReset">Match this computer's clock</button></div>
+        <p class="hint">Small corrections:</p>
+        <div class="rowbtns" id="ownNudge">
+          <button class="btn" data-n="-3600">1 hour back</button><button class="btn" data-n="-60">1 minute back</button><button class="btn" data-n="-1">1 second back</button>
+          <button class="btn" data-n="1">1 second forward</button><button class="btn" data-n="60">1 minute forward</button><button class="btn" data-n="3600">1 hour forward</button>
+        </div>
+        <p class="hint">The clock keeps running from the time you set, even after the app is closed and opened again. Untick the box to follow this computer's clock again.</p>
+      </div>
+      <p id="ownStatus" class="status adv"></p>
+      <p class="hint adv" id="pcHint"></p>
+
+      <h3>Hijri date</h3>
+      <div class="clocknow"><span id="hijriAdj"></span><b id="hijriNow"></b></div>
+      <div class="rowbtns"><button class="btn" id="hjBack">1 day back</button><button class="btn" id="hjFwd">1 day forward</button><button class="btn" id="hjReset">Use the calculated date</button></div>
+      <p class="hint adv">Or set today's Hijri date exactly, for example after the moon sighting is announced:</p>
+      <div class="hjrow adv">
+        <label>Day<input type="number" min="1" max="30" id="hjDay"></label>
+        <label>Month<select id="hjMonth"><option value="1">Muharram</option><option value="2">Safar</option><option value="3">Rabi' al-Awwal</option><option value="4">Rabi' al-Thani</option><option value="5">Jumada al-Ula</option><option value="6">Jumada al-Ukhra</option><option value="7">Rajab</option><option value="8">Sha'ban</option><option value="9">Ramadan</option><option value="10">Shawwal</option><option value="11">Dhul Qa'dah</option><option value="12">Dhul Hijjah</option></select></label>
+        <label>Year<input type="number" min="1400" max="1600" id="hjYear"></label>
+      </div>
+      <div class="rowbtns adv"><button class="btn primary" id="hjSet">Set Hijri date</button></div>
+      <p id="hjStatus" class="status adv"></p>
+      <label class="check adv"><input type="checkbox" data-bind="hijri.atMaghrib">New Hijri date starts at Maghrib</label>
+      <p class="hint">The Hijri date is calculated from the Umm al-Qura calendar, so adjust it to match your local moon sighting. Once set, it moves on by itself each day.</p>
+    </section>
+
+    <section data-pane="times" hidden>
+      <div class="locknote" id="timesLock" hidden><p id="timesLockText"></p><button class="btn primary" id="timesGoMonth">Go to the Month table</button></div>
+      <h3 class="adv">Where beginning times come from</h3>
+      <label class="radio adv"><input type="radio" name="src" value="calculated" data-bind="source">Calculate from the masjid's location</label>
+      <label class="radio adv"><input type="radio" name="src" value="timetable" data-bind="source">Use the masjid's own timetable</label>
+
+      <div id="calcBox">
+        <h3>Calculation</h3>
+        <div class="two">
+          <label>Method
+            <select data-bind="calc.method">
+              <option value="Karachi">Karachi (18° / 18°)</option>
+              <option value="MuslimWorldLeague">Muslim World League (18° / 17°)</option>
+              <option value="Egyptian">Egyptian (19.5° / 17.5°)</option>
+              <option value="UmmAlQura">Umm al-Qura, Makkah</option>
+              <option value="MoonsightingCommittee">Moonsighting Committee</option>
+              <option value="NorthAmerica">ISNA (15° / 15°)</option>
+              <option value="Dubai">Dubai</option>
+              <option value="Kuwait">Kuwait</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Singapore">Singapore</option>
+              <option value="Turkey">Turkey (Diyanet)</option>
+              <option value="Custom">Custom angles</option>
+            </select>
+          </label>
+          <label>Asr
+            <select data-bind="calc.madhab">
+              <option value="Hanafi">Hanafi (later Asr)</option>
+              <option value="Shafi">Shafi'i, Maliki, Hanbali</option>
+            </select>
+          </label>
+        </div>
+        <div class="two adv" id="customAngles">
+          <label>Fajr angle<input type="number" step="0.5" data-bind="calc.fajrAngle"></label>
+          <label>Isha angle<input type="number" step="0.5" data-bind="calc.ishaAngle"></label>
+        </div>
+        <h3 class="adv">Fine-tune in minutes</h3>
+        <p class="hint adv">Add or subtract minutes so the times match your masjid's printed timetable.</p>
+        <div class="six adv">
+          <label>Fajr<input type="number" step="1" data-bind="calc.adjust.fajr"></label>
+          <label>Sunrise<input type="number" step="1" data-bind="calc.adjust.sunrise"></label>
+          <label>Zuhr<input type="number" step="1" data-bind="calc.adjust.zuhr"></label>
+          <label>Asr<input type="number" step="1" data-bind="calc.adjust.asr"></label>
+          <label>Maghrib<input type="number" step="1" data-bind="calc.adjust.maghrib"></label>
+          <label>Isha<input type="number" step="1" data-bind="calc.adjust.isha"></label>
+        </div>
+      </div>
+
+      <div class="adv" id="ttBox">
+        <h3>Masjid timetable</h3>
+        <p class="hint">Download the template, which opens in Excel and is already filled with calculated times for every day of the year. Change the times to match your masjid's timetable, save it as CSV, then load it here. The same timetable repeats every year. Jamaat columns are optional.</p>
+        <div class="rowbtns">
+          <button class="btn" id="ttTemplate">Download template</button>
+          <button class="btn primary" id="ttLoad">Load timetable file</button>
+          <button class="btn" id="ttClear">Remove timetable</button>
+          <input type="file" id="ttFile" accept=".csv,.txt" hidden>
+        </div>
+        <p id="ttStatus" class="status"></p>
+      </div>
+
+      <h3>Adhaan and salaah times</h3>
+      <p class="hint">Set each adhaan and salaah here. The adhaan can follow the salaah time as it changes through the year, sit a few minutes after it, or be a fixed time. The salaah can be a fixed time or a number of minutes after the adhaan.</p>
+      <div id="timeRows"></div>
+      <h3>When each salaah time begins today</h3>
+      <div id="todayPreview" class="preview"></div>
+    </section>
+
+    <section data-pane="month" hidden>
+      <div class="mbar">
+        <button class="btn" id="mPrev">Previous month</button>
+        <h3 id="mTitle"></h3>
+        <button class="btn" id="mNext">Next month</button>
+      </div>
+      <label class="check mlock"><input type="checkbox" id="mLock"><span><b id="mLockLabel"></b><small>When ticked, every time for this month is fixed to the table below. Calculations and the Salaah times settings no longer change it, and times can only be adjusted here. Untick to go back.</small></span></label>
+      <p class="hint">Type a time to change it for that day only. Empty boxes show, in grey, the time that will be used. Times you change are highlighted. Empty a box to undo your change: it goes back to the usual time, or, when the month is ticked, to the time it had when you ticked it. Press Enter to move down to the next day.</p>
+      <p class="hint">To set a whole column at once, type a time in the "Every day" row and press Fill.</p>
+      <div class="rowbtns"><button class="btn primary" id="mFill">Fill every day from the "Every day" row</button><button class="btn danger" id="mClear">Clear changes for this month</button></div>
+      <p id="mStatus" class="status"></p>
+      <div class="mwrap"><table id="mGrid"></table></div>
+    </section>
+
+    <section data-pane="jamaat" hidden>
+      <h3>Jumu'ah</h3>
+      <label class="check"><input type="checkbox" data-bind="jumuah.show">Show Jumu'ah times</label>
+      <label>Khutbah<input type="time" data-bind="jumuah.khutbah"></label>
+      <p class="hint">The Jumu'ah adhaan and salaah times are set in the Salaah times tab. Jumu'ah has its own row under Isha, and on Fridays it takes the place of Zuhr.</p>
+      <h3>When jamaat starts</h3>
+      <label class="check"><input type="checkbox" data-bind="alert.enabled">Show a full-screen notice</label>
+      <div class="two adv">
+        <label>Keep it up for (minutes)<input type="number" min="1" max="30" data-bind="alert.minutes"></label>
+        <label class="check"><input type="checkbox" data-bind="alert.chime">Play a soft chime</label>
+      </div>
+      <label>Notice text<input type="text" data-bind="alert.text"></label>
+      <div class="rowbtns"><button class="btn" id="testAlert">Preview the notice</button></div>
+    </section>
+
+    <section data-pane="display" hidden>
+      <h3>Theme</h3>
+      <div class="themes" id="themePick">
+        <button data-theme-v="emerald"><i style="background:#0b2a24;border-color:#c9a24b"></i>Emerald and brass</button>
+        <button data-theme-v="midnight"><i style="background:#0e1c36;border-color:#d08a5b"></i>Midnight and copper</button>
+        <button data-theme-v="kiswah"><i style="background:#131210;border-color:#c8a24a"></i>Kiswah black and gold</button>
+        <button data-theme-v="alhambra"><i style="background:#6e2a1e;border-color:#e2b867"></i>Alhambra terracotta</button>
+        <button data-theme-v="parchment"><i style="background:#eadfc4;border-color:#1f5b4a"></i>Parchment and ink</button>
+        <button data-theme-v="iznik"><i style="background:#f3f6f8;border-color:#1b4f9c"></i>Iznik white and cobalt</button>
+        <button data-theme-v="madinah"><i style="background:#edf0ec;border-color:#0f6b4f"></i>Madinah marble and green</button>
+        <button data-theme-v="samarkand"><i style="background:#0d3a42;border-color:#e3c06b"></i>Samarkand turquoise</button>
+        <button data-theme-v="andalus"><i style="background:#2b311f;border-color:#e0a63a"></i>Andalus olive and saffron</button>
+        <button data-theme-v="plum"><i style="background:#2c1730;border-color:#dba68e"></i>Ottoman plum and rose gold</button>
+        <button data-theme-v="sahara"><i style="background:#ead7b7;border-color:#7a3f1d"></i>Sahara sand and henna</button>
+      </div>
+      <h3>Clock style</h3>
+      <div class="themes" id="clockPick">
+        <button data-clock-v="astrolabe">Astrolabe<small>24-hour dial with each salaah's time around the rim</small></button>
+        <button data-clock-v="analogue">Analogue<small>Classic clock face with hands</small></button>
+        <button data-clock-v="digital">Digital<small>Large numbers above a band showing the whole day</small></button>
+        <button data-clock-v="mihrab">Mihrab<small>The clock framed in an arch, with a lamp for each salaah</small></button>
+        <button data-clock-v="arabic">Arabic numerals<small>Clock face with ١ to ١٢, star markers and lancet hands</small></button>
+        <button data-clock-v="horizon">Sun path<small>The sun crosses the sky from sunrise to sunset; the moon moves below the horizon at night</small></button>
+        <button data-clock-v="countdown">Countdown ring<small>A ring that empties as the next jamaat comes closer</small></button>
+      </div>
+      <h3>Clock</h3>
+      <label class="check"><input type="checkbox" data-bind="display.h24">24-hour times</label>
+      <label class="check"><input type="checkbox" data-bind="display.seconds">Show seconds</label>
+      <h3>Salaah times panel</h3>
+      <div class="themes" id="tablePick">
+        <button data-table-v="rows">Classic rows<small>A table with adhaan and jamaat side by side</small></button>
+        <button data-table-v="pillars">Pillars<small>Five tall columns side by side, gently curved like a gallery</small></button>
+        <button data-table-v="arches">Arches<small>Each salaah in its own arched window</small></button>
+        <button data-table-v="timeline">Timeline<small>The day as a line of beads; salaah already prayed fade back</small></button>
+      </div>
+      <div class="adv" id="colOpBox" hidden>
+        <label>Salaah that are not in their time: <b id="colOpVal"></b>
+          <input type="range" min="10" max="100" step="5" data-bind="display.colOp" class="slider"></label>
+        <p class="hint">Lower it to fade the other columns, so the current salaah stands out. 100% shows them all equally.</p>
+      </div>
+      <label class="check adv"><input type="checkbox" data-bind="display.tdepth">3D: the current salaah lifts out, and pillars and arches curve towards you</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.tintro">Entrance animation when the salaah changes</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.tlight">Light sweep across the current salaah, and a glow on the next jamaat</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.tprog">Progress bar showing how much of the current salaah's time has passed</label>
+      <h3 class="adv">Backing behind text</h3>
+      <label class="check adv"><input type="checkbox" data-bind="display.backOn">Show a soft backing behind the times, header and clock</label>
+      <div class="adv" id="backSliders">
+      <label>Strength of the soft backing behind the times, header and clock: <b id="backOpVal"></b>
+        <input type="range" min="0" max="100" step="5" data-bind="display.backOp" class="slider"></label>
+      <p class="hint">Raise it to make text easier to read over the wall pattern. 0% turns the backing off.</p>
+      <label>Colour of the backing: <b id="backColVal"></b>
+        <input type="range" min="0" max="100" step="5" data-bind="display.backCol" class="slider"></label>
+      <p class="hint">At the left the backing is the same colour as the wall, so it just quietens the pattern. Move it right to tint the backing towards the theme's panel colour, so the text areas stand out more.</p>
+      </div>
+      <h3 class="adv">Reminder panel</h3>
+      <div class="themes adv" id="pstylePick">
+        <button data-pstyle-v="plate">Plate<small>A solid panel with a rounded frame</small></button>
+        <button data-pstyle-v="glass">Glass<small>Frosted glass; the wall pattern shows softly through</small></button>
+        <button data-pstyle-v="framed">Double frame<small>An outer gold frame around the panel</small></button>
+        <button data-pstyle-v="scroll">Scroll<small>Long rounded ends, like a ribbon</small></button>
+        <button data-pstyle-v="arch">Arch<small>The top edge curves up like a doorway</small></button>
+        <button data-pstyle-v="minimal">Minimal<small>No box, just a soft shade behind the words</small></button>
+      </div>
+      <div class="two adv">
+        <label>Border animation
+          <select data-bind="display.panim">
+            <option value="both">Breathing glow and travelling glint</option>
+            <option value="breath">Breathing glow only</option>
+            <option value="glint">Travelling glint only</option>
+            <option value="colours">Slowly changes through the salaah colours</option>
+            <option value="twin">Two glints chasing each other</option>
+            <option value="none">No animation</option>
+          </select></label>
+        <label>Speed
+          <select data-bind="display.pspeed">
+            <option value="slowest">Very slow</option>
+            <option value="slow">Slow</option>
+            <option value="medium">Medium</option>
+            <option value="fast">Fast</option>
+          </select></label>
+      </div>
+      <label class="adv">Glow strength
+        <select data-bind="display.pglow">
+          <option value="soft">Soft</option>
+          <option value="normal">Normal</option>
+          <option value="bright">Bright</option>
+        </select></label>
+      <h3 class="adv">Motion</h3>
+      <p class="hint adv">How slide-in notices and announcements arrive.</p>
+      <div class="themes adv" id="animPick">
+        <button data-anim-v="slide">Slide up</button>
+        <button data-anim-v="fade">Fade</button>
+        <button data-anim-v="unfold">Unfold from the middle</button>
+        <button data-anim-v="sweep">Sweep across</button>
+      </div>
+      <label class="check adv"><input type="checkbox" data-bind="display.roll">Clock digits roll as they change</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.sky">Living sky: the light changes with dawn, day, sunset and night, with faint stars at night</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.shimmer">Light shimmer across the wall pattern (uses more power on older computers)</label>
+      <h3 class="adv">Look</h3>
+      <label class="check adv"><input type="checkbox" data-bind="display.depth">Depth and 3D effects (turn off for a flat look, or on a slow computer)</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.nightDim">Dim the screen overnight, from an hour after Isha jamaat until half an hour before Fajr</label>
+      <h3>This computer</h3>
+      <label class="check desk"><input type="checkbox" id="prefFull">Open in full screen</label>
+      <label class="check desk"><input type="checkbox" id="prefAuto">Start automatically when Windows starts</label>
+      <div class="rowbtns">
+        <button class="btn" id="btnFull">Switch full screen (F11)</button>
+        <button class="btn desk" id="btnQuit">Close Miqaat</button>
+      </div>
+      <p class="hint">Keys: F11 full screen, S settings, Esc close settings or leave full screen.</p>
+    </section>
+
+    <section data-pane="messages" hidden>
+      <h3 class="adv">Slide-in notices</h3>
+      <p class="hint adv">A band slides up from the bottom of the screen at these moments, then slides away.</p>
+      <label class="check adv"><input type="checkbox" data-bind="notify.begins">When each salaah begins</label>
+      <div class="two adv">
+        <label>Minutes before jamaat (0 for none)<input type="number" min="0" max="60" data-bind="notify.before"></label>
+        <label>Stay on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.seconds"></label>
+      </div>
+      <label class="check adv"><input type="checkbox" data-bind="notify.chime">Play one soft note</label>
+      <p class="hint adv">Your own timed notices, one per line: the time, then | and the message. Start the line with a day to show it on that day only, for example: Fri 12:30 | Please fill the front rows first</p>
+      <label class="adv"><textarea rows="4" data-bind="notify.timed" data-lines placeholder="15:00 | Madrasah classes begin"></textarea></label>
+      <p id="notifyConflicts" class="status adv"></p>
+      <div class="rowbtns adv"><button class="btn" id="testBanner">Preview a slide-in notice</button></div>
+      <h3>Announcements</h3>
+      <p class="hint">One announcement per line. They take turns at the bottom of the screen.</p>
+      <label><textarea rows="6" data-bind="notices" data-lines></textarea></label>
+      <h3>Reminders</h3>
+      <label class="check"><input type="checkbox" data-bind="reminders.builtin">Show the built-in ayaat and ahadith</label>
+      <p class="hint">Your own reminders, one per line. To add a source, end the line with | and the source, for example: Smiling is charity | Tirmidhi</p>
+      <label><textarea rows="5" data-bind="reminders.custom" data-lines></textarea></label>
+      <label class="adv">Change every (seconds)<input type="number" min="8" max="300" data-bind="reminders.seconds"></label>
+    </section>
+
+    <section data-pane="janazah" hidden>
+      <h3>Janazah notices</h3>
+      <p class="hint">A janazah notice opens as a card on the left of the screen while the dashboard moves aside, at the exact times you give it or every few minutes. It also takes its turn among the announcements. It comes down by itself an hour after the janazah time, or at the end of that day if you give no clock time.</p>
+      <div id="jzList"></div>
+      <div class="rowbtns"><button class="btn primary" id="jzAdd">Add a janazah notice</button></div>
+      <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.janazahEvery"></label>
+      <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.janazahSeconds"></label></div>
+      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
+    </section>
+
+    <section data-pane="nikah" hidden>
+      <h3>Nikah notices</h3>
+      <p class="hint">A nikah notice opens as a card on the right of the screen while the dashboard moves aside, at the exact times you give it or every few minutes. It also takes its turn among the announcements. It comes down by itself an hour after the nikah time, or at the end of that day if you give no clock time.</p>
+      <div id="nkList"></div>
+      <div class="rowbtns"><button class="btn primary" id="nkAdd">Add a nikah notice</button></div>
+      <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.nikahEvery"></label>
+      <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.nikahSeconds"></label></div>
+      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
+    </section>
+
+    <section data-pane="backup" hidden>
+      <h3>Copy settings to another computer</h3>
+      <p class="hint">Save all settings, including the timetable, to a file. Load that file on another computer to set it up the same way.</p>
+      <div class="rowbtns">
+        <button class="btn" id="bkSave">Save settings to a file</button>
+        <button class="btn" id="bkLoad">Load settings from a file</button>
+        <input type="file" id="bkFile" accept=".json" hidden>
+      </div>
+      <h3>Start again</h3>
+      <div class="rowbtns"><button class="btn danger" id="bkReset">Reset all settings</button></div>
+      <p id="bkStatus" class="status"></p>
+    </section>
+  </div>
+</aside>
+
+<script src="vendor/adhan.umd.min.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

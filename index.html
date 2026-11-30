@@ -3,415 +3,477 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Miqaat</title>
-<meta name="description" content="Masjid salaah time dashboard">
-<meta name="theme-color" content="#0b2a24">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css">
+<title>Miqaat: salaah times for the masjid screen (beta)</title>
+<meta name="description" content="Miqaat shows adhaan and jamaat times, Jumu'ah, notices, nikah and janazah announcements on the masjid TV or PC. Free for masaajid to try during the beta.">
+<meta property="og:title" content="Miqaat: salaah times for the masjid screen">
+<meta property="og:description" content="The Miqaat beta is out. Masaajid are welcome to try it for free.">
+<meta property="og:image" content="https://miqaat-teal.vercel.app/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#052b22">
+<link rel="icon" href="app/icons/icon-192.png">
+<script>
+/* Screens already set up with Miqaat go straight to the dashboard, so a masjid TV opened on this address keeps working.
+   Add ?home to the address to see this page anyway. */
+try { if (localStorage.getItem('miqaat.settings.v1') && !/[?&]home\b/.test(location.search)) location.replace('app/' + location.hash); } catch (e) {}
+</script>
+<style>
+@font-face{font-family:Messiri;font-weight:400;font-display:swap;src:url(app/fonts/el-messiri-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:500;font-display:swap;src:url(app/fonts/el-messiri-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(app/fonts/el-messiri-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:700;font-display:swap;src:url(app/fonts/el-messiri-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:400;font-display:swap;src:url(app/fonts/el-messiri-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(app/fonts/el-messiri-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(app/fonts/amiri-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Amiri;font-style:italic;font-weight:400;font-display:swap;src:url(app/fonts/amiri-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:AmiriQuran;font-display:swap;src:url(app/fonts/amiri-quran-arabic-400-normal.woff2) format('woff2')}
+
+:root{
+  --ink:#021a14; --em9:#04261e; --em8:#073326; --em7:#0c4434; --em6:#125a44; --em5:#1c7356;
+  --g2:#fbeabb; --g3:#f2d58c; --g4:#e2b75e; --g5:#c79a3f; --g6:#a67a28; --g7:#7d5917;
+  --ivory:#f8f1df; --ivory2:#efe3c4; --mist:#bcd0c4; --mist2:#8fab9d;
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23e2b75e' stroke-width='1.1'%3E%3Cpath d='M60 18l12.3 29.7L102 60 72.3 72.3 60 102 47.7 72.3 18 60l29.7-12.3z'/%3E%3Cpath d='M60 30l21.2 8.8L90 60l-8.8 21.2L60 90l-21.2-8.8L30 60l8.8-21.2z'/%3E%3Ccircle cx='60' cy='60' r='9'/%3E%3Cpath d='M0 0l18 18M120 0l-18 18M0 120l18-18M120 120l-18-18'/%3E%3C/g%3E%3C/svg%3E");
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ivory);font-family:Amiri,Georgia,serif;font-size:19px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:Messiri,Georgia,serif;font-weight:600;line-height:1.15;margin:0}
+p{margin:0}
+:focus-visible{outline:3px solid var(--g3);outline-offset:4px;border-radius:6px}
+.wrap{width:min(1180px,100% - 48px);margin:0 auto}
+
+/* the drifting star pattern behind everything dark */
+.pat{position:relative;isolation:isolate}
+.pat::before{content:"";position:absolute;inset:0;z-index:-1;background-image:var(--star);background-size:120px;opacity:.07;animation:drift 90s linear infinite;pointer-events:none}
+@keyframes drift{to{background-position:240px 120px}}
+
+/* ---------- 3D buttons ---------- */
+.btn{--top1:var(--g3);--top2:var(--g5);--edge:var(--g7);--txt:#2b1d05;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-family:Messiri,serif;font-weight:600;text-decoration:none;color:var(--txt);
+  background:linear-gradient(180deg,var(--g2) 0%,var(--top1) 22%,var(--top2) 100%);border:0;border-radius:16px;padding:.8em 1.5em;cursor:pointer;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.12),0 6px 0 var(--edge),0 14px 26px rgba(0,0,0,.45);transform:translateY(0);transition:transform .12s ease,box-shadow .12s ease,filter .2s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 0 var(--edge),0 5px 12px rgba(0,0,0,.4)}
+.btn.green{--txt:var(--g2);--edge:#021d16;background:linear-gradient(180deg,#2a8a68 0%,var(--em6) 30%,var(--em7) 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(226,183,94,.45),0 6px 0 var(--edge),0 14px 26px rgba(0,0,0,.45)}
+.btn.green:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(226,183,94,.45),0 1px 0 var(--edge),0 5px 12px rgba(0,0,0,.4)}
+.btn.small{font-size:16px;padding:.55em 1.15em;border-radius:12px}
+.btn.huge{font-size:clamp(24px,3.2vw,36px);padding:.7em 1.6em .75em;border-radius:24px;flex-direction:column;gap:.1em;line-height:1.2;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.6),inset 0 -3px 0 rgba(0,0,0,.14),0 10px 0 var(--edge),0 0 0 1px rgba(125,89,23,.6),0 26px 50px rgba(0,0,0,.55),0 0 80px rgba(226,183,94,.28)}
+.btn.huge:active{transform:translateY(8px);box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -2px 0 rgba(0,0,0,.14),0 2px 0 var(--edge),0 0 0 1px rgba(125,89,23,.6),0 10px 20px rgba(0,0,0,.5),0 0 60px rgba(226,183,94,.22)}
+.btn.huge small{font-family:Amiri,serif;font-weight:400;font-size:.5em;opacity:.85}
+.btn .shine{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none}
+.btn .shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);animation:sweep 5.5s ease-in-out 1.6s infinite}
+@keyframes sweep{0%{left:-60%}28%,100%{left:130%}}
+
+/* ---------- header ---------- */
+.top{position:absolute;inset:0 0 auto;z-index:20}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-family:Messiri,serif;font-weight:600;font-size:24px;color:var(--g3)}
+.brand svg{width:34px;height:34px}
+.pill{font-family:Messiri,serif;font-weight:600;font-size:13px;letter-spacing:.02em;color:#2b1d05;background:linear-gradient(180deg,var(--g3),var(--g5));padding:3px 11px 2px;border-radius:99px;box-shadow:0 2px 0 var(--g7)}
+.nav{display:flex;align-items:center;gap:28px}
+.nav a.l{font-family:Messiri,serif;font-size:16px;text-decoration:none;color:var(--mist)}
+.nav a.l:hover{color:var(--g3)}
+
+/* ---------- hero ---------- */
+.hero{background:radial-gradient(1200px 700px at 50% 18%,#15634a 0%,var(--em8) 42%,var(--em9) 70%,var(--ink) 100%);padding:130px 0 0;text-align:center;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto 0 0;height:180px;background:linear-gradient(transparent,var(--ink));z-index:3;pointer-events:none}
+.ayah{font-family:AmiriQuran,serif;font-size:clamp(22px,2.4vw,30px);color:var(--g3);direction:rtl;line-height:2}
+.ayah-en{font-style:italic;color:var(--mist);font-size:17px;margin-top:2px}
+.ayah-en span{font-style:normal;color:var(--mist2);font-size:15px}
+.word{font-family:Messiri,serif;font-weight:600;font-size:clamp(84px,13vw,168px);line-height:1.05;margin:26px 0 0;direction:rtl;
+  background:linear-gradient(180deg,#fff4d0 0%,var(--g3) 35%,var(--g5) 70%,var(--g6) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 4px 0 rgba(66,45,8,.55)) drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+.name{display:flex;align-items:center;justify-content:center;gap:12px;font-family:Messiri,serif;font-size:26px;color:var(--g2);margin-top:4px}
+.hero h1{font-size:clamp(34px,4.6vw,58px);color:var(--ivory);max-width:16ch;margin:22px auto 0}
+.lead{max-width:40em;margin:18px auto 0;color:var(--mist);font-size:20px}
+.cta{margin-top:40px}
+.note{margin:26px auto 0;font-size:16px;color:var(--mist2);max-width:44em}
+.note b{color:var(--g3);font-family:Messiri,serif;font-weight:600}
+
+/* the screens around the introduction */
+.screens{position:relative;height:clamp(300px,44vw,560px);margin-top:70px;perspective:1800px;z-index:2}
+.tv{position:absolute;left:50%;top:0;width:min(780px,62vw);aspect-ratio:16/9;border-radius:14px;padding:10px;
+  background:linear-gradient(160deg,#3a2c12,#14100a 40%,#2a2010);box-shadow:0 0 0 1px rgba(226,183,94,.55),0 0 0 4px rgba(4,38,30,.9),0 0 0 5px rgba(226,183,94,.25),0 40px 80px rgba(0,0,0,.6),0 0 120px rgba(226,183,94,.15);
+  transform:translateX(-50%);transform-origin:50% 100%}
+.tv img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.tv.side{width:min(560px,44vw);top:10%;filter:brightness(.82) saturate(.95);z-index:-1}
+.tv.l{transform:translateX(-127%) rotateY(24deg)}
+.tv.r{transform:translateX(27%) rotateY(-24deg)}
+.card{position:absolute;width:clamp(110px,13vw,170px);aspect-ratio:4/9;border-radius:12px;overflow:hidden;z-index:4;
+  box-shadow:0 0 0 1px rgba(226,183,94,.7),0 24px 50px rgba(0,0,0,.6)}
+.card img{width:100%;height:100%;object-fit:cover}
+.card.nk{left:calc(50% - min(780px,62vw)/2 - 40px);top:30%;transform:rotate(-7deg)}
+.card.jz{right:calc(50% - min(780px,62vw)/2 - 40px);top:36%;transform:rotate(6deg)}
+.cap{position:absolute;z-index:5;font-family:Messiri,serif;font-size:14px;color:var(--g2);background:rgba(4,38,30,.86);border:1px solid rgba(226,183,94,.5);border-radius:99px;padding:4px 13px;white-space:nowrap}
+.cap.c1{left:calc(50% - min(780px,62vw)/2 - 52px);top:calc(30% + clamp(110px,13vw,170px)*2.25 + 12px)}
+.cap.c2{right:calc(50% - min(780px,62vw)/2 - 52px);top:calc(36% + clamp(110px,13vw,170px)*2.25 + 12px)}
+@media (prefers-reduced-motion:no-preference){
+  .tv.main{animation:riseMain 1.4s cubic-bezier(.2,.8,.2,1) .2s both}
+  .tv.l{animation:riseL 1.5s cubic-bezier(.2,.8,.2,1) .45s both}
+  .tv.r{animation:riseR 1.5s cubic-bezier(.2,.8,.2,1) .45s both}
+  .card.nk,.cap.c1{animation:popL 1.1s cubic-bezier(.2,.9,.25,1.15) 1.1s both}
+  .card.jz,.cap.c2{animation:popR 1.1s cubic-bezier(.2,.9,.25,1.15) 1.25s both}
+}
+@keyframes riseMain{from{opacity:0;transform:translateX(-50%) translateY(90px) rotateX(18deg)}}
+@keyframes riseL{from{opacity:0;transform:translateX(-90%) translateY(60px) rotateY(50deg)}}
+@keyframes riseR{from{opacity:0;transform:translateX(-10%) translateY(60px) rotateY(-50deg)}}
+@keyframes popL{from{opacity:0;translate:-40px 40px;scale:.85}}
+@keyframes popR{from{opacity:0;translate:40px 40px;scale:.85}}
+
+/* screens floating around the introduction, on wide screens */
+.around{position:absolute;inset:0;pointer-events:none;z-index:1}
+.fl{position:absolute;width:clamp(200px,19vw,300px);aspect-ratio:16/9;border-radius:10px;padding:5px;background:linear-gradient(150deg,var(--g3),var(--g6) 45%,var(--g4));
+  box-shadow:0 0 0 4px rgba(4,38,30,.85),0 26px 50px rgba(0,0,0,.55)}
+.fl img{width:100%;height:100%;object-fit:cover;border-radius:6px}
+.fl.a{left:calc(50% - 650px);top:200px;transform:perspective(900px) rotateY(22deg) rotate(-4deg)}
+.fl.b{left:calc(50% - 690px);top:470px;transform:perspective(900px) rotateY(22deg) rotate(3deg)}
+.fl.c{right:calc(50% - 650px);top:200px;transform:perspective(900px) rotateY(-22deg) rotate(4deg)}
+.fl.d{right:calc(50% - 690px);top:470px;transform:perspective(900px) rotateY(-22deg) rotate(-3deg)}
+@media (prefers-reduced-motion:no-preference){ .fl{animation:flIn 1.3s cubic-bezier(.2,.8,.2,1) both} .fl.a,.fl.c{animation-delay:.9s} .fl.b,.fl.d{animation-delay:1.15s} }
+@keyframes flIn{from{opacity:0;translate:0 50px}}
+@media (max-width:1240px){ .around{display:none} }
+.stack{position:relative;padding:0 0 60px 60px}
+.stack .frame:last-child{position:absolute;left:0;bottom:0;width:58%;transform:rotate(-3deg)}
+
+/* ---------- beta band ---------- */
+.band{position:relative;z-index:5;background:linear-gradient(90deg,var(--g6),var(--g4) 30%,var(--g3) 50%,var(--g4) 70%,var(--g6));color:#2b1d05;text-align:center;padding:16px 24px;font-size:18px;box-shadow:0 1px 0 var(--g2) inset,0 -1px 0 var(--g7) inset}
+.band b{font-family:Messiri,serif;font-weight:700}
+
+/* ---------- sections ---------- */
+section{padding:120px 0}
+.head{text-align:center;max-width:46em;margin:0 auto 70px}
+.head .ar{font-family:Messiri,serif;font-size:28px;color:var(--g4);direction:rtl}
+.head h2{font-size:clamp(36px,4.4vw,54px);color:var(--g2);margin-top:6px}
+.head p{color:var(--mist);margin-top:16px;font-size:20px}
+.dark{background:linear-gradient(180deg,var(--ink),var(--em9) 30%,var(--em8) 70%,var(--em9))}
+
+/* feature rows */
+.feat{display:grid;grid-template-columns:1.25fr 1fr;gap:64px;align-items:center;margin-top:110px}
+.feat:first-of-type{margin-top:0}
+.feat.flip{grid-template-columns:1fr 1.25fr}
+.feat.flip .shot{order:2}
+.shot{position:relative}
+.frame{border-radius:14px;padding:8px;background:linear-gradient(150deg,var(--g3),var(--g6) 45%,var(--g4));box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 6px rgba(4,38,30,.8)}
+.frame img{border-radius:8px;width:100%}
+.tilt{transform:perspective(1400px) rotateY(-9deg) rotateX(3deg);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.flip .tilt{transform:perspective(1400px) rotateY(9deg) rotateX(3deg)}
+.tilt:hover{transform:perspective(1400px) rotateY(0) rotateX(0)}
+.feat h3{font-size:clamp(30px,3vw,40px);color:var(--g2)}
+.feat p{color:var(--mist);margin-top:14px}
+.ticks{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:10px}
+.ticks li{position:relative;padding-left:34px;color:var(--ivory)}
+.ticks li::before{content:"";position:absolute;left:4px;top:.42em;width:14px;height:14px;background:linear-gradient(135deg,var(--g3),var(--g5));clip-path:polygon(50% 0,63% 37%,100% 50%,63% 63%,50% 100%,37% 63%,0 50%,37% 37%)}
+.pair{display:flex;gap:22px;justify-content:center}
+.pair .frame{width:min(250px,44%);padding:6px}
+.pair .frame:first-child{transform:rotate(-3deg) translateY(10px)}
+.pair .frame:last-child{transform:rotate(3deg)}
+
+/* theme gallery */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:26px;margin-top:56px}
+.gal figure{margin:0}
+.gal .frame{padding:5px;border-radius:12px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.gal .frame img{border-radius:7px}
+.gal figure:hover .frame{transform:translateY(-8px) scale(1.03);box-shadow:0 40px 70px rgba(0,0,0,.55),0 0 0 6px rgba(4,38,30,.8),0 0 50px rgba(226,183,94,.25)}
+.gal figcaption{font-family:Messiri,serif;font-size:16px;color:var(--g2);margin-top:14px;text-align:center}
+.gal figcaption span{display:block;font-family:Amiri,serif;font-size:15px;color:var(--mist2)}
+.counts{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:34px}
+.counts span{font-family:Messiri,serif;font-weight:600;font-size:18px;color:#2b1d05;background:linear-gradient(180deg,var(--g2),var(--g4));padding:6px 18px;border-radius:12px;box-shadow:0 4px 0 var(--g7)}
+
+/* how it works: mihrab arches */
+.arches{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
+.arch{position:relative;padding:92px 28px 34px;border-radius:999px 999px 20px 20px / 180px 180px 20px 20px;text-align:center;
+  background:linear-gradient(180deg,rgba(28,115,86,.55),rgba(7,51,38,.85) 60%,rgba(4,38,30,.95));box-shadow:inset 0 0 0 1px rgba(226,183,94,.55),inset 0 0 0 7px rgba(4,38,30,.6),inset 0 0 0 8px rgba(226,183,94,.22),0 24px 50px rgba(0,0,0,.4)}
+.arch .ic{position:absolute;top:30px;left:50%;width:46px;height:46px;transform:translateX(-50%);color:var(--g3)}
+.arch h3{font-size:23px;color:var(--g2)}
+.arch p{font-size:17px;color:var(--mist);margin-top:12px}
+
+/* how to use: the one light band */
+.light{background:radial-gradient(900px 500px at 80% 0%,#fff8e6,transparent 70%),linear-gradient(180deg,var(--ivory),var(--ivory2));color:#1d2a24}
+.light.pat::before{opacity:.13;filter:hue-rotate(0deg)}
+.light .head .ar{color:var(--g6)}
+.light .head h2{color:var(--em7)}
+.light .head p{color:#4c5a52}
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:s}
+.steps li{counter-increment:s;position:relative;background:linear-gradient(180deg,#fffdf6,#fbf3df);border-radius:20px;padding:34px 28px 30px 28px;box-shadow:0 0 0 1px rgba(166,122,40,.35),0 8px 0 #e3d3ab,0 24px 40px rgba(80,60,20,.14)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:50px;height:50px;margin-bottom:16px;font-family:Messiri,serif;font-weight:700;font-size:24px;color:var(--g2);
+  background:linear-gradient(180deg,var(--em5),var(--em7));clip-path:polygon(50% 0,61% 15%,79% 10%,80% 29%,98% 36%,88% 50%,98% 64%,80% 71%,79% 90%,61% 85%,50% 100%,39% 85%,21% 90%,20% 71%,2% 64%,12% 50%,2% 36%,20% 29%,21% 10%,39% 15%)}
+.steps h3{font-size:22px;color:var(--em7)}
+.steps p{font-size:17px;color:#45544c;margin-top:10px}
+kbd{font-family:Messiri,serif;font-size:.9em;font-weight:600;color:var(--em8);background:linear-gradient(180deg,#fff,#efe5cc);border-radius:7px;padding:1px 9px;box-shadow:0 0 0 1px rgba(125,89,23,.4),0 3px 0 #cdb98a}
+.tip{margin:40px auto 0;max-width:48em;text-align:center;font-size:18px;color:#45544c}
+.tip b{font-family:Messiri,serif;color:var(--em7)}
+.light .again{text-align:center;margin-top:56px}
+
+/* feedback */
+.fb{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+.fb a{min-width:300px;font-size:24px;padding:.8em 1.4em;flex-direction:column;gap:2px}
+.fb a small{font-family:Amiri,serif;font-weight:400;font-size:17px;opacity:.85}
+
+/* beta disclaimer */
+.disc{max-width:860px;margin:0 auto;border-radius:22px;padding:44px 48px;background:linear-gradient(160deg,rgba(28,115,86,.35),rgba(4,38,30,.9));box-shadow:inset 0 0 0 1px rgba(226,183,94,.5),0 30px 60px rgba(0,0,0,.4)}
+.disc h2{font-size:32px;color:var(--g2)}
+.disc ul{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.disc li{position:relative;padding-left:30px;color:var(--mist)}
+.disc li::before{content:"";position:absolute;left:2px;top:.55em;width:10px;height:10px;transform:rotate(45deg);background:var(--g4)}
+footer{padding:50px 0 60px;text-align:center;color:var(--mist2);font-size:16px}
+footer .brand{justify-content:center;margin-bottom:10px}
+
+@media (max-width:980px){
+  .arches{grid-template-columns:repeat(2,1fr)}
+  .steps{grid-template-columns:1fr 1fr}
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .feat,.feat.flip{grid-template-columns:1fr;gap:40px}
+  .feat.flip .shot{order:0}
+  .nav a.l{display:none}
+}
+@media (max-width:640px){
+  body{font-size:18px}
+  section{padding:84px 0}
+  .tv.side,.cap{display:none}
+  .tv.main{width:92vw}
+  .screens{height:62vw}
+  .card{width:22vw}
+  .card.nk{left:2vw;top:40%}.card.jz{right:2vw;top:44%}
+  .arches,.steps{grid-template-columns:1fr}
+  .fb a{min-width:0;width:100%}
+  .disc{padding:32px 26px}
+  .top .btn{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .pat::before,.btn .shine::after{animation:none}
+  .tilt,.flip .tilt{transform:none}
+  html{scroll-behavior:auto}
+}
+</style>
 </head>
-<body data-theme="emerald">
+<body>
 
-<div id="wall"></div>
-<div id="sky" data-phase="off"></div>
-<div id="stage">
-  <header class="top">
-    <div class="masjid">
-      <h1 id="mName"></h1>
-      <span id="mNameAr" lang="ar" dir="rtl"></span>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Miqaat home">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeabb"/><stop offset="1" stop-color="#c79a3f"/></linearGradient></defs><g fill="none" stroke="url(#gg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg>
+      Miqaat <span class="pill">Beta</span>
+    </a>
+    <nav class="nav">
+      <a class="l" href="#features">What it shows</a>
+      <a class="l" href="#how">How it works</a>
+      <a class="l" href="#use">How to use it</a>
+      <a class="l" href="#feedback">Feedback</a>
+      <a class="btn small" href="app/">Open the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero pat">
+  <div class="around" aria-hidden="true">
+    <div class="fl a"><img src="img/iznik-s.webp" alt=""></div>
+    <div class="fl b"><img src="img/midnight-s.webp" alt=""></div>
+    <div class="fl c"><img src="img/samarkand-s.webp" alt=""></div>
+    <div class="fl d"><img src="img/plum-s.webp" alt=""></div>
+  </div>
+  <div class="wrap" style="position:relative;z-index:2">
+    <p class="ayah" lang="ar">إِنَّ ٱلصَّلَوٰةَ كَانَتْ عَلَى ٱلْمُؤْمِنِينَ كِتَٰبًا مَّوْقُوتًا</p>
+    <p class="ayah-en">“Indeed, salaah is prescribed for the believers at fixed times.” <span>Surah An-Nisa 4:103</span></p>
+    <p class="word" lang="ar" aria-hidden="true">ميقات</p>
+    <p class="name">Miqaat <span class="pill">Beta</span></p>
+    <h1>Salaah times for the masjid screen</h1>
+    <p class="lead">Adhaan and jamaat times, Jumu'ah, notices, and nikah and janazah announcements on your masjid's TV or PC, all day. It keeps working without internet once it's open.</p>
+    <div class="cta">
+      <a class="btn huge" href="app/"><span class="shine"></span>Open the Miqaat beta<small>Free for masaajid. Runs in your browser.</small></a>
     </div>
-    <div class="dates">
-      <div id="hijri"></div>
-      <div id="greg"></div>
+    <p class="note"><b>This is a beta.</b> Masaajid are welcome to try it and tell us what to improve. Features and design may change before the final version.</p>
+  </div>
+  <div class="screens" aria-hidden="true">
+    <div class="tv side l"><img src="img/emerald-s.webp" alt=""></div>
+    <div class="tv side r"><img src="img/kiswah-s.webp" alt=""></div>
+    <div class="tv main"><img src="img/sahara.webp" alt="" fetchpriority="high"></div>
+    <div class="card nk"><img src="img/card-nikah.webp" alt=""></div>
+    <div class="card jz"><img src="img/card-janazah.webp" alt=""></div>
+    <span class="cap c1">Nikah card</span>
+    <span class="cap c2">Janazah card</span>
+  </div>
+</section>
+
+<div class="band"><b>Beta release:</b> free for masaajid to try. Your feedback shapes the final version.</div>
+
+<section id="features" class="dark pat">
+  <div class="wrap">
+    <div class="head">
+      <p class="ar" lang="ar">ما يعرضه</p>
+      <h2>What it shows</h2>
+      <p>Everything the musallis look for on the masjid screen, in one calm, clear display.</p>
     </div>
-  </header>
 
-  <main>
-    <section class="dialwrap">
-      <div class="dial">
-        <svg id="dial" viewBox="0 0 1000 1000" role="img" aria-label="Today's salaah times around a 24 hour dial"></svg>
-        <div class="core">
-          <div id="clock" aria-live="off"></div>
-          <div id="nextLabel"></div>
-          <div id="countdown"></div>
-        </div>
+    <div class="feat">
+      <div class="shot"><div class="frame tilt"><img src="img/sahara-s.webp" alt="The Miqaat dashboard showing the day's adhaan and jamaat times with a clock and countdown" loading="lazy"></div></div>
+      <div>
+        <h3>Every salaah at a glance</h3>
+        <p>The day's times stay on screen from Fajr to Isha, with the next salaah highlighted and a countdown to its jamaat.</p>
+        <ul class="ticks">
+          <li>Adhaan and jamaat for every salaah</li>
+          <li>Jumu'ah khutbah and salaah times</li>
+          <li>Sunrise, zawaal and sunset</li>
+          <li>Hijri and Gregorian date</li>
+          <li>Quran and hadith reminders along the bottom</li>
+        </ul>
       </div>
-    </section>
+    </div>
 
-    <section class="times">
-      <div class="thead"><span></span><span>Adhaan</span><span>Jamaat</span></div>
-      <div id="rows"></div>
-      <div class="minor">
-        <div id="sunBox"></div>
-        <div id="jumuahBox"></div>
+    <div class="feat flip">
+      <div class="shot"><div class="frame tilt"><img src="img/notice-s.webp" alt="A notice reading Asr jamaat in 10 minutes across the bottom of the dashboard" loading="lazy"></div></div>
+      <div>
+        <h3>Notices that arrive on time</h3>
+        <p>Reminders slide in by themselves at the right moment, so nobody has to remember to put them up.</p>
+        <ul class="ticks">
+          <li>Before the adhaan and before the jamaat</li>
+          <li>Your own messages, shown when you choose</li>
+          <li>A test button to see each one first</li>
+        </ul>
       </div>
-      <div id="sourceNote"></div>
-    </section>
-  </main>
+    </div>
 
-  <footer>
-    <div class="rule"><svg viewBox="-12 -12 24 24"><path d="M0-11 3.2-7.8H7.8V-3.2L11 0 7.8 3.2V7.8H3.2L0 11-3.2 7.8H-7.8V3.2L-11 0-7.8-3.2V-7.8H-3.2Z"/></svg></div>
-    <div id="ticker"></div>
-  </footer>
-</div>
+    <div class="feat">
+      <div class="shot pair">
+        <div class="frame"><img src="img/card-nikah.webp" alt="A nikah announcement card with the names, date, place and walimah" loading="lazy"></div>
+        <div class="frame"><img src="img/card-janazah.webp" alt="A janazah notice with pickup, janazah salaah and burial details" loading="lazy"></div>
+      </div>
+      <div>
+        <h3>Nikah and janazah announcements</h3>
+        <p>Announce a nikah with a wedding card, or share janazah details with dignity, right beside the times.</p>
+        <ul class="ticks">
+          <li>Nikah: names, date, place and walimah</li>
+          <li>Janazah: pickup, janazah salaah and burial</li>
+          <li>They come down by themselves once it has taken place</li>
+        </ul>
+      </div>
+    </div>
 
-<aside id="janazahPanel" aria-live="polite" aria-hidden="true">
-  <div class="jp-body" id="jpBody"></div>
-</aside>
-<aside id="nikahPanel" aria-live="polite" aria-hidden="true">
-  <svg id="nkFrame" aria-hidden="true"></svg>
-  <div class="nk-body" id="nkBody"></div>
-</aside>
-
-<div id="banner" aria-live="polite">
-  <div id="bannerAr" lang="ar" dir="rtl"></div>
-  <div class="banner-text"><div id="bannerTitle"></div><div id="bannerSub"></div></div>
-</div>
-<div id="dim"></div>
-
-<div id="alert" hidden>
-  <div class="alert-in">
-    <div id="alertAr" lang="ar" dir="rtl"></div>
-    <div id="alertTitle"></div>
-    <div id="alertMsg"></div>
-    <div id="alertClock"></div>
+    <div class="feat flip">
+      <div class="shot stack">
+        <div class="frame tilt"><img src="img/month-s.webp" alt="The monthly timetable in All settings" loading="lazy"></div>
+        <div class="frame"><img src="img/settings-s.webp" alt="The simple settings panel beside the dashboard" loading="lazy"></div>
+      </div>
+      <div>
+        <h3>Simple to set up, with full control</h3>
+        <p>Simple settings cover the everyday things. Switch to All settings when you need more.</p>
+        <ul class="ticks">
+          <li>Fixed jamaat times, or minutes after the adhaan</li>
+          <li>A monthly timetable you can adjust day by day</li>
+          <li>Your masjid's own yearly timetable from Excel</li>
+          <li>Hijri date to match your local moon sighting</li>
+        </ul>
+      </div>
+    </div>
   </div>
-</div>
+</section>
 
-<button id="gear" title="Settings (S)" aria-label="Open settings">&#9881;</button>
-
-<aside id="settings" hidden aria-label="Settings">
-  <div class="s-head">
-    <h2>Settings</h2>
-    <div class="smode" role="group" aria-label="Which settings to show"><button data-mode="simple">Simple</button><button data-mode="all">All settings</button></div>
-    <button id="sClose" class="btn">Close</button>
+<section class="dark pat" style="padding-top:20px">
+  <div class="wrap">
+    <div class="head">
+      <p class="ar" lang="ar">على طريقتك</p>
+      <h2>Make it yours</h2>
+      <p>Choose a theme, a clock and a layout to suit your masjid. Changes show straight away.</p>
+      <div class="counts"><span>11 themes</span><span>7 clock styles</span><span>4 layouts</span></div>
+    </div>
+    <div class="gal">
+      <figure><div class="frame"><img src="img/emerald-s.webp" alt="" loading="lazy"></div><figcaption>Emerald and brass<span>Astrolabe clock</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/midnight-s.webp" alt="" loading="lazy"></div><figcaption>Midnight and copper<span>Analogue clock</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/kiswah-s.webp" alt="" loading="lazy"></div><figcaption>Kiswah black and gold<span>Mihrab clock</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/iznik-s.webp" alt="" loading="lazy"></div><figcaption>Iznik white and cobalt<span>Arabic numerals</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/samarkand-s.webp" alt="" loading="lazy"></div><figcaption>Samarkand turquoise<span>Sun path clock</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/plum-s.webp" alt="" loading="lazy"></div><figcaption>Plum and rose gold<span>Pillars layout</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/andalus-s.webp" alt="" loading="lazy"></div><figcaption>Andalus olive<span>Arches layout</span></figcaption></figure>
+      <figure><div class="frame"><img src="img/parchment-s.webp" alt="" loading="lazy"></div><figcaption>Parchment and ink<span>Timeline layout</span></figcaption></figure>
+    </div>
   </div>
-  <nav class="s-tabs" id="sTabs">
-    <button data-tab="masjid" class="on">General</button>
-    <button data-tab="times">Salaah times</button>
-    <button class="adv" data-tab="month">Month</button>
-    <button data-tab="jamaat">Jumu'ah and alerts</button>
-    <button data-tab="display">Display</button>
-    <button data-tab="messages">Messages</button>
-    <button data-tab="janazah">Janazah</button>
-    <button data-tab="nikah">Nikah</button>
-    <button class="adv" data-tab="backup">Backup</button>
-  </nav>
+</section>
 
-  <div class="s-body">
-    <p class="smode-note">Showing the everyday settings. Choose <b>All settings</b> at the top to see everything.</p>
-    <section data-pane="masjid">
-      <label>Masjid name<input type="text" data-bind="masjid.name"></label>
-      <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>
-      <h3>Location</h3>
-      <p class="hint">Used to calculate the beginning times. Right-click the masjid in Google Maps to copy its latitude and longitude. South is a negative latitude.</p>
-      <div class="two">
-        <label>Latitude<input type="number" step="0.0001" data-bind="loc.lat"></label>
-        <label>Longitude<input type="number" step="0.0001" data-bind="loc.lng"></label>
+<section id="how" class="dark pat" style="padding-top:40px">
+  <div class="wrap">
+    <div class="head">
+      <p class="ar" lang="ar">كيف يعمل</p>
+      <h2>How it works</h2>
+      <p>No account, no subscription and nothing to install to get started.</p>
+    </div>
+    <div class="arches">
+      <div class="arch">
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 13v11l7 5"/></svg>
+        <h3>Times worked out on the screen</h3>
+        <p>Beginning times are calculated from your masjid's location using the method you choose. No internet is needed for this.</p>
       </div>
-
-      <h3 class="adv">Date and time</h3>
-      <div class="clocknow adv"><span id="clockSource"></span><b id="clockNow"></b></div>
-      <label class="check adv"><input type="checkbox" id="ownTime">Use my own date and time instead of this computer's clock</label>
-      <div class="adv" id="ownBox" hidden>
-        <div class="two">
-          <label>Date<input type="date" id="ownDate"></label>
-          <label>Time<input type="time" step="1" id="ownTimeVal"></label>
-        </div>
-        <div class="rowbtns"><button class="btn primary" id="ownSet">Set date and time</button><button class="btn" id="ownReset">Match this computer's clock</button></div>
-        <p class="hint">Small corrections:</p>
-        <div class="rowbtns" id="ownNudge">
-          <button class="btn" data-n="-3600">1 hour back</button><button class="btn" data-n="-60">1 minute back</button><button class="btn" data-n="-1">1 second back</button>
-          <button class="btn" data-n="1">1 second forward</button><button class="btn" data-n="60">1 minute forward</button><button class="btn" data-n="3600">1 hour forward</button>
-        </div>
-        <p class="hint">The clock keeps running from the time you set, even after the app is closed and opened again. Untick the box to follow this computer's clock again.</p>
+      <div class="arch">
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="11" width="30" height="28" rx="3"/><path d="M9 19h30M17 7v8M31 7v8M16 27h6M26 27h6M16 33h6"/></svg>
+        <h3>Your jamaat times, your way</h3>
+        <p>Set each jamaat as a fixed time or minutes after the adhaan, change single days, or load your masjid's yearly timetable.</p>
       </div>
-      <p id="ownStatus" class="status adv"></p>
-      <p class="hint adv" id="pcHint"></p>
-
-      <h3>Hijri date</h3>
-      <div class="clocknow"><span id="hijriAdj"></span><b id="hijriNow"></b></div>
-      <div class="rowbtns"><button class="btn" id="hjBack">1 day back</button><button class="btn" id="hjFwd">1 day forward</button><button class="btn" id="hjReset">Use the calculated date</button></div>
-      <p class="hint adv">Or set today's Hijri date exactly, for example after the moon sighting is announced:</p>
-      <div class="hjrow adv">
-        <label>Day<input type="number" min="1" max="30" id="hjDay"></label>
-        <label>Month<select id="hjMonth"><option value="1">Muharram</option><option value="2">Safar</option><option value="3">Rabi' al-Awwal</option><option value="4">Rabi' al-Thani</option><option value="5">Jumada al-Ula</option><option value="6">Jumada al-Ukhra</option><option value="7">Rajab</option><option value="8">Sha'ban</option><option value="9">Ramadan</option><option value="10">Shawwal</option><option value="11">Dhul Qa'dah</option><option value="12">Dhul Hijjah</option></select></label>
-        <label>Year<input type="number" min="1400" max="1600" id="hjYear"></label>
+      <div class="arch">
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 30a16 16 0 0 1 32 0"/><path d="M14 30a10 10 0 0 1 20 0"/><circle cx="24" cy="30" r="2.5"/><path d="M8 40l32-32"/></svg>
+        <h3>Keeps going offline</h3>
+        <p>Once it has opened, a copy is kept on the device, so the screen carries on if the internet drops. Updates arrive when it's back.</p>
       </div>
-      <div class="rowbtns adv"><button class="btn primary" id="hjSet">Set Hijri date</button></div>
-      <p id="hjStatus" class="status adv"></p>
-      <label class="check adv"><input type="checkbox" data-bind="hijri.atMaghrib">New Hijri date starts at Maghrib</label>
-      <p class="hint">The Hijri date is calculated from the Umm al-Qura calendar, so adjust it to match your local moon sighting. Once set, it moves on by itself each day.</p>
-    </section>
-
-    <section data-pane="times" hidden>
-      <div class="locknote" id="timesLock" hidden><p id="timesLockText"></p><button class="btn primary" id="timesGoMonth">Go to the Month table</button></div>
-      <h3 class="adv">Where beginning times come from</h3>
-      <label class="radio adv"><input type="radio" name="src" value="calculated" data-bind="source">Calculate from the masjid's location</label>
-      <label class="radio adv"><input type="radio" name="src" value="timetable" data-bind="source">Use the masjid's own timetable</label>
-
-      <div id="calcBox">
-        <h3>Calculation</h3>
-        <div class="two">
-          <label>Method
-            <select data-bind="calc.method">
-              <option value="Karachi">Karachi (18° / 18°)</option>
-              <option value="MuslimWorldLeague">Muslim World League (18° / 17°)</option>
-              <option value="Egyptian">Egyptian (19.5° / 17.5°)</option>
-              <option value="UmmAlQura">Umm al-Qura, Makkah</option>
-              <option value="MoonsightingCommittee">Moonsighting Committee</option>
-              <option value="NorthAmerica">ISNA (15° / 15°)</option>
-              <option value="Dubai">Dubai</option>
-              <option value="Kuwait">Kuwait</option>
-              <option value="Qatar">Qatar</option>
-              <option value="Singapore">Singapore</option>
-              <option value="Turkey">Turkey (Diyanet)</option>
-              <option value="Custom">Custom angles</option>
-            </select>
-          </label>
-          <label>Asr
-            <select data-bind="calc.madhab">
-              <option value="Hanafi">Hanafi (later Asr)</option>
-              <option value="Shafi">Shafi'i, Maliki, Hanbali</option>
-            </select>
-          </label>
-        </div>
-        <div class="two adv" id="customAngles">
-          <label>Fajr angle<input type="number" step="0.5" data-bind="calc.fajrAngle"></label>
-          <label>Isha angle<input type="number" step="0.5" data-bind="calc.ishaAngle"></label>
-        </div>
-        <h3 class="adv">Fine-tune in minutes</h3>
-        <p class="hint adv">Add or subtract minutes so the times match your masjid's printed timetable.</p>
-        <div class="six adv">
-          <label>Fajr<input type="number" step="1" data-bind="calc.adjust.fajr"></label>
-          <label>Sunrise<input type="number" step="1" data-bind="calc.adjust.sunrise"></label>
-          <label>Zuhr<input type="number" step="1" data-bind="calc.adjust.zuhr"></label>
-          <label>Asr<input type="number" step="1" data-bind="calc.adjust.asr"></label>
-          <label>Maghrib<input type="number" step="1" data-bind="calc.adjust.maghrib"></label>
-          <label>Isha<input type="number" step="1" data-bind="calc.adjust.isha"></label>
-        </div>
+      <div class="arch">
+        <svg class="ic" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="22" rx="2.5"/><path d="M18 40h12M24 32v8"/></svg>
+        <h3>Settings stay on that screen</h3>
+        <p>Your settings are saved in the browser on each screen. Use Backup to copy them to another screen.</p>
       </div>
-
-      <div class="adv" id="ttBox">
-        <h3>Masjid timetable</h3>
-        <p class="hint">Download the template, which opens in Excel and is already filled with calculated times for every day of the year. Change the times to match your masjid's timetable, save it as CSV, then load it here. The same timetable repeats every year. Jamaat columns are optional.</p>
-        <div class="rowbtns">
-          <button class="btn" id="ttTemplate">Download template</button>
-          <button class="btn primary" id="ttLoad">Load timetable file</button>
-          <button class="btn" id="ttClear">Remove timetable</button>
-          <input type="file" id="ttFile" accept=".csv,.txt" hidden>
-        </div>
-        <p id="ttStatus" class="status"></p>
-      </div>
-
-      <h3>Adhaan and salaah times</h3>
-      <p class="hint">Set each adhaan and salaah here. The adhaan can follow the salaah time as it changes through the year, sit a few minutes after it, or be a fixed time. The salaah can be a fixed time or a number of minutes after the adhaan.</p>
-      <div id="timeRows"></div>
-      <h3>When each salaah time begins today</h3>
-      <div id="todayPreview" class="preview"></div>
-    </section>
-
-    <section data-pane="month" hidden>
-      <div class="mbar">
-        <button class="btn" id="mPrev">Previous month</button>
-        <h3 id="mTitle"></h3>
-        <button class="btn" id="mNext">Next month</button>
-      </div>
-      <label class="check mlock"><input type="checkbox" id="mLock"><span><b id="mLockLabel"></b><small>When ticked, every time for this month is fixed to the table below. Calculations and the Salaah times settings no longer change it, and times can only be adjusted here. Untick to go back.</small></span></label>
-      <p class="hint">Type a time to change it for that day only. Empty boxes show, in grey, the time that will be used. Times you change are highlighted. Empty a box to undo your change: it goes back to the usual time, or, when the month is ticked, to the time it had when you ticked it. Press Enter to move down to the next day.</p>
-      <p class="hint">To set a whole column at once, type a time in the "Every day" row and press Fill.</p>
-      <div class="rowbtns"><button class="btn primary" id="mFill">Fill every day from the "Every day" row</button><button class="btn danger" id="mClear">Clear changes for this month</button></div>
-      <p id="mStatus" class="status"></p>
-      <div class="mwrap"><table id="mGrid"></table></div>
-    </section>
-
-    <section data-pane="jamaat" hidden>
-      <h3>Jumu'ah</h3>
-      <label class="check"><input type="checkbox" data-bind="jumuah.show">Show Jumu'ah times</label>
-      <label>Khutbah<input type="time" data-bind="jumuah.khutbah"></label>
-      <p class="hint">The Jumu'ah adhaan and salaah times are set in the Salaah times tab. Jumu'ah has its own row under Isha, and on Fridays it takes the place of Zuhr.</p>
-      <h3>When jamaat starts</h3>
-      <label class="check"><input type="checkbox" data-bind="alert.enabled">Show a full-screen notice</label>
-      <div class="two adv">
-        <label>Keep it up for (minutes)<input type="number" min="1" max="30" data-bind="alert.minutes"></label>
-        <label class="check"><input type="checkbox" data-bind="alert.chime">Play a soft chime</label>
-      </div>
-      <label>Notice text<input type="text" data-bind="alert.text"></label>
-      <div class="rowbtns"><button class="btn" id="testAlert">Preview the notice</button></div>
-    </section>
-
-    <section data-pane="display" hidden>
-      <h3>Theme</h3>
-      <div class="themes" id="themePick">
-        <button data-theme-v="emerald"><i style="background:#0b2a24;border-color:#c9a24b"></i>Emerald and brass</button>
-        <button data-theme-v="midnight"><i style="background:#0e1c36;border-color:#d08a5b"></i>Midnight and copper</button>
-        <button data-theme-v="kiswah"><i style="background:#131210;border-color:#c8a24a"></i>Kiswah black and gold</button>
-        <button data-theme-v="alhambra"><i style="background:#6e2a1e;border-color:#e2b867"></i>Alhambra terracotta</button>
-        <button data-theme-v="parchment"><i style="background:#eadfc4;border-color:#1f5b4a"></i>Parchment and ink</button>
-        <button data-theme-v="iznik"><i style="background:#f3f6f8;border-color:#1b4f9c"></i>Iznik white and cobalt</button>
-        <button data-theme-v="madinah"><i style="background:#edf0ec;border-color:#0f6b4f"></i>Madinah marble and green</button>
-        <button data-theme-v="samarkand"><i style="background:#0d3a42;border-color:#e3c06b"></i>Samarkand turquoise</button>
-        <button data-theme-v="andalus"><i style="background:#2b311f;border-color:#e0a63a"></i>Andalus olive and saffron</button>
-        <button data-theme-v="plum"><i style="background:#2c1730;border-color:#dba68e"></i>Ottoman plum and rose gold</button>
-        <button data-theme-v="sahara"><i style="background:#ead7b7;border-color:#7a3f1d"></i>Sahara sand and henna</button>
-      </div>
-      <h3>Clock style</h3>
-      <div class="themes" id="clockPick">
-        <button data-clock-v="astrolabe">Astrolabe<small>24-hour dial with each salaah's time around the rim</small></button>
-        <button data-clock-v="analogue">Analogue<small>Classic clock face with hands</small></button>
-        <button data-clock-v="digital">Digital<small>Large numbers above a band showing the whole day</small></button>
-        <button data-clock-v="mihrab">Mihrab<small>The clock framed in an arch, with a lamp for each salaah</small></button>
-        <button data-clock-v="arabic">Arabic numerals<small>Clock face with ١ to ١٢, star markers and lancet hands</small></button>
-        <button data-clock-v="horizon">Sun path<small>The sun crosses the sky from sunrise to sunset; the moon moves below the horizon at night</small></button>
-        <button data-clock-v="countdown">Countdown ring<small>A ring that empties as the next jamaat comes closer</small></button>
-      </div>
-      <h3>Clock</h3>
-      <label class="check"><input type="checkbox" data-bind="display.h24">24-hour times</label>
-      <label class="check"><input type="checkbox" data-bind="display.seconds">Show seconds</label>
-      <h3>Salaah times panel</h3>
-      <div class="themes" id="tablePick">
-        <button data-table-v="rows">Classic rows<small>A table with adhaan and jamaat side by side</small></button>
-        <button data-table-v="pillars">Pillars<small>Five tall columns side by side, gently curved like a gallery</small></button>
-        <button data-table-v="arches">Arches<small>Each salaah in its own arched window</small></button>
-        <button data-table-v="timeline">Timeline<small>The day as a line of beads; salaah already prayed fade back</small></button>
-      </div>
-      <div class="adv" id="colOpBox" hidden>
-        <label>Salaah that are not in their time: <b id="colOpVal"></b>
-          <input type="range" min="10" max="100" step="5" data-bind="display.colOp" class="slider"></label>
-        <p class="hint">Lower it to fade the other columns, so the current salaah stands out. 100% shows them all equally.</p>
-      </div>
-      <label class="check adv"><input type="checkbox" data-bind="display.tdepth">3D: the current salaah lifts out, and pillars and arches curve towards you</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.tintro">Entrance animation when the salaah changes</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.tlight">Light sweep across the current salaah, and a glow on the next jamaat</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.tprog">Progress bar showing how much of the current salaah's time has passed</label>
-      <h3 class="adv">Backing behind text</h3>
-      <label class="check adv"><input type="checkbox" data-bind="display.backOn">Show a soft backing behind the times, header and clock</label>
-      <div class="adv" id="backSliders">
-      <label>Strength of the soft backing behind the times, header and clock: <b id="backOpVal"></b>
-        <input type="range" min="0" max="100" step="5" data-bind="display.backOp" class="slider"></label>
-      <p class="hint">Raise it to make text easier to read over the wall pattern. 0% turns the backing off.</p>
-      <label>Colour of the backing: <b id="backColVal"></b>
-        <input type="range" min="0" max="100" step="5" data-bind="display.backCol" class="slider"></label>
-      <p class="hint">At the left the backing is the same colour as the wall, so it just quietens the pattern. Move it right to tint the backing towards the theme's panel colour, so the text areas stand out more.</p>
-      </div>
-      <h3 class="adv">Reminder panel</h3>
-      <div class="themes adv" id="pstylePick">
-        <button data-pstyle-v="plate">Plate<small>A solid panel with a rounded frame</small></button>
-        <button data-pstyle-v="glass">Glass<small>Frosted glass; the wall pattern shows softly through</small></button>
-        <button data-pstyle-v="framed">Double frame<small>An outer gold frame around the panel</small></button>
-        <button data-pstyle-v="scroll">Scroll<small>Long rounded ends, like a ribbon</small></button>
-        <button data-pstyle-v="arch">Arch<small>The top edge curves up like a doorway</small></button>
-        <button data-pstyle-v="minimal">Minimal<small>No box, just a soft shade behind the words</small></button>
-      </div>
-      <div class="two adv">
-        <label>Border animation
-          <select data-bind="display.panim">
-            <option value="both">Breathing glow and travelling glint</option>
-            <option value="breath">Breathing glow only</option>
-            <option value="glint">Travelling glint only</option>
-            <option value="colours">Slowly changes through the salaah colours</option>
-            <option value="twin">Two glints chasing each other</option>
-            <option value="none">No animation</option>
-          </select></label>
-        <label>Speed
-          <select data-bind="display.pspeed">
-            <option value="slowest">Very slow</option>
-            <option value="slow">Slow</option>
-            <option value="medium">Medium</option>
-            <option value="fast">Fast</option>
-          </select></label>
-      </div>
-      <label class="adv">Glow strength
-        <select data-bind="display.pglow">
-          <option value="soft">Soft</option>
-          <option value="normal">Normal</option>
-          <option value="bright">Bright</option>
-        </select></label>
-      <h3 class="adv">Motion</h3>
-      <p class="hint adv">How slide-in notices and announcements arrive.</p>
-      <div class="themes adv" id="animPick">
-        <button data-anim-v="slide">Slide up</button>
-        <button data-anim-v="fade">Fade</button>
-        <button data-anim-v="unfold">Unfold from the middle</button>
-        <button data-anim-v="sweep">Sweep across</button>
-      </div>
-      <label class="check adv"><input type="checkbox" data-bind="display.roll">Clock digits roll as they change</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.sky">Living sky: the light changes with dawn, day, sunset and night, with faint stars at night</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.shimmer">Light shimmer across the wall pattern (uses more power on older computers)</label>
-      <h3 class="adv">Look</h3>
-      <label class="check adv"><input type="checkbox" data-bind="display.depth">Depth and 3D effects (turn off for a flat look, or on a slow computer)</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.nightDim">Dim the screen overnight, from an hour after Isha jamaat until half an hour before Fajr</label>
-      <h3>This computer</h3>
-      <label class="check desk"><input type="checkbox" id="prefFull">Open in full screen</label>
-      <label class="check desk"><input type="checkbox" id="prefAuto">Start automatically when Windows starts</label>
-      <div class="rowbtns">
-        <button class="btn" id="btnFull">Switch full screen (F11)</button>
-        <button class="btn desk" id="btnQuit">Close Miqaat</button>
-      </div>
-      <p class="hint">Keys: F11 full screen, S settings, Esc close settings or leave full screen.</p>
-    </section>
-
-    <section data-pane="messages" hidden>
-      <h3 class="adv">Slide-in notices</h3>
-      <p class="hint adv">A band slides up from the bottom of the screen at these moments, then slides away.</p>
-      <label class="check adv"><input type="checkbox" data-bind="notify.begins">When each salaah begins</label>
-      <div class="two adv">
-        <label>Minutes before jamaat (0 for none)<input type="number" min="0" max="60" data-bind="notify.before"></label>
-        <label>Stay on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.seconds"></label>
-      </div>
-      <label class="check adv"><input type="checkbox" data-bind="notify.chime">Play one soft note</label>
-      <p class="hint adv">Your own timed notices, one per line: the time, then | and the message. Start the line with a day to show it on that day only, for example: Fri 12:30 | Please fill the front rows first</p>
-      <label class="adv"><textarea rows="4" data-bind="notify.timed" data-lines placeholder="15:00 | Madrasah classes begin"></textarea></label>
-      <p id="notifyConflicts" class="status adv"></p>
-      <div class="rowbtns adv"><button class="btn" id="testBanner">Preview a slide-in notice</button></div>
-      <h3>Announcements</h3>
-      <p class="hint">One announcement per line. They take turns at the bottom of the screen.</p>
-      <label><textarea rows="6" data-bind="notices" data-lines></textarea></label>
-      <h3>Reminders</h3>
-      <label class="check"><input type="checkbox" data-bind="reminders.builtin">Show the built-in ayaat and ahadith</label>
-      <p class="hint">Your own reminders, one per line. To add a source, end the line with | and the source, for example: Smiling is charity | Tirmidhi</p>
-      <label><textarea rows="5" data-bind="reminders.custom" data-lines></textarea></label>
-      <label class="adv">Change every (seconds)<input type="number" min="8" max="300" data-bind="reminders.seconds"></label>
-    </section>
-
-    <section data-pane="janazah" hidden>
-      <h3>Janazah notices</h3>
-      <p class="hint">A janazah notice opens as a card on the left of the screen while the dashboard moves aside, at the exact times you give it or every few minutes. It also takes its turn among the announcements. It comes down by itself an hour after the janazah time, or at the end of that day if you give no clock time.</p>
-      <div id="jzList"></div>
-      <div class="rowbtns"><button class="btn primary" id="jzAdd">Add a janazah notice</button></div>
-      <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.janazahEvery"></label>
-      <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.janazahSeconds"></label></div>
-      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
-    </section>
-
-    <section data-pane="nikah" hidden>
-      <h3>Nikah notices</h3>
-      <p class="hint">A nikah notice opens as a card on the right of the screen while the dashboard moves aside, at the exact times you give it or every few minutes. It also takes its turn among the announcements. It comes down by itself an hour after the nikah time, or at the end of that day if you give no clock time.</p>
-      <div id="nkList"></div>
-      <div class="rowbtns"><button class="btn primary" id="nkAdd">Add a nikah notice</button></div>
-      <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.nikahEvery"></label>
-      <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.nikahSeconds"></label></div>
-      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
-    </section>
-
-    <section data-pane="backup" hidden>
-      <h3>Copy settings to another computer</h3>
-      <p class="hint">Save all settings, including the timetable, to a file. Load that file on another computer to set it up the same way.</p>
-      <div class="rowbtns">
-        <button class="btn" id="bkSave">Save settings to a file</button>
-        <button class="btn" id="bkLoad">Load settings from a file</button>
-        <input type="file" id="bkFile" accept=".json" hidden>
-      </div>
-      <h3>Start again</h3>
-      <div class="rowbtns"><button class="btn danger" id="bkReset">Reset all settings</button></div>
-      <p id="bkStatus" class="status"></p>
-    </section>
+    </div>
   </div>
-</aside>
+</section>
 
-<script src="vendor/adhan.umd.min.js"></script>
-<script src="content.js"></script>
-<script src="app.js"></script>
+<section id="use" class="light pat">
+  <div class="wrap">
+    <div class="head">
+      <p class="ar" lang="ar">طريقة الاستخدام</p>
+      <h2>How to use it</h2>
+      <p>Setting up a screen takes a few minutes.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Open the beta</h3><p>On the computer connected to the masjid screen, open Miqaat in Chrome or Edge. Any computer works for trying it out.</p></li>
+      <li><h3>Open the settings</h3><p>Press <kbd>S</kbd> or click the gear in the corner of the screen. Press <kbd>Esc</kbd> to close them again.</p></li>
+      <li><h3>Add your masjid</h3><p>In General, enter the masjid's name and location. Right-click the masjid in Google Maps to copy its latitude and longitude.</p></li>
+      <li><h3>Set the salaah times</h3><p>In Salaah times, choose the calculation method, then set each adhaan and salaah. Add Jumu'ah in Jumu'ah and alerts.</p></li>
+      <li><h3>Add notices and choose a look</h3><p>Write your own messages in Messages, add a nikah or janazah when needed, and pick a theme and clock in Display.</p></li>
+      <li><h3>Go full screen</h3><p>Press <kbd>F11</kbd>. To open it like an app, even without internet, use the install button in the browser's address bar.</p></li>
+    </ol>
+    <p class="tip">Choose <b>All settings</b> at the top of the settings for the monthly timetable, the Hijri date and backups.</p>
+    <div class="again"><a class="btn huge" href="app/"><span class="shine"></span>Open the Miqaat beta<small>Free for masaajid. Runs in your browser.</small></a></div>
+  </div>
+</section>
+
+<section id="feedback" class="dark pat">
+  <div class="wrap">
+    <div class="head">
+      <p class="ar" lang="ar">شاركنا رأيك</p>
+      <h2>Tell us what works</h2>
+      <p>This beta is for feedback. Tell us what works and what to improve, or send a photo of Miqaat on your masjid's screen.</p>
+    </div>
+    <div class="fb">
+      <a class="btn green" href="https://www.instagram.com/uthmaan_fikrah/" target="_blank" rel="noopener">Instagram<small>@uthmaan_fikrah</small></a>
+      <a class="btn green" href="https://www.threads.com/@uthmaan_fikrah" target="_blank" rel="noopener">Threads<small>@uthmaan_fikrah</small></a>
+    </div>
+  </div>
+</section>
+
+<section class="dark pat" style="padding-top:0">
+  <div class="wrap">
+    <div class="disc">
+      <h2>About this beta</h2>
+      <ul>
+        <li>Miqaat is a beta release. Features and design may change before the final version.</li>
+        <li>Please check the times shown against your masjid's approved timetable before relying on them.</li>
+        <li>Settings are saved in the browser on each screen. Clearing the browser's data removes them, so keep a backup.</li>
+        <li>Miqaat is free for masaajid to use during the beta.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <a class="brand" href="#top">Miqaat <span class="pill">Beta</span></a>
+  <p>Salaah times for the masjid screen. © 2026 Miqaat.</p>
+</footer>
 </body>
 </html>

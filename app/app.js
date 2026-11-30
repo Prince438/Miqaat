@@ -1492,13 +1492,18 @@ function patternTile() {
 
 /* A test hook: ?now=2026-11-16T17:10:00 freezes the clock for checking layouts. */
 const fake = new URLSearchParams(location.search).get('now');
+const fakeRun = new URLSearchParams(location.search).has('run'), fakeT0 = Date.now(); // test hook: ?now=…&run lets the clock tick from that time
 /* The dashboard's clock: the computer's, or the masjid's own when "Use my own date and time" is ticked (kept as a difference from the computer's clock, so it keeps running). */
 function clock() {
-  if (fake) return new Date(new Date(fake).getTime() + (S.ownClock && S.ownClock.on ? +S.ownClock.offset || 0 : 0));
+  if (fake) return new Date(new Date(fake).getTime() + (fakeRun ? Date.now() - fakeT0 : 0) + (S.ownClock && S.ownClock.on ? +S.ownClock.offset || 0 : 0));
   return new Date(Date.now() + (S.ownClock && S.ownClock.on ? +S.ownClock.offset || 0 : 0));
 }
-const realNow = () => (fake ? new Date(fake) : new Date());
-window.__miqaat = { parseTimetable, templateCsv, dayInfo, status, get S() { return S; }, set(p, v) { setPath(S, p, v); changed(); }, openSettings, preview() { previewUntil = Date.now() + 60000; render(); } };
+const realNow = () => (fake ? new Date(new Date(fake).getTime() + (fakeRun ? Date.now() - fakeT0 : 0)) : new Date());
+window.__miqaat = { parseTimetable, templateCsv, dayInfo, status, get S() { return S; }, set(p, v) { setPath(S, p, v); changed(); }, openSettings, preview() { previewUntil = Date.now() + 60000; render(); },
+  banner(ms) { bannerPreview = Date.now() + (ms || 9000); render(); },
+  special(key, entry, ms) { previewSpecial = { key, entry }; bannerPreview = Date.now() + (ms || 14000); render(); },
+  openTab(t) { openSettings(); const b = document.querySelector('[data-tab="' + t + '"]'); if (b) b.click(); },
+  close() { closeSettings(); } };
 
 patternTile(); fit(); wire();
 if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownload()) { $('#ttTemplate').textContent = 'Copy template'; $('#bkSave').textContent = 'Copy settings'; } }
