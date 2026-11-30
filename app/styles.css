@@ -826,9 +826,9 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 .s-brand + h2{padding-left:12px;border-left:1px solid #d8cfb9;font-size:21px}
 .s-head .s-brand ~ .smode{margin-left:auto;margin-right:8px}
 
-/* ---- Landscape only: a message shows when the screen is taller than it is wide ---- */
+/* ---- Phones are landscape only: a message shows on a phone-sized screen held upright. Tablets and bigger screens can be used either way. ---- */
 #turn{display:none}
-@media (orientation:portrait){
+@media (orientation:portrait) and (max-width:599px){
   #turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 22px;text-align:center;overflow:auto;
     background:radial-gradient(120% 80% at 50% 35%,#15634a 0%,#073326 55%,#021a14 100%);color:#f8f1df;font-family:"El Messiri",sans-serif}
   #turn h2{margin:6px 0 0;font:600 clamp(24px,6.4vw,38px)/1.15 "El Messiri",sans-serif;color:#fbeabb}
