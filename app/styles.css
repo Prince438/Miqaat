@@ -813,9 +813,15 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 #settings.simple .adv{display:none!important}
 [hidden]{display:none!important}
 
-/* Miqaat mark at the top of the settings: opens the Miqaat website */
-.s-brand{display:inline-flex;align-items:center;gap:7px;margin:0 4px 0 -8px;padding:3px 10px 3px 6px;border-radius:10px;text-decoration:none;font:600 19px "El Messiri",sans-serif;color:#14463a;transition:background .2s}
-.s-brand svg{width:27px;height:27px}
-.s-brand:hover,.s-brand:focus-visible{background:#f2ead6}
+/* Miqaat mark at the top of the settings: a raised 3D button that opens the Miqaat website */
+.s-brand{display:inline-flex;align-items:center;gap:7px;margin:0 6px 4px -6px;padding:4px 13px 3px 7px;border-radius:11px;text-decoration:none;font:600 18px "El Messiri",sans-serif;color:#fbeabb;
+  background:linear-gradient(180deg,#2a8a68 0%,#125a44 34%,#0c4434 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(226,183,94,.55),0 4px 0 #062a20,0 8px 14px rgba(6,42,32,.35);
+  transform:translateY(0);transition:transform .1s ease,box-shadow .1s ease,filter .2s}
+.s-brand svg{width:26px;height:26px;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.s-brand svg stop:first-child{stop-color:#fbeabb}.s-brand svg stop:last-child{stop-color:#d4a64a}
+.s-brand:hover{filter:brightness(1.08)}
+.s-brand:active{transform:translateY(3px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(226,183,94,.55),0 1px 0 #062a20,0 3px 6px rgba(6,42,32,.3)}
+.s-brand:focus-visible{outline:3px solid #c79a3f;outline-offset:3px}
 .s-brand + h2{padding-left:12px;border-left:1px solid #d8cfb9;font-size:21px}
 .s-head .s-brand ~ .smode{margin-left:auto;margin-right:8px}
