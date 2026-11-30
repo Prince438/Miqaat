@@ -231,6 +231,9 @@ kbd{font-family:Messiri,serif;font-size:.9em;font-weight:600;color:var(--em8);ba
 /* feedback */
 .fb{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
 .fb a{min-width:300px;font-size:24px;padding:.8em 1.4em;flex-direction:column;gap:2px}
+.fb a{flex-direction:row;justify-content:flex-start;gap:24px;text-align:left}
+.fb .sico{width:44px;height:44px;object-fit:contain;flex:none;margin:6px}
+.fb .stxt{display:flex;flex-direction:column;line-height:1.25}
 .fb a small{font-family:Amiri,serif;font-weight:400;font-size:17px;opacity:.85}
 
 /* beta disclaimer */
@@ -474,8 +477,8 @@ footer .brand{justify-content:center;margin-bottom:10px}
       <p>This beta is for feedback. Tell us what works and what to improve, or send a photo of Miqaat on your masjid's screen.</p>
     </div>
     <div class="fb">
-      <a class="btn green" href="https://www.instagram.com/uthmaan_fikrah/" target="_blank" rel="noopener">Instagram<small>@uthmaan_fikrah</small></a>
-      <a class="btn green" href="https://www.threads.com/@uthmaan_fikrah" target="_blank" rel="noopener">Threads<small>@uthmaan_fikrah</small></a>
+      <a class="btn green" href="https://www.instagram.com/uthmaan_fikrah/" target="_blank" rel="noopener"><img class="sico" src="img/instagram-glyph-white.svg" alt=""><span class="stxt">Instagram<small>@uthmaan_fikrah</small></span></a>
+      <a class="btn green" href="https://www.threads.com/@uthmaan_fikrah" target="_blank" rel="noopener"><img class="sico" src="img/threads-logo-white.svg" alt=""><span class="stxt">Threads<small>@uthmaan_fikrah</small></span></a>
     </div>
   </div>
 </section>
