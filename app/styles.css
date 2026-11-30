@@ -831,8 +831,10 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 @media (orientation:portrait){
   #turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 22px;text-align:center;overflow:auto;
     background:radial-gradient(120% 80% at 50% 35%,#15634a 0%,#073326 55%,#021a14 100%);color:#f8f1df;font-family:"El Messiri",sans-serif}
-  #turn h2{margin:6px 0 0;font:600 clamp(24px,6.4vw,38px)/1.15 "El Messiri",sans-serif;color:#fbeabb}
-  #turn .turn-how{margin:0;max-width:28em;font-size:clamp(15px,3.9vw,18px);line-height:1.5;color:#bcd0c4}
+  #turn h2{margin:14px 0 0;font:700 clamp(32px,8.6vw,56px)/1.1 "El Messiri",sans-serif;
+    background:linear-gradient(180deg,#fff4d0 0%,#f2d58c 40%,#c79a3f 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(66,45,8,.6)) drop-shadow(0 10px 20px rgba(0,0,0,.45))}
+  #turn .turn-how{margin:0;max-width:24em;font-size:clamp(17px,4.6vw,22px);font-weight:500;line-height:1.45;color:#f8f1df}
   body > *:not(#turn){visibility:hidden}
 }
 /* samples: the dashboard on a wall TV and on a desktop monitor */
@@ -864,5 +866,5 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 .turn-arrow{position:absolute;top:-10%;left:-6%;width:30%;scale:-1 1;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
 @keyframes tilt{0%,14%{transform:rotate(90deg) scale(.62)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(90deg) scale(.62)}}
 @keyframes arrow{0%,6%{opacity:0;transform:rotate(-20deg)}16%,40%{opacity:1;transform:rotate(0)}52%,100%{opacity:0;transform:rotate(10deg)}}
-.turn-note{margin:10px 0 0;max-width:26em;padding:10px 16px;border-radius:12px;font-size:clamp(14px,3.6vw,16px);line-height:1.45;color:#f8f1df;background:rgba(2,26,20,.55);box-shadow:inset 0 0 0 1px rgba(226,183,94,.45)}
+.turn-note{margin:14px 0 0;max-width:26em;padding:10px 16px;border-radius:12px;font-size:clamp(14px,3.6vw,16px);line-height:1.45;color:#f8f1df;background:rgba(2,26,20,.55);box-shadow:inset 0 0 0 1px rgba(226,183,94,.45)}
 @media (prefers-reduced-motion:reduce){.turn-dev{animation:none}.turn-arrow{animation:none;opacity:1}}
