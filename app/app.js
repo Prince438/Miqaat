@@ -1381,7 +1381,9 @@ function openSettings() { fillForm(); $('#settings').hidden = false; shell.getPr
 function closeSettings() { $('#settings').hidden = true; }
 
 function wire() {
-  $('#gear').onclick = openSettings; $('#sClose').onclick = closeSettings;
+  $('#gear').onclick = openSettings; $('#sClose').onclick = closeSettings; $('#sClose2').onclick = closeSettings;
+  /* the tab you pick stays in view in the swipeable tab row on small screens */
+  $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
   $('#sTabs').onclick = e => {
     const t = e.target.dataset.tab; if (!t) return;
     $$('#sTabs button').forEach(b => b.classList.toggle('on', b === e.target));
