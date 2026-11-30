@@ -38,7 +38,7 @@ const DEFAULTS = {
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
   hijri: { adjust: 0, atMaghrib: true, extra30: null },
-  display: { theme: 'emerald', clock: 'astrolabe', h24: true, seconds: true, nightDim: false, depth: true, noticeAnim: 'slide', roll: true, sky: true, shimmer: false, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 100, backOn: true, backOp: 90, backCol: 0, pstyle: 'plate', panim: 'both', pspeed: 'slow', pglow: 'normal' },
+  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
