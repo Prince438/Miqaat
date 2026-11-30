@@ -825,3 +825,23 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 .s-brand:focus-visible{outline:3px solid #c79a3f;outline-offset:3px}
 .s-brand + h2{padding-left:12px;border-left:1px solid #d8cfb9;font-size:21px}
 .s-head .s-brand ~ .smode{margin-left:auto;margin-right:8px}
+
+/* ---- Landscape only: a message shows when the screen is taller than it is wide ---- */
+#turn{display:none}
+@media (orientation:portrait){
+  #turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;
+    background:radial-gradient(120% 80% at 50% 30%,#15634a 0%,#073326 55%,#021a14 100%);color:#f8f1df;font-family:"El Messiri",sans-serif}
+  #turn h2{margin:28px 0 0;font:600 clamp(26px,6.5vw,40px)/1.15 "El Messiri",sans-serif;color:#fbeabb}
+  #turn p{margin:0;max-width:30em;font-size:clamp(16px,4vw,19px);line-height:1.55;color:#bcd0c4}
+  body > *:not(#turn){visibility:hidden}
+}
+.turn-art{position:relative;width:min(72vw,340px);aspect-ratio:1;display:grid;place-items:center}
+.turn-tv{position:relative;width:86%;animation:tilt 3.6s cubic-bezier(.65,0,.35,1) infinite}
+.turn-screen{aspect-ratio:16/9;border-radius:10px;padding:6px;background:linear-gradient(160deg,#3a2c12,#14100a 40%,#2a2010);
+  box-shadow:0 0 0 2px #d4a64a,0 0 0 6px #052b22,0 0 0 7px rgba(226,183,94,.35),0 22px 40px rgba(0,0,0,.55),0 0 60px rgba(226,183,94,.18)}
+.turn-screen img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}
+.turn-stand{width:22%;height:16px;margin:0 auto;background:linear-gradient(#c79a3f,#7d5917);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);border-radius:0 0 4px 4px}
+.turn-arrow{position:absolute;top:-6%;right:-4%;width:34%;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
+@keyframes tilt{0%,14%{transform:rotate(-90deg) scale(.78)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(-90deg) scale(.78)}}
+@keyframes arrow{0%,6%{opacity:0;transform:rotate(-20deg)}16%,40%{opacity:1;transform:rotate(0)}52%,100%{opacity:0;transform:rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.turn-tv{animation:none}.turn-arrow{animation:none;opacity:1}}
