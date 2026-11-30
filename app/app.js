@@ -1053,6 +1053,8 @@ function readFile(input, cb) {
 
 /* ---------------- settings panel ---------------- */
 const isDesktop = !!window.shell;
+/* In the desktop app the Miqaat mark opens the website in the browser. */
+if (isDesktop) { const b = document.getElementById('sBrand'); if (b) { b.href = 'https://miqaat-teal.vercel.app/'; b.target = '_blank'; b.rel = 'noopener'; } }
 const fs = fn => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* full screen refused */ } };
 const shell = window.shell || {
   toggleFullscreen() { fs(() => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen())); },

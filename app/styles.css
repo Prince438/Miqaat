@@ -812,3 +812,10 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 #settings.simple .smode-note{display:block}
 #settings.simple .adv{display:none!important}
 [hidden]{display:none!important}
+
+/* Miqaat mark at the top of the settings: opens the Miqaat website */
+.s-brand{display:inline-flex;align-items:center;gap:7px;margin:0 4px 0 -8px;padding:3px 10px 3px 6px;border-radius:10px;text-decoration:none;font:600 19px "El Messiri",sans-serif;color:#14463a;transition:background .2s}
+.s-brand svg{width:27px;height:27px}
+.s-brand:hover,.s-brand:focus-visible{background:#f2ead6}
+.s-brand + h2{padding-left:12px;border-left:1px solid #d8cfb9;font-size:21px}
+.s-head .s-brand ~ .smode{margin-left:auto;margin-right:8px}
