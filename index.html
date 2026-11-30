@@ -12,9 +12,8 @@
 <meta name="theme-color" content="#052b22">
 <link rel="icon" href="app/icons/icon-192.png">
 <script>
-/* Screens already set up with Miqaat go straight to the dashboard, so a masjid TV opened on this address keeps working.
-   Add ?home to the address to see this page anyway. */
-try { if (localStorage.getItem('miqaat.settings.v1') && !/[?&]home\b/.test(location.search)) location.replace('app/' + location.hash); } catch (e) {}
+/* Miqaat installed as an app from the old address opens here; send it straight to the dashboard. In a browser tab this page always shows. */
+try { if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) location.replace('app/'); } catch (e) {}
 </script>
 <style>
 @font-face{font-family:Messiri;font-weight:400;font-display:swap;src:url(app/fonts/el-messiri-latin-400-normal.woff2) format('woff2')}
