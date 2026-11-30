@@ -861,8 +861,8 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 #turn.phone .turn-dev::before,#turn.phone .turn-dev::after{content:"";position:absolute;height:3px;border-radius:2px;background:#3b3d42}
 #turn.phone .turn-dev::before{top:-2px;left:22%;width:12%}
 #turn.phone .turn-dev::after{bottom:-2px;left:30%;width:20%}
-.turn-arrow{position:absolute;top:-10%;right:-6%;width:30%;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
-@keyframes tilt{0%,14%{transform:rotate(-90deg) scale(.62)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(-90deg) scale(.62)}}
+.turn-arrow{position:absolute;top:-10%;left:-6%;width:30%;scale:-1 1;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
+@keyframes tilt{0%,14%{transform:rotate(90deg) scale(.62)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(90deg) scale(.62)}}
 @keyframes arrow{0%,6%{opacity:0;transform:rotate(-20deg)}16%,40%{opacity:1;transform:rotate(0)}52%,100%{opacity:0;transform:rotate(10deg)}}
 .turn-note{margin:10px 0 0;max-width:26em;padding:10px 16px;border-radius:12px;font-size:clamp(14px,3.6vw,16px);line-height:1.45;color:#f8f1df;background:rgba(2,26,20,.55);box-shadow:inset 0 0 0 1px rgba(226,183,94,.45)}
 @media (prefers-reduced-motion:reduce){.turn-dev{animation:none}.turn-arrow{animation:none;opacity:1}}
