@@ -174,11 +174,35 @@ section{padding:120px 0}
 .gal figure{margin:0}
 .gal .frame{padding:5px;border-radius:12px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
 .gal .frame img{border-radius:7px}
-.gal figure:hover .frame{transform:translateY(-8px) scale(1.03);box-shadow:0 40px 70px rgba(0,0,0,.55),0 0 0 6px rgba(4,38,30,.8),0 0 50px rgba(226,183,94,.25)}
 .gal figcaption{font-family:Messiri,serif;font-size:16px;color:var(--g2);margin-top:14px;text-align:center}
 .gal figcaption span{display:block;font-family:Amiri,serif;font-size:15px;color:var(--mist2)}
 .counts{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:34px}
 .counts span{font-family:Messiri,serif;font-weight:600;font-size:18px;color:#2b1d05;background:linear-gradient(180deg,var(--g2),var(--g4));padding:6px 18px;border-radius:12px;box-shadow:0 4px 0 var(--g7)}
+
+/* tiles open a short clip */
+.tile{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:12px}
+.tile .frame{display:block;position:relative}
+.play{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;
+  background:radial-gradient(circle at 50% 35%,var(--g2),var(--g4) 55%,var(--g6));box-shadow:0 4px 0 var(--g7),0 10px 24px rgba(0,0,0,.55);opacity:0;transform:scale(.8);transition:opacity .25s,transform .25s}
+.play::after{content:"";position:absolute;left:25px;top:19px;border-style:solid;border-width:12px 0 12px 19px;border-color:transparent transparent transparent #2b1d05}
+.tile:hover .play,.tile:focus-visible .play{opacity:1;transform:scale(1)}
+@media (hover:none){.play{opacity:.92;transform:scale(.85)}}
+.gal figure:hover .frame,.tile:focus-visible .frame{transform:translateY(-8px) scale(1.03);box-shadow:0 40px 70px rgba(0,0,0,.55),0 0 0 6px rgba(4,38,30,.8),0 0 50px rgba(226,183,94,.25)}
+.hint{text-align:center;color:var(--mist2);font-size:16px;margin-top:30px}
+
+dialog.clip{width:min(1200px,94vw);padding:0;border:0;background:none;color:var(--ivory);overflow:visible}
+dialog.clip::backdrop{background:rgba(2,20,15,.86);backdrop-filter:blur(6px)}
+dialog.clip[open]{animation:clipIn .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes clipIn{from{opacity:0;transform:translateY(24px) scale(.97)}}
+.clip .frame{padding:8px;border-radius:16px}
+.clip video{display:block;width:100%;aspect-ratio:16/9;border-radius:9px;background:#03150f}
+.clip .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px}
+.clip h3{font-size:26px;color:var(--g2)}
+.clip h3 span{display:block;font-family:Amiri,serif;font-weight:400;font-size:17px;color:var(--mist)}
+.clip .nav2{display:flex;gap:12px}
+.clip .btn{font-size:17px;padding:.5em 1em;border-radius:12px}
+.clip .x{position:absolute;right:-14px;top:-14px;width:44px;height:44px;padding:0;border-radius:50%;font-size:24px;line-height:1}
+@media (max-width:640px){.clip .bar{flex-direction:column;align-items:flex-start}.clip .x{right:4px;top:-52px}}
 
 /* how it works: mihrab arches */
 .arches{display:grid;grid-template-columns:repeat(4,1fr);gap:26px}
@@ -378,15 +402,16 @@ footer .brand{justify-content:center;margin-bottom:10px}
       <div class="counts"><span>11 themes</span><span>7 clock styles</span><span>4 layouts</span></div>
     </div>
     <div class="gal">
-      <figure><div class="frame"><img src="img/emerald-s.webp" alt="" loading="lazy"></div><figcaption>Emerald and brass<span>Astrolabe clock</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/midnight-s.webp" alt="" loading="lazy"></div><figcaption>Midnight and copper<span>Analogue clock</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/kiswah-s.webp" alt="" loading="lazy"></div><figcaption>Kiswah black and gold<span>Mihrab clock</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/iznik-s.webp" alt="" loading="lazy"></div><figcaption>Iznik white and cobalt<span>Arabic numerals</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/samarkand-s.webp" alt="" loading="lazy"></div><figcaption>Samarkand turquoise<span>Sun path clock</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/plum-s.webp" alt="" loading="lazy"></div><figcaption>Plum and rose gold<span>Pillars layout</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/andalus-s.webp" alt="" loading="lazy"></div><figcaption>Andalus olive<span>Arches layout</span></figcaption></figure>
-      <figure><div class="frame"><img src="img/parchment-s.webp" alt="" loading="lazy"></div><figcaption>Parchment and ink<span>Timeline layout</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="emerald" aria-label="Play the emerald theme"><span class="frame"><img src="img/emerald-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Emerald and brass<span>Astrolabe clock</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="midnight" aria-label="Play the midnight theme"><span class="frame"><img src="img/midnight-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Midnight and copper<span>Analogue clock</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="kiswah" aria-label="Play the kiswah theme"><span class="frame"><img src="img/kiswah-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Kiswah black and gold<span>Mihrab clock</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="iznik" aria-label="Play the iznik theme"><span class="frame"><img src="img/iznik-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Iznik white and cobalt<span>Arabic numerals</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="samarkand" aria-label="Play the samarkand theme"><span class="frame"><img src="img/samarkand-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Samarkand turquoise<span>Sun path clock</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="plum" aria-label="Play the plum theme"><span class="frame"><img src="img/plum-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Plum and rose gold<span>Pillars layout</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="andalus" aria-label="Play the andalus theme"><span class="frame"><img src="img/andalus-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Andalus olive<span>Arches layout</span></figcaption></figure>
+      <figure><button class="tile" type="button" data-clip="parchment" aria-label="Play the parchment theme"><span class="frame"><img src="img/parchment-s.webp" alt="" loading="lazy"><span class="play" aria-hidden="true"></span></span></button><figcaption>Parchment and ink<span>Timeline layout</span></figcaption></figure>
     </div>
+    <p class="hint">Tap a theme to see it in motion.</p>
   </div>
 </section>
 
@@ -475,5 +500,29 @@ footer .brand{justify-content:center;margin-bottom:10px}
   <a class="brand" href="#top">Miqaat <span class="pill">Beta</span></a>
   <p>Salaah times for the masjid screen. © 2026 Miqaat.</p>
 </footer>
+
+<dialog class="clip" id="clip" aria-label="Theme preview">
+  <button class="btn x" type="button" data-close aria-label="Close">×</button>
+  <div class="frame"><video id="clipV" muted loop playsinline autoplay preload="auto"></video></div>
+  <div class="bar">
+    <h3 id="clipT"></h3>
+    <div class="nav2"><button class="btn green" type="button" data-step="-1">Previous</button><button class="btn green" type="button" data-step="1">Next theme</button></div>
+  </div>
+</dialog>
+<script>
+(() => {
+  const d = document.getElementById('clip'), v = document.getElementById('clipV'), t = document.getElementById('clipT');
+  const tiles = [...document.querySelectorAll('.tile')]; let i = 0;
+  const show = n => {
+    i = (n + tiles.length) % tiles.length; const b = tiles[i], k = b.dataset.clip, c = b.closest('figure').querySelector('figcaption');
+    v.poster = 'img/' + k + '-s.webp'; v.src = 'clips/' + k + '.mp4'; v.play().catch(() => {});
+    t.innerHTML = c.innerHTML;
+  };
+  tiles.forEach((b, n) => b.addEventListener('click', () => { show(n); d.showModal(); }));
+  d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); const s = e.target.closest('[data-step]'); if (s) show(i + +s.dataset.step); });
+  d.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(i + 1); if (e.key === 'ArrowLeft') show(i - 1); });
+  d.addEventListener('close', () => { v.pause(); v.removeAttribute('src'); v.load(); tiles[i].focus(); });
+})();
+</script>
 </body>
 </html>
