@@ -1055,6 +1055,9 @@ function readFile(input, cb) {
 const isDesktop = !!window.shell;
 /* In the desktop app the Miqaat mark opens the website in the browser. */
 if (isDesktop) { const b = document.getElementById('sBrand'); if (b) { b.href = 'https://miqaat-teal.vercel.app/'; b.target = '_blank'; b.rel = 'noopener'; } }
+/* On a phone the turn-sideways message shows a phone turning; elsewhere a plain frame. */
+{ const t = document.getElementById('turn'), small = Math.min(screen.width, screen.height) < 600;
+  if (t && (/iPhone|Android.+Mobile|Mobile Safari|Windows Phone/i.test(navigator.userAgent) || (matchMedia('(pointer:coarse)').matches && small))) t.classList.add('phone'); }
 /* Phones and tablets that allow it keep full screen in landscape. */
 const lockLandscape = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (e) { /* not supported here */ } };
 const fs = fn => { try { const r = fn(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* full screen refused */ } };

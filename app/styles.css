@@ -829,19 +829,40 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
 /* ---- Landscape only: a message shows when the screen is taller than it is wide ---- */
 #turn{display:none}
 @media (orientation:portrait){
-  #turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px;text-align:center;
-    background:radial-gradient(120% 80% at 50% 30%,#15634a 0%,#073326 55%,#021a14 100%);color:#f8f1df;font-family:"El Messiri",sans-serif}
-  #turn h2{margin:28px 0 0;font:600 clamp(26px,6.5vw,40px)/1.15 "El Messiri",sans-serif;color:#fbeabb}
-  #turn p{margin:0;max-width:30em;font-size:clamp(16px,4vw,19px);line-height:1.55;color:#bcd0c4}
+  #turn{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 22px;text-align:center;overflow:auto;
+    background:radial-gradient(120% 80% at 50% 35%,#15634a 0%,#073326 55%,#021a14 100%);color:#f8f1df;font-family:"El Messiri",sans-serif}
+  #turn h2{margin:6px 0 0;font:600 clamp(24px,6.4vw,38px)/1.15 "El Messiri",sans-serif;color:#fbeabb}
+  #turn .turn-how{margin:0;max-width:28em;font-size:clamp(15px,3.9vw,18px);line-height:1.5;color:#bcd0c4}
   body > *:not(#turn){visibility:hidden}
 }
-.turn-art{position:relative;width:min(72vw,340px);aspect-ratio:1;display:grid;place-items:center}
-.turn-tv{position:relative;width:86%;animation:tilt 3.6s cubic-bezier(.65,0,.35,1) infinite}
-.turn-screen{aspect-ratio:16/9;border-radius:10px;padding:6px;background:linear-gradient(160deg,#3a2c12,#14100a 40%,#2a2010);
-  box-shadow:0 0 0 2px #d4a64a,0 0 0 6px #052b22,0 0 0 7px rgba(226,183,94,.35),0 22px 40px rgba(0,0,0,.55),0 0 60px rgba(226,183,94,.18)}
-.turn-screen img{display:block;width:100%;height:100%;object-fit:cover;border-radius:5px}
-.turn-stand{width:22%;height:16px;margin:0 auto;background:linear-gradient(#c79a3f,#7d5917);clip-path:polygon(30% 0,70% 0,100% 100%,0 100%);border-radius:0 0 4px 4px}
-.turn-arrow{position:absolute;top:-6%;right:-4%;width:34%;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
-@keyframes tilt{0%,14%{transform:rotate(-90deg) scale(.78)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(-90deg) scale(.78)}}
+/* samples: the dashboard on a wall TV and on a desktop monitor */
+.turn-samples{display:flex;align-items:flex-end;justify-content:center;gap:clamp(12px,4vw,28px);width:min(92vw,520px)}
+.turn-samples figure{margin:0;display:flex;flex-direction:column;align-items:center}
+.s-tv{width:56%}.s-mon{width:40%}
+.s-panel{position:relative;width:100%;aspect-ratio:16/9;background:#0a0a0b;border-radius:4px;padding:2.2%;
+  box-shadow:inset 0 0 0 1px #2c2c30,0 0 0 1px #000,0 14px 26px rgba(0,0,0,.55)}
+.s-panel img{display:block;width:100%;height:100%;object-fit:cover;border-radius:1px}
+.s-panel::after{content:"";position:absolute;inset:2.2%;border-radius:1px;background:linear-gradient(125deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,0) 38%);pointer-events:none}
+.s-tv .s-panel{padding:1.4%}.s-tv .s-panel::after{inset:1.4%}
+.s-tv::after{content:"";width:38%;height:5px;margin-top:-1px;background:linear-gradient(#1a1a1c,#0b0b0c);border-radius:0 0 4px 4px;opacity:.9}
+.s-neck{width:12%;height:14px;background:linear-gradient(90deg,#2a2a2e,#4a4a50 50%,#2a2a2e)}
+.s-foot{width:46%;height:6px;border-radius:6px 6px 2px 2px;background:linear-gradient(#55555b,#232326);box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.turn-made{margin:6px 0 4px;font-size:15px;color:#e2b75e}
+/* the turning animation: a gold border, or a phone on phones */
+.turn-art{position:relative;width:min(64vw,300px);aspect-ratio:1.25;display:grid;place-items:center}
+.turn-dev{position:relative;width:88%;animation:tilt 3.6s cubic-bezier(.65,0,.35,1) infinite}
+.turn-screen{aspect-ratio:16/9;border-radius:10px;padding:5px;background:linear-gradient(150deg,#f2d58c,#a67a28 45%,#e2b75e);box-shadow:0 0 0 4px #052b22,0 20px 36px rgba(0,0,0,.5)}
+.turn-screen img{display:block;width:100%;height:100%;object-fit:cover;border-radius:6px}
+#turn.phone .turn-dev{width:92%}
+#turn.phone .turn-screen{aspect-ratio:19.5/9;border-radius:26px;padding:9px;background:linear-gradient(145deg,#4b4d53,#17181b 30%,#2d2f34 70%,#5a5c62);
+  box-shadow:inset 0 0 0 1.5px #6c6e75,inset 0 0 0 5px #0b0b0d,0 22px 40px rgba(0,0,0,.55)}
+#turn.phone .turn-screen img{border-radius:18px}
+#turn.phone .turn-screen::before{content:"";position:absolute;left:3.2%;top:50%;width:13px;height:34%;transform:translateY(-50%);border-radius:10px;background:#050506;z-index:1}
+#turn.phone .turn-dev::before,#turn.phone .turn-dev::after{content:"";position:absolute;height:3px;border-radius:2px;background:#3b3d42}
+#turn.phone .turn-dev::before{top:-2px;left:22%;width:12%}
+#turn.phone .turn-dev::after{bottom:-2px;left:30%;width:20%}
+.turn-arrow{position:absolute;top:-10%;right:-6%;width:30%;color:#e2b75e;opacity:0;animation:arrow 3.6s ease-in-out infinite}
+@keyframes tilt{0%,14%{transform:rotate(-90deg) scale(.62)}46%,86%{transform:rotate(0deg) scale(1)}100%{transform:rotate(-90deg) scale(.62)}}
 @keyframes arrow{0%,6%{opacity:0;transform:rotate(-20deg)}16%,40%{opacity:1;transform:rotate(0)}52%,100%{opacity:0;transform:rotate(10deg)}}
-@media (prefers-reduced-motion:reduce){.turn-tv{animation:none}.turn-arrow{animation:none;opacity:1}}
+.turn-note{margin:10px 0 0;max-width:26em;padding:10px 16px;border-radius:12px;font-size:clamp(14px,3.6vw,16px);line-height:1.45;color:#f8f1df;background:rgba(2,26,20,.55);box-shadow:inset 0 0 0 1px rgba(226,183,94,.45)}
+@media (prefers-reduced-motion:reduce){.turn-dev{animation:none}.turn-arrow{animation:none;opacity:1}}
