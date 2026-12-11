@@ -38,7 +38,7 @@ const DEFAULTS = {
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
   hijri: { adjust: 0, atMaghrib: true, extra30: null },
-  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
+  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -476,6 +476,7 @@ function render() {
 
   document.body.dataset.theme = S.display.theme; patternTile();
   document.body.dataset.depth = S.display.depth ? 'on' : 'off';
+  if (!S.display.shift) burnShift();
   document.body.dataset.anim = S.display.noticeAnim || 'slide';
   const D = S.display, bd = document.body.dataset;
   bd.pstyle = D.pstyle || 'plate'; bd.panim = D.panim || 'both'; bd.pspeed = D.pspeed || 'slow'; bd.pglow = D.pglow || 'normal';
@@ -1456,7 +1457,7 @@ function wire() {
     const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
     if (e.key === 'F11') { e.preventDefault(); shell.toggleFullscreen(); }
     else if (e.key === 'Escape') { if (!$('#settings').hidden) closeSettings(); else shell.leaveFullscreen(); }
-    else if (!typing && (e.key === 's' || e.key === 'S' || e.key === 'F2')) { if ($('#settings').hidden) openSettings(); }
+    else if (!typing && (e.key === 's' || e.key === 'S' || e.key === 'F2')) { if ($('#settings').hidden && $('#welcome').hidden) openSettings(); }
   });
   let idleT;
   const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => { if ($('#settings').hidden) document.body.classList.add('idle'); }, 5000); };
@@ -1517,9 +1518,89 @@ window.__miqaat = { parseTimetable, templateCsv, dayInfo, status, get S() { retu
 patternTile(); fit(); wire();
 if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownload()) { $('#ttTemplate').textContent = 'Copy template'; $('#bkSave').textContent = 'Copy settings'; } }
 /* On a website, keep a copy of every file so the dashboard still opens and runs with no internet. */
+welcome();
 if (!isDesktop && canDownload() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available here */ }
 }
+
+/* ---------------- first-time setup ---------------- */
+/* A rough guess at the usual calculation method for an area, offered after "Use my location". The masjid can always choose another. */
+function methodFor(lat, lng) {
+  const inBox = (a, b, c, d) => lat >= a && lat <= b && lng >= c && lng <= d;
+  if (inBox(15, 72, -170, -50)) return 'NorthAmerica';
+  if (inBox(16, 33, 34, 56)) return 'UmmAlQura';
+  if (inBox(22, 27, 51, 57)) return 'Dubai';
+  if (inBox(28, 31, 46, 49)) return 'Kuwait';
+  if (inBox(24, 27, 50, 52)) return 'Qatar';
+  if (inBox(36, 42, 26, 45)) return 'Turkey';
+  if (inBox(22, 32, 24, 37)) return 'Egyptian';
+  if (inBox(-11, 7, 95, 142)) return 'Singapore';
+  if (inBox(35, 72, -25, 45)) return 'MoonsightingCommittee';
+  return 'Karachi';
+}
+function welcome() {
+  const box = $('#welcome'), q = new URLSearchParams(location.search);
+  let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ }
+  if (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box) return;
+  $('#wName').value = ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
+  $('#wMethod').innerHTML = $('[data-bind="calc.method"]').innerHTML; $('#wMethod').value = S.calc.method;
+  $('#wMadhab').innerHTML = $('[data-bind="calc.madhab"]').innerHTML; $('#wMadhab').value = S.calc.madhab;
+  const hint = (el, t, cls) => { el.textContent = t; el.className = 'w-hint' + (cls ? ' ' + cls : ''); };
+  $('#wLocate').onclick = () => {
+    if (!navigator.geolocation) { hint($('#wLocHint'), 'This device can\'t share its location. Type the numbers in instead.', 'bad'); return; }
+    hint($('#wLocHint'), 'Finding your location...');
+    navigator.geolocation.getCurrentPosition(p => {
+      const lat = +p.coords.latitude.toFixed(4), lng = +p.coords.longitude.toFixed(4), m = methodFor(lat, lng);
+      $('#wLat').value = lat; $('#wLng').value = lng; $('#wMethod').value = m;
+      hint($('#wLocHint'), 'Location found. If this screen isn\'t at the masjid, type the masjid\'s own numbers instead.', 'ok');
+      hint($('#wMethodHint'), 'We picked ' + $('#wMethod').selectedOptions[0].textContent + ', the method usually used in your area. Change it if your masjid follows another.', 'ok');
+    }, () => hint($('#wLocHint'), 'Couldn\'t get your location. Type the numbers in instead: right-click the masjid in Google Maps to copy them.', 'bad'), { timeout: 15000, maximumAge: 600000 });
+  };
+  const close = () => { box.hidden = true; };
+  $('#wSkip').onclick = () => { save(); close(); };
+  $('#wForm').onsubmit = e => {
+    e.preventDefault();
+    const lat = parseFloat($('#wLat').value), lng = parseFloat($('#wLng').value);
+    if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { hint($('#wLocHint'), 'Those numbers don\'t look right. Latitude is between -90 and 90, longitude between -180 and 180.', 'bad'); return; }
+    const name = $('#wName').value.trim();
+    if (name) S.masjid.name = name;
+    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value;
+    close(); changed();
+  };
+  box.hidden = false; setTimeout(() => $('#wName').focus(), 400);
+}
+
+/* ---------------- screens left on for days ---------------- */
+/* Keep the display awake while Miqaat is showing (the desktop app does this itself). */
+if (!isDesktop) {
+  let lock = null;
+  const wake = async () => {
+    if (lock || document.visibilityState !== 'visible' || !('wakeLock' in navigator)) return;
+    try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (e) { /* not allowed here; try again on the next tap or key */ }
+  };
+  wake(); document.addEventListener('visibilitychange', wake);
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
+}
+/* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
+const BUILD = '20261211113951';
+if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
+  let checked = '';
+  setInterval(() => {
+    const now = clock(), day = dayKey(now);
+    if (now.getHours() !== 1 || checked === day || !$('#settings').hidden) return;
+    checked = day;
+    fetch('version.json?' + Date.now(), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))
+      .then(j => { if (j && j.v && j.v !== BUILD) location.reload(); }).catch(() => { /* offline: try again tomorrow */ });
+  }, 60000);
+}
+/* Burn-in protection: every few minutes the whole picture drifts a few pixels, too slowly to notice. */
+function burnShift() {
+  const b = document.body;
+  if (!S.display.shift) { b.style.removeProperty('--bx'); b.style.removeProperty('--by'); return; }
+  const px = Math.max(2, Math.round(5 * innerHeight / 1080)), r = () => Math.round((Math.random() * 2 - 1) * px);
+  b.style.setProperty('--bx', r() + 'px'); b.style.setProperty('--by', r() + 'px');
+}
+setInterval(burnShift, 4 * 60000);
 { const q = new URLSearchParams(location.search);
   if (q.get('theme')) S.display.theme = q.get('theme');
   if (q.get('clock')) S.display.clock = q.get('clock');

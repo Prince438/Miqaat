@@ -893,3 +893,37 @@ body[data-clock="analogue"] .core::before,body[data-clock="arabic"] .core::befor
   .btn{min-height:42px;padding:9px 15px}
   .smode-note{margin-top:8px}
 }
+
+/* Burn-in protection: the dashboard drifts a few pixels now and then (set from app.js) */
+@property --bx{syntax:"<length>";inherits:true;initial-value:0px}
+@property --by{syntax:"<length>";inherits:true;initial-value:0px}
+html body{transition:--bx 40s linear,--by 40s linear}
+:where(body > :not(#settings, #turn, #gear, #welcome)){translate:var(--bx) var(--by)}
+
+/* ---- First-time setup ---- */
+#welcome{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;overflow:auto;background:rgba(2,20,15,.72);backdrop-filter:blur(6px);font:16px/1.5 "Segoe UI",Tahoma,sans-serif}
+#welcome[hidden]{display:none}
+.w-card{width:min(620px,100%);margin:auto;padding:34px 38px 30px;border-radius:22px;color:#f8f1df;text-align:left;
+  background:radial-gradient(120% 90% at 50% 0%,#15634a 0%,#073326 60%,#04261e 100%);
+  box-shadow:inset 0 0 0 1px rgba(226,183,94,.55),inset 0 0 0 7px rgba(4,38,30,.6),inset 0 0 0 8px rgba(226,183,94,.2),0 40px 90px rgba(0,0,0,.6);animation:wIn .6s cubic-bezier(.2,.8,.2,1)}
+@keyframes wIn{from{opacity:0;transform:translateY(24px) scale(.98)}}
+.w-mark{display:block;width:46px;height:46px;margin:0 auto 10px}
+.w-card h2{margin:0;text-align:center;font:600 32px/1.15 "El Messiri",sans-serif;color:#fbeabb}
+.w-lead{margin:8px auto 22px;max-width:30em;text-align:center;color:#bcd0c4}
+.w-f{display:block;margin:0 0 20px}
+.w-f > span{display:block;margin-bottom:8px;font:600 18px "El Messiri",sans-serif;color:#f2d58c}
+.w-card label{display:block;font-size:14px;color:#bcd0c4}
+.w-card input,.w-card select{display:block;width:100%;margin-top:4px;padding:10px 12px;font:inherit;font-size:16px;color:#1f2623;background:#fffdf6;border:1px solid #c79a3f;border-radius:8px}
+.w-card input:focus-visible,.w-card select:focus-visible,.w-card button:focus-visible{outline:3px solid #f2d58c;outline-offset:2px}
+.w-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.w-hint{margin:8px 0 0;font-size:14px;color:#8fab9d}
+.w-hint.ok{color:#bfe3c9}.w-hint.bad{color:#f3b9a5}
+.w-btn{display:inline-flex;align-items:center;justify-content:center;font:600 18px "El Messiri",sans-serif;color:#2b1d05;border:0;border-radius:999px;padding:11px 26px;cursor:pointer;
+  background:linear-gradient(180deg,#fbeabb 0%,#f2d58c 22%,#c79a3f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #7d5917,0 12px 22px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s}
+.w-btn:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 1px 0 #7d5917,0 4px 10px rgba(0,0,0,.4)}
+.w-btn.ghost{font-size:16px;padding:8px 20px;color:#fbeabb;background:linear-gradient(180deg,#2a8a68 0%,#125a44 30%,#0c4434 100%);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(226,183,94,.45),0 5px 0 #021d16,0 10px 18px rgba(0,0,0,.4)}
+.w-btn.ghost:active{box-shadow:inset 0 2px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(226,183,94,.45),0 1px 0 #021d16,0 4px 8px rgba(0,0,0,.35)}
+.w-actions{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px}
+.w-skip{border:0;background:none;color:#8fab9d;font:inherit;font-size:15px;text-decoration:underline;cursor:pointer;padding:6px}
+@media (max-height:620px),(max-width:560px){.w-card{padding:24px 22px 22px}.w-card h2{font-size:26px}.w-lead{margin-bottom:14px}.w-f{margin-bottom:14px}}
