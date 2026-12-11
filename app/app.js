@@ -1305,6 +1305,8 @@ function fillForm() {
 }
 /* Janazah and nikah notices: typing changes a draft; nothing reaches the screen until Save notice is pressed. */
 const drafts = new WeakMap();
+let openJz = null; // the notice whose card is expanded
+const jzOpen = () => $$('#settings .jz').forEach(c => { const o = (S[c.dataset.kind] || [])[+c.dataset.i] === openJz; c.classList.toggle('open', o); c.querySelector('.jz-sum').setAttribute('aria-expanded', o); });
 const draftView = e => Object.assign({}, e, drafts.get(e) || {});
 const isDirty = e => { const d = drafts.get(e); return !!d && Object.keys(d).some(k => (d[k] || '') !== (e[k] || '')); };
 const SAVE_ROW = `<div class="jz-save"><button class="btn primary" data-jz-act="save">Save notice</button><span class="jz-state" role="status" aria-live="polite"></span></div>`;
@@ -1317,6 +1319,13 @@ function jzState(card) {
   else if (dirty) { cls = 'dirty'; txt = 'Unsaved changes. The screen still shows the last saved version.'; }
   else { cls = 'ok'; txt = specialActive(key, clock()).includes(e) ? 'Saved. Showing on the screen.' : 'Saved.'; }
   st.className = 'jz-state ' + cls; st.textContent = txt;
+  const v = draftView(e), dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.date || '');
+  const day = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  const title = key === 'nikah' ? ((v.groom || '').trim() ? v.groom.trim() + ((v.bride || '').trim() ? ' and ' + v.bride.trim() : '') : 'New nikah notice') : ((v.name || '').trim() || 'New janazah notice');
+  setText(card.querySelector('.jz-title'), title);
+  setText(card.querySelector('.jz-sub'), [day, (v.time || '').trim(), (v.place || '').trim()].filter(Boolean).join(' · ') || 'No date or time yet');
+  const chip = card.querySelector('.jz-chip'); chip.className = 'jz-chip ' + cls;
+  chip.textContent = { ok: 'Saved', dirty: 'Unsaved changes', new: 'Not saved', bad: 'Needs a name' }[cls];
   btn.textContent = !fresh && !dirty ? 'Saved' : 'Save notice'; btn.disabled = !fresh && !dirty && !card.dataset.err;
   card.classList.toggle('unsaved', fresh || dirty);
 }
@@ -1324,7 +1333,7 @@ const anyUnsaved = () => Object.keys(SPECIAL).some(k => (S[k] || []).some(e => e
 function nikahForm() {
   const box = $('#nkList'); const list = S.nikah || [];
   const f = (j, k, label, ph, type) => `<label>${label}<input type="${type || 'text'}" data-jz="${k}" value="${esc(j[k] || '')}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
-  box.innerHTML = list.map(draftView).map((j, i) => `<div class="jz" data-kind="nikah" data-i="${i}">
+  box.innerHTML = list.map(draftView).map((j, i) => `<div class="jz" data-kind="nikah" data-i="${i}"><div class="jz-sum" role="button" tabindex="0" aria-expanded="false"><span class="jz-sum-text"><b class="jz-title"></b><small class="jz-sub"></small></span><span class="jz-chip"></span><span class="jz-mini"><button class="btn" data-jz-act="preview">Preview</button><button class="btn danger" data-jz-act="remove">Remove</button></span><svg class="jz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="jz-body">
     <h4>Groom</h4>
     <div class="two">${f(j, 'groom', 'Name of the groom')}${f(j, 'groomOf', 'Son of (optional)')}</div>
     <h4>Bride</h4>
@@ -1339,14 +1348,14 @@ function nikahForm() {
     ${f(j, 'showAt', 'Show this notice at exact times (optional)', '12:30, 13:05')}
     <p class="status warn jzWarn"></p>
     ${SAVE_ROW}
-    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div>`).join('')
+    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div></div>`).join('')
     || '<p class="hint">No nikah notices at the moment.</p>';
-  $$('.jz', box).forEach(jzState);
+  $$('.jz', box).forEach(jzState); jzOpen();
 }
 function janazahForm() {
   const box = $('#jzList'); const list = S.janazah || [];
   const f = (j, k, label, ph, type) => `<label>${label}<input type="${type || 'text'}" data-jz="${k}" value="${esc(j[k] || '')}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
-  box.innerHTML = list.map(draftView).map((j, i) => `<div class="jz" data-kind="janazah" data-i="${i}">
+  box.innerHTML = list.map(draftView).map((j, i) => `<div class="jz" data-kind="janazah" data-i="${i}"><div class="jz-sum" role="button" tabindex="0" aria-expanded="false"><span class="jz-sum-text"><b class="jz-title"></b><small class="jz-sub"></small></span><span class="jz-chip"></span><span class="jz-mini"><button class="btn" data-jz-act="preview">Preview</button><button class="btn danger" data-jz-act="remove">Remove</button></span><svg class="jz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div><div class="jz-body">
     ${f(j, 'name', 'Name of the deceased')}
     ${f(j, 'note', 'Relation or note (optional)', 'father of Yusuf and Ahmed')}
     <h4>Pickup</h4>
@@ -1360,9 +1369,9 @@ function janazahForm() {
     ${f(j, 'showAt', 'Show this notice at exact times (optional)', '12:30, 13:05')}
     <p class="status warn jzWarn"></p>
     ${SAVE_ROW}
-    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div>`).join('')
+    <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div></div>`).join('')
     || '<p class="hint">No janazah notices at the moment.</p>';
-  $$('.jz', box).forEach(jzState);
+  $$('.jz', box).forEach(jzState); jzOpen();
 }
 function settingsLive() { langNote();
   if (!$('#timeRows').children.length) return;
@@ -1698,7 +1707,7 @@ function wire() {
     $('#sNudge').hidden = true; closeSettings();
   };
   $('#gear').onclick = openSettings; $('#sClose').onclick = tryClose; $('#sClose2').onclick = tryClose;
-  $('#sNudgeGo').onclick = () => { const k = (S.janazah || []).some(e => e.saved === false || isDirty(e)) ? 'janazah' : 'nikah'; $(`#sTabs [data-tab="${k}"]`).click(); const c = $('.jz.unsaved'); if (c) c.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+  $('#sNudgeGo').onclick = () => { const k = (S.janazah || []).some(e => e.saved === false || isDirty(e)) ? 'janazah' : 'nikah'; $(`#sTabs [data-tab="${k}"]`).click(); const c = $(`[data-pane="${k}"] .jz.unsaved`); if (c) { openJz = S[c.dataset.kind][+c.dataset.i]; jzOpen(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
   /* the tab you pick stays in view in the swipeable tab row on small screens */
   $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
   $('#sTabs').onclick = e => {
@@ -1738,9 +1747,11 @@ function wire() {
   $('#tablePick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.table = b.dataset.tableV; changed(); } };
   $('#animPick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.noticeAnim = b.dataset.animV; changed(); bannerPreview = Date.now() + 5000; render(); } };
   $('#clockPick').onclick = e => { const b = e.target.closest('button'); if (b) { S.display.clock = b.dataset.clockV; changed(); } };
-  $('#jzAdd').onclick = () => { S.janazah = (S.janazah || []).concat([{ saved: false, name: '', note: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', burial: '', showAt: '', pickupPlace: '', pickupTime: '' }]); changed(); janazahForm(); const f = $('#jzList .jz:last-child input'); if (f) f.focus(); };
-  $('#nkAdd').onclick = () => { S.nikah = (S.nikah || []).concat([{ saved: false, groom: '', groomOf: '', bride: '', brideOf: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', walimah: '', note: '', showAt: '' }]); changed(); nikahForm(); const f = $('#nkList .jz:last-child input'); if (f) f.focus(); };
+  $('#jzAdd').onclick = () => { openJz = { saved: false, name: '', note: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', burial: '', showAt: '', pickupPlace: '', pickupTime: '' }; S.janazah = (S.janazah || []).concat([openJz]); changed(); janazahForm(); const f = $('#jzList .jz:last-child input'); if (f) f.focus(); };
+  $('#nkAdd').onclick = () => { openJz = { saved: false, groom: '', groomOf: '', bride: '', brideOf: '', date: dayKey(clock()), time: '', place: S.masjid.name || '', walimah: '', note: '', showAt: '' }; S.nikah = (S.nikah || []).concat([openJz]); changed(); nikahForm(); const f = $('#nkList .jz:last-child input'); if (f) f.focus(); };
   const cardClick = ev => {
+    const sum = ev.target.closest('.jz-sum');
+    if (sum && !ev.target.closest('button')) { const c = sum.closest('.jz'), e1 = S[c.dataset.kind][+c.dataset.i]; openJz = openJz === e1 ? null : e1; jzOpen(); if (openJz) setTimeout(() => c.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); return; }
     const act = ev.target.dataset.jzAct; if (!act) return; const card = ev.target.closest('.jz'), key = card.dataset.kind, i = +card.dataset.i;
     const e = S[key][i];
     if (act === 'save') {
@@ -1754,6 +1765,8 @@ function wire() {
     else if ((draftView(e)[SPECIAL[key].need] || '').trim()) { const ms = key === 'nikah' ? 14000 : 9000; previewSpecial = { key, entry: draftView(e) }; bannerPreview = Date.now() + ms; closeSettings(); render(); setTimeout(() => { previewSpecial = null; openSettings(); $('[data-tab="' + key + '"]').click(); }, ms + 1500); }
   };
   $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
+  const sumKey = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum')) { ev.preventDefault(); cardClick({ target: ev.target }); } };
+  $('#jzList').onkeydown = sumKey; $('#nkList').onkeydown = sumKey;
   $('#testBanner').onclick = () => { bannerPreview = Date.now() + 9000; closeSettings(); render(); setTimeout(openSettings, 10500); };
   $('#testAlert').onclick = () => { previewUntil = Date.now() + 6000; closeSettings(); render(); setTimeout(openSettings, 6200); };
   $('#prefFull').onchange = e => shell.setPrefs({ startFullscreen: e.target.checked });
@@ -1959,7 +1972,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211162142';
+const BUILD = '20261211162652';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
