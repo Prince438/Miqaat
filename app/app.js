@@ -906,6 +906,14 @@ function timeWords(str, now) {
   return t ? t[0].toUpperCase() + t.slice(1) : '';
 }
 let janazahShown = '';
+/* "Janazah 1/2": shown when more than one janazah (or nikah) falls on the same day. */
+function dayCount(key, j) {
+  const src = (j && j._src) || j, need = SPECIAL[key].need; if (!src) return '';
+  const same = (S[key] || []).filter(x => x && x.saved !== false && (x[need] || '').trim() && (x.date || '') === (src.date || ''));
+  if (same.length < 2) return '';
+  const n = same.indexOf(src) + 1; if (n < 1) return '';
+  return `<div class="jp-count jp-a">${esc(T(key === 'nikah' ? 'nWord' : 'jWord'))} ${dg(n + '/' + same.length)}</div>`;
+}
 function janazahPanel(e, now) {
   const box = $('#janazahPanel'), on = !!e;
   document.body.classList.toggle('side-left', on);
@@ -918,6 +926,7 @@ function janazahPanel(e, now) {
   const day = dayWords(j.date, now), time = esc(timeWords(j.time, now));
   $('#jpBody').innerHTML = `
     <div class="jp-top">
+      ${dayCount('janazah', j)}
       <div class="jp-ar jp-a" lang="ar" dir="rtl">${esc(window.ISTIRJA || '')}</div>
       <div class="jp-lead jp-a">${T('jLead')}</div>
       <div class="jp-name jp-a">${v('name')}</div>
@@ -951,6 +960,7 @@ function nikahPanel(e, now) {
     : brideOf ? `<div class="nk-of nk-a">${(S.display.lang || 'en') === 'en' ? 'the daughter of' : T('daughterOf', { x: '' }).trim()}</div><div class="nk-name sm nk-a">${brideOf}</div>` : '';
   $('#nkBody').innerHTML = `
     <div class="nk-top">
+      ${dayCount('nikah', n).replace('jp-count jp-a', 'jp-count nk-count nk-a')}
       <div class="nk-bism nk-a" lang="ar" dir="rtl">${esc(window.BISMILLAH || '')}</div>
       <div class="nk-lead nk-a">${T('nLead')}</div>
       <div class="nk-name nk-a">${v('groom')}</div>
@@ -1860,7 +1870,7 @@ function wire() {
       return;
     }
     if (act === 'remove') { drafts.delete(e); S[key].splice(i, 1); changed(); janazahForm(); nikahForm(); settingsLive(); $('#sNudge').hidden = !anyUnsaved(); }
-    else if ((draftView(e)[SPECIAL[key].need] || '').trim()) { const ms = key === 'nikah' ? 14000 : 9000; previewSpecial = { key, entry: draftView(e) }; bannerPreview = Date.now() + ms; closeSettings(); render(); setTimeout(() => { previewSpecial = null; openSettings(); $('[data-tab="' + key + '"]').click(); }, ms + 1500); }
+    else if ((draftView(e)[SPECIAL[key].need] || '').trim()) { const ms = key === 'nikah' ? 14000 : 9000; previewSpecial = { key, entry: Object.assign(draftView(e), { _src: e }) }; bannerPreview = Date.now() + ms; closeSettings(); render(); setTimeout(() => { previewSpecial = null; openSettings(); $('[data-tab="' + key + '"]').click(); }, ms + 1500); }
   };
   $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
   const sumKey = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum')) { ev.preventDefault(); cardClick({ target: ev.target }); } };
@@ -2070,7 +2080,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211163159';
+const BUILD = '20261211163428';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
