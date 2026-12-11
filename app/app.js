@@ -862,6 +862,7 @@ function showBanner(st, now) {
   if (Date.now() < bannerPreview) {
     e = { id: 'preview' + bannerPreview, at: now, ar: 'العصر', c: 'asr', title: T('jamaatSoon', { p: pName('asr'), n: 10 }), sub: T('at', { t: fmt(st.today.jamaat.asr) }) };
     if (previewSpecial) e = Object.assign(specialEvent(previewSpecial.key, previewSpecial.entry, now), { id: e.id });
+    else if (previewTimed) e = { id: e.id, kind: 'timed', at: now, ar: '', c: '', title: previewTimed, sub: '' };
   }
   const isPanel = !!e && $('#alert').hidden && (e.kind === 'nikah' || e.kind === 'janazah');
   nikahPanel(isPanel && e.kind === 'nikah' ? e : null, now);
@@ -1139,7 +1140,7 @@ function applyLang() {
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function showTicker(advance) {
-  const items = tickerItems(); const box = $('#ticker');
+  const items = tkForce ? [tkForce] : tickerItems(); const box = $('#ticker');
   clearTimeout(tkTimer);
   const ms = Math.max(8, +S.reminders.seconds || 25) * 1000;
   if (tkHeld) tkLeft = ms; // paused under a notice: start the full time once it is gone
@@ -1147,7 +1148,7 @@ function showTicker(advance) {
   if (!items.length) { box.innerHTML = ''; return; }
   if (advance) tkIndex++;
   if (tkIndex < 0) tkIndex = 0;
-  const it = items[tkIndex % items.length];
+  const it = tkForce || items[tkIndex % items.length];
   const paint = () => {
     box.dataset.kind = it.kind; box.setAttribute('lang', it.lang || (it.kind === 'notice' || it.kind === 'special' ? langShown || 'en' : 'en'));
     if (it.kind === 'special') box.innerHTML = `<div class="tk-ar long" lang="ar">${esc(it.ar)}</div><div class="tk-notice jzt">${esc(it.en)}</div><div class="tk-en small">${esc(it.lines.join('. '))}</div>`;
@@ -1300,13 +1301,13 @@ function fillForm() {
   $$('#timeRows [data-j]').forEach(inp => { inp.value = getPath(S.jamaat, inp.dataset.j); });
   $$('#timeRows [data-a]').forEach(inp => { inp.value = getPath(S.adhaan, inp.dataset.a); });
   $$('#timeRows [data-bind]').forEach(inp => { const v = getPath(S, inp.dataset.bind); if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v || ''; });
-  janazahForm(); nikahForm(); clockForm(); hijriForm(); applyMode();
+  janazahForm(); nikahForm(); lnForm('notices'); lnForm('timed'); lnForm('custom'); clockForm(); hijriForm(); applyMode();
   settingsLive();
 }
 /* Janazah and nikah notices: typing changes a draft; nothing reaches the screen until Save notice is pressed. */
 const drafts = new WeakMap();
 let openJz = null; // the notice whose card is expanded
-const jzOpen = () => $$('#settings .jz').forEach(c => { const o = (S[c.dataset.kind] || [])[+c.dataset.i] === openJz; c.classList.toggle('open', o); c.querySelector('.jz-sum').setAttribute('aria-expanded', o); });
+const jzOpen = () => $$('#settings .jz').forEach(c => { const o = (c.dataset.ln ? lnRows[c.dataset.ln] : S[c.dataset.kind] || [])[+c.dataset.i] === openJz; c.classList.toggle('open', o); c.querySelector('.jz-sum').setAttribute('aria-expanded', o); });
 const draftView = e => Object.assign({}, e, drafts.get(e) || {});
 const isDirty = e => { const d = drafts.get(e); return !!d && Object.keys(d).some(k => (d[k] || '') !== (e[k] || '')); };
 const SAVE_ROW = `<div class="jz-save"><button class="btn primary" data-jz-act="save">Save notice</button><span class="jz-state" role="status" aria-live="polite"></span></div>`;
@@ -1329,7 +1330,104 @@ function jzState(card) {
   btn.textContent = !fresh && !dirty ? 'Saved' : 'Save notice'; btn.disabled = !fresh && !dirty && !card.dataset.err;
   card.classList.toggle('unsaved', fresh || dirty);
 }
-const anyUnsaved = () => Object.keys(SPECIAL).some(k => (S[k] || []).some(e => e.saved === false || isDirty(e)));
+const anyUnsaved = () => Object.keys(SPECIAL).some(k => (S[k] || []).some(e => e.saved === false || isDirty(e))) || Object.values(lnRows).some(r => r.some(lnDirty));
+
+/* Announcements, timed slide-in notices and your own reminders: the same folding rows, each saved on its own.
+   They are still stored as lines of text ("Fri 12:30 | message", "text | source"), as before. */
+const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const LN = {
+  notices: { box: '#lnNotices', get: () => S.notices || [], set: v => { S.notices = v; }, noun: 'announcement', empty: 'No announcements yet.',
+    fields: [{ k: 'text', label: 'Announcement', area: true, ph: 'Classes for children every Saturday after Zuhr' }],
+    parse: line => ({ text: line }), join: v => v.text.trim(), need: v => (v.text || '').trim() ? '' : 'Write the announcement before saving.',
+    title: v => v.text, sub: () => 'Takes its turn at the bottom of the screen', preview: v => ({ tk: { kind: 'notice', en: v.text.trim() } }) },
+  timed: { box: '#lnTimed', get: () => S.notify.timed || [], set: v => { S.notify.timed = v; }, noun: 'timed notice', empty: 'No timed notices yet.',
+    fields: [{ k: 'day', label: 'Day', opts: [['-1', 'Every day']].concat(DAY_NAMES.map((d, i) => [String(i), d])) }, { k: 'time', label: 'Time', type: 'time' }, { k: 'text', label: 'Message', ph: 'Please fill the front rows first' }],
+    parse: line => { const x = parseTimed(line); return x ? { day: String(x.day), time: x.hm, text: x.text } : { day: '-1', time: '', text: line }; },
+    join: v => (+v.day >= 0 ? DAYS[+v.day] + ' ' : '') + v.time + ' | ' + v.text.trim(),
+    need: v => !/^\d{2}:\d{2}$/.test(v.time || '') ? 'Choose a time before saving.' : !(v.text || '').trim() ? 'Write the message before saving.' : '',
+    title: v => v.text, sub: v => (+v.day >= 0 ? DAY_NAMES[+v.day] + 's' : 'Every day') + (v.time ? ' at ' + v.time : ''), preview: v => ({ banner: v.text.trim() }) },
+  custom: { box: '#lnCustom', get: () => S.reminders.custom || [], set: v => { S.reminders.custom = v; }, noun: 'reminder', empty: 'No reminders of your own yet.',
+    fields: [{ k: 'text', label: 'Reminder', area: true, ph: 'Smiling in the face of your brother is charity' }, { k: 'ref', label: 'Source (optional)', ph: 'Tirmidhi' }],
+    parse: line => { const [a, ...b] = line.split('|'); return { text: (a || '').trim(), ref: b.join('|').trim() }; },
+    join: v => v.text.trim() + ((v.ref || '').trim() ? ' | ' + v.ref.trim() : ''), need: v => (v.text || '').trim() ? '' : 'Write the reminder before saving.',
+    title: v => v.text, sub: v => (v.ref || '').trim() || 'Your own reminder', preview: v => ({ tk: { kind: 'custom', en: v.text.trim(), ref: (v.ref || '').trim() } }) },
+};
+const lnRows = { notices: [], timed: [], custom: [] };
+const lnView = (kind, r) => Object.assign({}, r.saved != null ? LN[kind].parse(r.saved) : {}, r.draft || {});
+const lnDirty = r => r.saved == null || (!!r.draft && Object.keys(r.draft).length > 0);
+function lnForm(kind) {
+  const c = LN[kind], box = $(c.box); if (!box) return;
+  const rows = lnRows[kind];
+  if (!rows.some(lnDirty)) lnRows[kind] = c.get().filter(x => (x || '').trim()).map(line => ({ saved: line, draft: null }));
+  const field = (f, v) => {
+    const val = esc(v[f.k] == null ? '' : v[f.k]), ph = f.ph ? ` placeholder="${esc(f.ph)}"` : '';
+    if (f.opts) return `<label>${f.label}<select data-lf="${f.k}">${f.opts.map(([o, t]) => `<option value="${o}"${String(v[f.k]) === o ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+    if (f.area) return `<label>${f.label}<textarea rows="3" data-lf="${f.k}"${ph}>${val}</textarea></label>`;
+    return `<label>${f.label}<input type="${f.type || 'text'}" data-lf="${f.k}" value="${val}"${ph}></label>`;
+  };
+  box.innerHTML = lnRows[kind].map((r, i) => {
+    const v = lnView(kind, r), fs = c.fields.map(f => field(f, v));
+    const body = kind === 'timed' ? `<div class="two">${fs[0]}${fs[1]}</div>${fs[2]}` : fs.join('');
+    return `<div class="jz ln" data-ln="${kind}" data-i="${i}"><div class="jz-sum" role="button" tabindex="0" aria-expanded="false"><span class="jz-sum-text"><b class="jz-title"></b><small class="jz-sub"></small></span><span class="jz-chip"></span><span class="jz-mini"><button class="btn" data-ln-act="preview">Preview</button><button class="btn danger" data-ln-act="remove">Remove</button></span><svg class="jz-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+    <div class="jz-body">${body}
+    <div class="jz-save"><button class="btn primary" data-ln-act="save">Save ${c.noun}</button><span class="jz-state" role="status" aria-live="polite"></span></div>
+    <div class="rowbtns"><button class="btn" data-ln-act="preview">Preview on screen</button><button class="btn danger" data-ln-act="remove">Remove this ${c.noun}</button></div></div></div>`;
+  }).join('') || `<p class="hint">${c.empty}</p>`;
+  $$('.ln', box).forEach(lnState); jzOpen();
+}
+function lnState(card) {
+  const kind = card.dataset.ln, c = LN[kind], r = lnRows[kind][+card.dataset.i]; if (!r) return;
+  const v = lnView(kind, r), fresh = r.saved == null, dirty = lnDirty(r);
+  let cls, txt;
+  if (card.dataset.err) { cls = 'bad'; txt = card.dataset.err; }
+  else if (fresh) { cls = 'new'; txt = 'Not saved yet. It will not show on the screen until you save it.'; }
+  else if (dirty) { cls = 'dirty'; txt = 'Unsaved changes. The screen still shows the last saved version.'; }
+  else { cls = 'ok'; txt = 'Saved.'; }
+  const st = card.querySelector('.jz-state'); st.className = 'jz-state ' + cls; st.textContent = txt;
+  const btn = card.querySelector('[data-ln-act="save"]'); btn.textContent = !dirty ? 'Saved' : 'Save ' + c.noun; btn.disabled = !dirty && !card.dataset.err;
+  setText(card.querySelector('.jz-title'), (c.title(v) || '').trim() || 'New ' + c.noun);
+  setText(card.querySelector('.jz-sub'), c.sub(v));
+  const chip = card.querySelector('.jz-chip'); chip.className = 'jz-chip ' + cls;
+  chip.textContent = { ok: 'Saved', dirty: 'Unsaved changes', new: 'Not saved', bad: 'Not saved' }[cls];
+  card.classList.toggle('unsaved', dirty);
+}
+let tkForce = null, previewTimed = null;
+function lnWire() {
+  const pane = $('[data-pane="messages"]');
+  const commit = kind => LN[kind].set(lnRows[kind].filter(r => r.saved != null).map(r => r.saved));
+  pane.addEventListener('input', ev => {
+    const f = ev.target.dataset.lf; if (!f) return;
+    const card = ev.target.closest('.ln'), r = lnRows[card.dataset.ln][+card.dataset.i];
+    r.draft = Object.assign(r.draft || {}, { [f]: ev.target.value });
+    if (r.saved != null) { const base = LN[card.dataset.ln].parse(r.saved); if (Object.keys(r.draft).every(k => String(r.draft[k]) === String(base[k] == null ? '' : base[k]))) r.draft = null; }
+    delete card.dataset.err; lnState(card);
+  });
+  pane.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum') && ev.target.closest('.ln')) { ev.preventDefault(); ev.target.click(); } });
+  pane.addEventListener('click', ev => {
+    const add = ev.target.closest('[data-ln-add]');
+    if (add) { const kind = add.dataset.lnAdd, r = { saved: null, draft: kind === 'timed' ? { day: '-1', time: '', text: '' } : {} }; lnRows[kind].push(r); openJz = r; lnForm(kind); const f = $(`${LN[kind].box} .jz.open [data-lf]:not(select)`); if (f) f.focus(); return; }
+    const card = ev.target.closest('.ln'); if (!card) return;
+    const kind = card.dataset.ln, i = +card.dataset.i, r = lnRows[kind][i], c = LN[kind];
+    const sum = ev.target.closest('.jz-sum');
+    if (sum && !ev.target.closest('button')) { openJz = openJz === r ? null : r; jzOpen(); if (openJz) setTimeout(() => card.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 60); return; }
+    const act = ev.target.dataset.lnAct; if (!act) return;
+    const v = lnView(kind, r);
+    if (act === 'save') {
+      const why = c.need(v);
+      if (why) { card.dataset.err = why; lnState(card); return; }
+      delete card.dataset.err; r.saved = c.join(v); r.draft = null; commit(kind); changed(); lnState(card);
+      card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash'); $('#sNudge').hidden = !anyUnsaved();
+    } else if (act === 'remove') {
+      lnRows[kind].splice(i, 1); if (openJz === r) openJz = null; commit(kind); changed(); lnForm(kind); $('#sNudge').hidden = !anyUnsaved();
+    } else if (act === 'preview') {
+      if (c.need(v)) { card.dataset.err = c.need(v).replace('before saving', 'to preview it'); lnState(card); return; }
+      const pv = c.preview(v), back = () => { tkForce = null; previewTimed = null; openSettings(); $('#sTabs [data-tab="messages"]').click(); showTicker(false); };
+      closeSettings();
+      if (pv.tk) { tkForce = pv.tk; showTicker(false); setTimeout(back, 9000); }
+      else { previewTimed = pv.banner; bannerPreview = Date.now() + 9000; render(); setTimeout(back, 10500); }
+    }
+  });
+}
 function nikahForm() {
   const box = $('#nkList'); const list = S.nikah || [];
   const f = (j, k, label, ph, type) => `<label>${label}<input type="${type || 'text'}" data-jz="${k}" value="${esc(j[k] || '')}"${ph ? ` placeholder="${ph}"` : ''}></label>`;
@@ -1411,12 +1509,12 @@ function settingsLive() { langNote();
 
   // overlapping and unreadable notice times
   const conf = findConflicts(), say = (x, other, day) => evName(x) + ' overlaps with ' + evName(other) + ' ' + day + '.';
-  const badLines = (S.notify.timed || []).map((l, i) => (parseTimed(l) ? '' : 'Line ' + (i + 1) + ' cannot be read. Write the time, then | and the message, for example 15:00 | Madrasah classes begin')).filter(Boolean);
+  const badLines = (S.notify.timed || []).map((l, i) => (parseTimed(l) ? '' : 'Timed notice ' + (i + 1) + ' cannot be read. Open it, set its day and time, and save it again.')).filter(Boolean);
   const lines = conf.map(c => say(c.b, c.a, c.dayText));
   const nc = $('#notifyConflicts');
   nc.classList.toggle('warn', !!(lines.length || badLines.length));
   nc.textContent = badLines.concat(lines.length ? ['Overlapping notices in the next 7 days. Whichever starts first stays on screen, so the other is cut short or hidden:'].concat(lines.map(l => '• ' + l)) : ['No notices overlap in the next 7 days.']).join('\n');
-  $$('#settings .jz').forEach(card => {
+  $$('#settings .jz:not(.ln)').forEach(card => {
     const key = card.dataset.kind, i = +card.dataset.i, e0 = (S[key] || [])[i] || {}, j = draftView(e0), w = [], need = SPECIAL[key].need;
     const pt = parseTimes(j.showAt);
     if (pt.bad.length) w.push('Cannot read: ' + pt.bad.join(', ') + '. Write times like 12:30, separated by commas.');
@@ -1686,7 +1784,7 @@ function cardify() {
 }
 
 function wire() {
-  cardify();
+  cardify(); lnWire();
   $('#settings').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) $(`#sTabs [data-tab="${b.dataset.sub}"]`).click(); });
   /* Maghrib: one switch between following sunset and fixed times */
   $('#timeRows').addEventListener('change', e => {
@@ -1707,7 +1805,7 @@ function wire() {
     $('#sNudge').hidden = true; closeSettings();
   };
   $('#gear').onclick = openSettings; $('#sClose').onclick = tryClose; $('#sClose2').onclick = tryClose;
-  $('#sNudgeGo').onclick = () => { const k = (S.janazah || []).some(e => e.saved === false || isDirty(e)) ? 'janazah' : 'nikah'; $(`#sTabs [data-tab="${k}"]`).click(); const c = $(`[data-pane="${k}"] .jz.unsaved`); if (c) { openJz = S[c.dataset.kind][+c.dataset.i]; jzOpen(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  $('#sNudgeGo').onclick = () => { const k = Object.values(lnRows).some(r => r.some(lnDirty)) ? 'messages' : (S.janazah || []).some(e => e.saved === false || isDirty(e)) ? 'janazah' : 'nikah'; $(`#sTabs [data-tab="${k}"]`).click(); const c = $(`[data-pane="${k}"] .jz.unsaved`); if (c) { openJz = c.dataset.ln ? lnRows[c.dataset.ln][+c.dataset.i] : S[c.dataset.kind][+c.dataset.i]; jzOpen(); c.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
   /* the tab you pick stays in view in the swipeable tab row on small screens */
   $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
   $('#sTabs').onclick = e => {
@@ -1972,7 +2070,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211162652';
+const BUILD = '20261211163159';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

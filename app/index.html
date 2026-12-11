@@ -431,17 +431,20 @@
         <label>Stay on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.seconds"></label>
       </div>
       <label class="check adv"><input type="checkbox" data-bind="notify.chime">Play one soft note</label>
-      <p class="hint adv">Your own timed notices, one per line: the time, then | and the message. Start the line with a day to show it on that day only, for example: Fri 12:30 | Please fill the front rows first</p>
-      <label class="adv"><textarea rows="4" data-bind="notify.timed" data-lines placeholder="15:00 | Madrasah classes begin"></textarea></label>
+      <h3 class="adv">Your own timed notices</h3>
+      <p class="hint adv">A message that slides in at a set time, every day or on one day of the week.</p>
+      <div id="lnTimed" class="adv"></div>
       <p id="notifyConflicts" class="status adv"></p>
-      <div class="rowbtns adv"><button class="btn" id="testBanner">Preview a slide-in notice</button></div>
+      <div class="rowbtns adv"><button class="btn primary" data-ln-add="timed">Add a timed notice</button><button class="btn" id="testBanner">Preview a slide-in notice</button></div>
       <h3>Announcements</h3>
-      <p class="hint">One announcement per line. They take turns at the bottom of the screen.</p>
-      <label><textarea rows="6" data-bind="notices" data-lines></textarea></label>
+      <p class="hint">Announcements take turns at the bottom of the screen.</p>
+      <div id="lnNotices"></div>
+      <div class="rowbtns"><button class="btn primary" data-ln-add="notices">Add an announcement</button></div>
       <h3>Reminders</h3>
       <label class="check"><input type="checkbox" data-bind="reminders.builtin">Show the built-in ayaat and ahadith</label>
-      <p class="hint">Your own reminders, one per line. To add a source, end the line with | and the source, for example: Smiling is charity | Tirmidhi</p>
-      <label><textarea rows="5" data-bind="reminders.custom" data-lines></textarea></label>
+      <p class="hint">Your own reminders take turns with the built-in ones.</p>
+      <div id="lnCustom"></div>
+      <div class="rowbtns"><button class="btn primary" data-ln-add="custom">Add a reminder</button></div>
       <label class="adv">Change every (seconds)<input type="number" min="8" max="300" data-bind="reminders.seconds"></label>
     </section>
 
