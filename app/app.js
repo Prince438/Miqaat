@@ -496,25 +496,31 @@ const PRESETS = [
   { id: "sahara-mihrab", name: "Sahara sand and henna", sub: "Mihrab with timeline", theme: "sahara", clock: "mihrab", table: "timeline" },
   { id: "midnight-pillars", name: "Midnight pillars", sub: "Digital clock with pillars", theme: "midnight", clock: "digital", table: "pillars" },
   { id: "emerald-arches", name: "Emerald arches", sub: "Sun path with arches", theme: "emerald", clock: "horizon", table: "arches" },
-  { id: "kiswah-countdown", name: "Kiswah countdown", sub: "Countdown ring with timeline", theme: "kiswah", clock: "countdown", table: "timeline" }
+  { id: "kiswah-countdown", name: "Kiswah countdown", sub: "Countdown ring with timeline", theme: "kiswah", clock: "countdown", table: "timeline" },
+  { id: "iznik-pillars", name: "Iznik pillars", sub: "Analogue clock with pillars", theme: "iznik", clock: "analogue", table: "pillars" },
+  { id: "madinah-arches", name: "Madinah arches", sub: "Mihrab clock with arches", theme: "madinah", clock: "mihrab", table: "arches" },
+  { id: "parchment-astrolabe", name: "Parchment astrolabe", sub: "Astrolabe clock", theme: "parchment", clock: "astrolabe", table: "rows" },
+  { id: "samarkand-timeline", name: "Samarkand timeline", sub: "Digital clock with timeline", theme: "samarkand", clock: "digital", table: "timeline" },
+  { id: "plum-arabic", name: "Plum and Arabic numerals", sub: "Arabic numerals clock", theme: "plum", clock: "arabic", table: "rows" },
+  { id: "sahara-pillars", name: "Sahara sun path", sub: "Sun path with pillars", theme: "sahara", clock: "horizon", table: "pillars" }
 ];
 
-/* Presets: a cover-flow strip of ready-made designs (theme, clock and salaah panel together). */
-let pf = null;
+/* Presets: a cover-flow strip of ready-made designs (theme, clock and salaah panel together).
+   In settings, tapping the middle card (or "Use this design") applies it. In the welcome card the middle card is the choice. */
+let pf = null, pfW = null;
 function presetIndex() { return PRESETS.findIndex(p => p.theme === S.display.theme && p.clock === S.display.clock && p.table === (S.display.table || 'rows')); }
-function presetFlow() {
-  const stage = $('#pfStage'); if (!stage || pf) return;
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function makeFlow(root, pick) {
+  const stage = $('.pf-stage', root), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   stage.innerHTML = PRESETS.map((p, i) => `<div class="pf-card" data-i="${i}" role="option" aria-label="${esc(p.name)}, ${esc(p.sub)}"><img src="presets/${p.id}.webp" alt="" draggable="false" loading="lazy"></div>`).join('');
-  $('#pfDots').innerHTML = PRESETS.map(() => '<i></i>').join('');
-  const cards = $$('.pf-card', stage), n = PRESETS.length;
+  $('.pf-dots', root).innerHTML = PRESETS.map(() => '<i></i>').join('');
+  const cards = $$('.pf-card', stage), n = PRESETS.length, useBtn = $('.pf-use', root);
   const start = Math.max(0, presetIndex());
-  pf = { pos: start, target: start, raf: 0 };
+  const f = { pos: start, target: start, raf: 0 };
   const clamp = v => Math.max(0, Math.min(n - 1, v));
   const draw = () => {
-    const w = stage.clientWidth, cw = cards[0].offsetWidth, near = cw * .42, far = cw * .17;
+    const cw = cards[0].offsetWidth, near = cw * .42, far = cw * .17;
     cards.forEach((c, i) => {
-      const o = i - pf.pos, a = Math.abs(o), sg = Math.sign(o), a1 = Math.min(a, 1), a2 = Math.max(a - 1, 0);
+      const o = i - f.pos, a = Math.abs(o), sg = Math.sign(o), a1 = Math.min(a, 1), a2 = Math.max(a - 1, 0);
       const x = sg * (a1 * near + a2 * far), ry = -Math.max(-1, Math.min(1, o)) * 52, z = -a1 * 150 - a2 * 50;
       c.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${ry}deg)`;
       c.style.opacity = a > 3.6 ? 0 : String(Math.max(0, 1 - a2 * .28));
@@ -522,32 +528,32 @@ function presetFlow() {
       c.classList.toggle('mid', a < .5);
       c.style.pointerEvents = a > 3.6 ? 'none' : '';
     });
-    const k = Math.round(pf.pos), p = PRESETS[k], on = presetIndex();
-    setText($('#pfName'), p.name); setText($('#pfSub'), p.sub);
-    const b = $('#pfUse'); b.disabled = on === k; b.textContent = on === k ? 'In use' : 'Use this design';
-    $$('#pfDots i').forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('use', i === on); });
+    const k = Math.round(f.pos), p = PRESETS[k], on = pick ? Math.round(f.target) : presetIndex();
+    setText($('.pf-name', root), p.name); setText($('.pf-sub', root), p.sub);
+    if (useBtn) { useBtn.disabled = on === k; useBtn.textContent = on === k ? 'In use' : 'Use this design'; }
+    $$('.pf-dots i', root).forEach((d, i) => { d.classList.toggle('on', i === k); d.classList.toggle('use', i === on); });
     cards.forEach((c, i) => { c.classList.toggle('use', i === on); c.setAttribute('aria-selected', i === k); });
-    $('#pfPrev').disabled = k === 0; $('#pfNext').disabled = k === n - 1;
+    $('.pf-nav.prev', root).disabled = k === 0; $('.pf-nav.next', root).disabled = k === n - 1;
   };
   const tick = () => {
-    const d = pf.target - pf.pos;
-    pf.pos = still || Math.abs(d) < .002 ? pf.target : pf.pos + d * .16;
-    draw(); pf.raf = pf.pos !== pf.target ? requestAnimationFrame(tick) : 0;
+    const d = f.target - f.pos;
+    f.pos = still || Math.abs(d) < .002 ? f.target : f.pos + d * .16;
+    draw(); f.raf = f.pos !== f.target ? requestAnimationFrame(tick) : 0;
   };
-  const go = t => { pf.target = clamp(t); if (!pf.raf) pf.raf = requestAnimationFrame(tick); };
-  pf.go = go; pf.draw = draw;
-  const use = () => { const p = PRESETS[Math.round(pf.target)]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); changed(); draw(); };
-  $('#pfPrev').onclick = () => go(Math.round(pf.target) - 1);
-  $('#pfNext').onclick = () => go(Math.round(pf.target) + 1);
-  $('#pfUse').onclick = use;
-  $('#pFlow').addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(pf.target) + (e.key === 'ArrowRight' ? 1 : -1)); }
-    else if (e.key === 'Enter' && e.target === $('#pFlow')) use();
+  const go = t => { f.target = clamp(t); if (!f.raf) f.raf = requestAnimationFrame(tick); };
+  const use = () => { if (pick) return; const p = PRESETS[Math.round(f.target)]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); changed(); draw(); };
+  $('.pf-nav.prev', root).onclick = () => go(Math.round(f.target) - 1);
+  $('.pf-nav.next', root).onclick = () => go(Math.round(f.target) + 1);
+  if (useBtn) useBtn.onclick = use;
+  const flow = $('.pflow', root);
+  flow.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); go(Math.round(f.target) + (e.key === 'ArrowRight' ? 1 : -1)); }
+    else if (e.key === 'Enter' && e.target === flow && !pick) use();
   });
-  // scrolling: each notch moves one design; at either end the panel scrolls on as normal
+  // scrolling: each notch moves one design; at either end the page scrolls on as normal
   let acc = 0, accT = 0;
   stage.addEventListener('wheel', e => {
-    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, k = Math.round(pf.target);
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, k = Math.round(f.target);
     if ((d < 0 && k === 0) || (d > 0 && k === n - 1)) return;
     e.preventDefault();
     if (performance.now() - accT > 300) acc = 0; accT = performance.now();
@@ -556,22 +562,24 @@ function presetFlow() {
   }, { passive: false });
   // dragging and tapping
   let drag = null;
-  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: pf.target, moved: false, id: e.pointerId }; });
+  stage.addEventListener('pointerdown', e => { drag = { x: e.clientX, p: f.target, moved: false, id: e.pointerId }; });
   stage.addEventListener('pointermove', e => {
     if (!drag) return; const dx = e.clientX - drag.x;
     if (!drag.moved && Math.abs(dx) > 6) { drag.moved = true; stage.setPointerCapture(drag.id); stage.classList.add('drag'); }
-    if (drag.moved) { pf.target = pf.pos = clamp(drag.p - dx / (cards[0].offsetWidth * .5)); draw(); }
+    if (drag.moved) { f.target = f.pos = clamp(drag.p - dx / (cards[0].offsetWidth * .5)); draw(); }
   });
   const end = e => {
     if (!drag) return; const d = drag; drag = null; stage.classList.remove('drag');
-    if (d.moved) return go(Math.round(pf.target));
+    if (d.moved) return go(Math.round(f.target));
     const c = e.target.closest && e.target.closest('.pf-card'); if (!c) return;
-    const i = +c.dataset.i; i === Math.round(pf.target) ? use() : go(i);
+    const i = +c.dataset.i; i === Math.round(f.target) ? use() : go(i);
   };
-  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { if (drag) { drag = null; stage.classList.remove('drag'); go(Math.round(pf.target)); } });
+  stage.addEventListener('pointerup', end); stage.addEventListener('pointercancel', () => { if (drag) { drag = null; stage.classList.remove('drag'); go(Math.round(f.target)); } });
   new ResizeObserver(draw).observe(stage);
   draw();
+  return { draw, index: () => Math.round(f.target) };
 }
+function presetFlow() { const r = $('#pfSettings'); if (r && !pf) pf = makeFlow(r, false); }
 function presetSync() { if (pf) pf.draw(); }
 
 /* ---------------- dashboard ---------------- */
@@ -1588,7 +1596,7 @@ function wireHijri() {
   $('#hjReset').onclick = () => { S.hijri.adjust = 0; S.hijri.extra30 = null; changed(); hijriForm(); setText($('#hjStatus'), 'Back to the calculated date.'); };
 }
 
-/* Simple shows the everyday settings; All settings shows everything. */
+/* Simple shows the everyday settings; Advanced settings shows everything. */
 function applyMode() {
   const simple = (S.ui && S.ui.settings) !== 'all', box = $('#settings');
   box.classList.toggle('simple', simple);
@@ -1787,9 +1795,11 @@ function welcome() {
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
     S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value;
+    if (pfW) { const p = PRESETS[pfW.index()]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); }
     close(); changed();
   };
-  box.hidden = false; setTimeout(() => $('#wName').focus(), 400);
+  box.hidden = false; if (!pfW) pfW = makeFlow($('#pfWelcome'), true);
+  setTimeout(() => $('#wName').focus(), 400);
 }
 
 /* ---------------- screens left on for days ---------------- */
@@ -1804,7 +1814,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211142125';
+const BUILD = '20261211142850';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

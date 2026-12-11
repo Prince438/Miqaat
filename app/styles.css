@@ -1005,3 +1005,15 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 .pf-dots i.use{background:#c7a24f}
 .pf-dots i.on{width:16px;border-radius:3px;background:#1f5c45}
 @media (prefers-reduced-motion:reduce){.pf-dots i{transition:none}}
+
+/* presets inside the welcome card */
+.w-card .pf-box{margin-top:2px}
+.w-card .pflow{box-shadow:inset 0 0 0 1px rgba(226,183,94,.45),inset 0 -30px 50px rgba(0,0,0,.25)}
+.w-card .pf-stage{height:clamp(170px,36vw,230px)}
+.w-card .pf-cap{justify-content:center;text-align:center;margin-top:8px}
+.w-card .pf-cap b{color:#fbeabb;font:600 18px "El Messiri",sans-serif}
+.w-card .pf-cap span{color:#bcd0c4}
+.w-card .pf-dots i{background:rgba(188,208,196,.35)}
+.w-card .pf-dots i.use{background:#c79a3f}
+.w-card .pf-dots i.on{background:#f2d58c}
+.w-card .pf-nav{display:grid;width:34px;height:34px;margin:0;padding:0;font-size:0}

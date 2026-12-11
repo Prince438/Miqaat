@@ -16,7 +16,7 @@
   <form class="w-card" id="wForm" autocomplete="off">
     <svg class="w-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="wmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeabb"/><stop offset="1" stop-color="#c79a3f"/></linearGradient></defs><g fill="none" stroke="url(#wmg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg>
     <h2 id="wTitle">Welcome to Miqaat</h2>
-    <p class="w-lead">Three quick things and your masjid's times are ready. You can change any of them later in settings.</p>
+    <p class="w-lead">Four quick things and your masjid's screen is ready. You can change any of them later in settings.</p>
     <label class="w-f w-lang"><span>Language on the screen</span><select id="wLang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option><option value="ja">日本語 (Japanese)</option></select></label>
     <label class="w-f"><span>1. Masjid name</span><input type="text" id="wName" placeholder="For example, Masjid an-Noor" maxlength="60"></label>
     <div class="w-f"><span>2. Where is the masjid?</span>
@@ -27,6 +27,18 @@
     <div class="w-f"><span>3. How are the times calculated?</span>
       <div class="w-two"><label>Method<select id="wMethod"></select></label><label>Asr<select id="wMadhab"></select></label></div>
       <p class="w-hint" id="wMethodHint">Use the method your masjid or local ulama follow. Jamaat times, Jumu'ah and notices are set in settings afterwards.</p>
+    </div>
+    <div class="w-f"><span>4. Choose a design</span>
+      <div class="pf-box" id="pfWelcome">
+        <div class="pflow" tabindex="0" role="listbox" aria-label="Design presets">
+          <div class="pf-stage"></div>
+          <button type="button" class="pf-nav prev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="pf-nav next" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="pf-cap"><div><b class="pf-name"></b><span class="pf-sub"></span></div></div>
+        <div class="pf-dots" aria-hidden="true"></div>
+      </div>
+      <p class="w-hint">Swipe or use the arrows; the design in the middle is the one you get. You can customise it further in Advanced settings.</p>
     </div>
     <div class="w-actions"><button type="submit" class="w-btn">Save and start</button><button type="button" class="w-skip" id="wSkip">Skip for now</button></div>
   </form>
@@ -118,7 +130,7 @@
   <div class="s-head">
     <a class="s-brand" id="sBrand" href="../" title="About Miqaat"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="sbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9b25c"/><stop offset="1" stop-color="#9a7024"/></linearGradient></defs><g fill="none" stroke="url(#sbg)" stroke-width="2.4" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg><span>Miqaat</span></a>
     <h2>Settings</h2>
-    <div class="smode" role="group" aria-label="Which settings to show"><button data-mode="simple">Simple</button><button data-mode="all">All settings</button></div>
+    <div class="smode" role="group" aria-label="Which settings to show"><button data-mode="simple">Simple</button><button data-mode="all">Advanced settings</button></div>
     <button id="sClose" class="btn">Close</button>
   </div>
   <nav class="s-tabs" id="sTabs">
@@ -135,7 +147,7 @@
   </nav>
 
   <div class="s-body">
-    <p class="smode-note">Showing the everyday settings. Choose <b>All settings</b> at the top to see everything.</p>
+    <p class="smode-note">Showing the everyday settings. Choose <b>Advanced settings</b> at the top to see everything.</p>
     <section data-pane="masjid">
       <label>Language on the masjid screen<select data-bind="display.lang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option><option value="ja">日本語 (Japanese)</option></select></label>
       <label class="check" id="arDigitsRow" hidden><input type="checkbox" data-bind="display.arDigits">Show numbers in Arabic-Indic digits, like ٤:٠٧</label>
@@ -287,14 +299,16 @@
 
     <section data-pane="display" hidden>
       <h3>Presets</h3>
-      <p class="hint">Ready-made designs. Swipe, scroll or use the arrows to look through them, then tap the one in the middle to use it. You can still change anything below afterwards.</p>
-      <div class="pflow" id="pFlow" tabindex="0" role="listbox" aria-label="Design presets">
-        <div class="pf-stage" id="pfStage"></div>
-        <button class="pf-nav prev" id="pfPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button class="pf-nav next" id="pfNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      <p class="hint">Ready-made designs. Swipe, scroll or use the arrows to look through them, then tap the one in the middle to use it. You can still change anything below afterwards, and more in Advanced settings.</p>
+      <div class="pf-box" id="pfSettings">
+        <div class="pflow" tabindex="0" role="listbox" aria-label="Design presets">
+          <div class="pf-stage"></div>
+          <button type="button" class="pf-nav prev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" class="pf-nav next" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <div class="pf-cap"><div><b class="pf-name"></b><span class="pf-sub"></span></div><button type="button" class="btn primary pf-use">Use this design</button></div>
+        <div class="pf-dots" aria-hidden="true"></div>
       </div>
-      <div class="pf-cap"><div><b id="pfName"></b><span id="pfSub"></span></div><button class="btn primary" id="pfUse">Use this design</button></div>
-      <div class="pf-dots" id="pfDots" aria-hidden="true"></div>
       <h3>Theme</h3>
       <div class="themes" id="themePick">
         <button data-theme-v="emerald"><i style="background:#0b2a24;border-color:#c9a24b"></i>Emerald and brass</button>
