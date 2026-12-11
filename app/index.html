@@ -137,11 +137,12 @@
     <button data-tab="masjid" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h10M18 18h2"/></svg><span>General</span></button>
     <button data-tab="times"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Salaah times</span></button>
     <button class="adv" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Month</span></button>
-    <button data-tab="jamaat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Jumu'ah and alerts</span></button>
+    <button data-tab="notify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
+    <button class="sub" data-tab="jamaat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Jamaat alerts</span></button>
     <button data-tab="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span>Display</span></button>
-    <button data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Messages</span></button>
-    <button data-tab="janazah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>Janazah</span></button>
-    <button data-tab="nikah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3l2 2-2 2-2-2z"/></svg><span>Nikah</span></button>
+    <button class="sub" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Messages</span></button>
+    <button class="sub" data-tab="janazah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>Janazah</span></button>
+    <button class="sub" data-tab="nikah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3l2 2-2 2-2-2z"/></svg><span>Nikah</span></button>
     <button class="adv" data-tab="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Backup</span></button>
     <button type="button" class="s-x" id="sClose2" aria-label="Close settings">&#10005;</button>
   </nav>
@@ -265,6 +266,9 @@
       <h3>Adhaan and salaah times</h3>
       <p class="hint">Set each adhaan and salaah here. The adhaan can follow the salaah time as it changes through the year, sit a few minutes after it, or be a fixed time. The salaah can be a fixed time or a number of minutes after the adhaan.</p>
       <div id="timeRows"></div>
+      <h3>Jumu'ah</h3>
+      <label class="check"><input type="checkbox" data-bind="jumuah.show">Show Jumu'ah times</label>
+      <p class="hint">Set the Jumu'ah adhaan, salaah and khutbah times in the Jumu'ah card above. Jumu'ah has its own row under Isha, and on Fridays it takes the place of Zuhr.</p>
       <h3>When each salaah time begins today</h3>
       <div id="todayPreview" class="preview"></div>
     </section>
@@ -284,9 +288,6 @@
     </section>
 
     <section data-pane="jamaat" hidden>
-      <h3>Jumu'ah</h3>
-      <label class="check"><input type="checkbox" data-bind="jumuah.show">Show Jumu'ah times</label>
-      <p class="hint">The Jumu'ah adhaan, salaah and khutbah times are set in the Salaah times tab. Jumu'ah has its own row under Isha, and on Fridays it takes the place of Zuhr.</p>
       <h3>When jamaat starts</h3>
       <label class="check"><input type="checkbox" data-bind="alert.enabled">Show a full-screen notice</label>
       <div class="two adv">

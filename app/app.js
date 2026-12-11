@@ -1620,15 +1620,18 @@ function closeSettings() { $('#settings').hidden = true; }
 /* Settings layout: a title for each page, and each group of settings in its own card. */
 const PANE_INFO = {
   masjid: ['General', 'Screen language, masjid name, location, clock and Hijri date.'],
-  times: ['Salaah times', 'How the times are worked out, and the adhaan and jamaat for each salaah.'],
+  times: ['Salaah times', "How the times are worked out, the adhaan and jamaat for each salaah, and Jumu'ah."],
   month: ['Month', "The whole month's timetable, to check or change any day."],
-  jamaat: ["Jumu'ah and alerts", "Jumu'ah, and what the screen does when jamaat starts."],
+  jamaat: ['Notifications', 'What the screen shows when jamaat starts.'],
   display: ['Display', 'Presets, theme, clock style and how the screen looks.'],
-  messages: ['Messages', 'Notices, announcements and the ayaat and ahadith along the bottom.'],
-  janazah: ['Janazah', 'Janazah notices for the screen.'],
-  nikah: ['Nikah', 'Nikah announcements for the screen.'],
+  messages: ['Notifications', 'Slide-in notices, announcements, and the ayaat and ahadith along the bottom.'],
+  janazah: ['Notifications', 'Janazah notices for the screen.'],
+  nikah: ['Notifications', 'Nikah announcements for the screen.'],
   backup: ['Backup', 'Copy your settings to another computer, or start again.'],
 };
+const NOTIFY_SUBS = ['messages', 'jamaat', 'janazah', 'nikah'];
+const SUB_NAMES = { messages: 'Announcements', jamaat: 'Jamaat alerts', janazah: 'Janazah', nikah: 'Nikah' };
+let lastSub = 'messages';
 function cardify() {
   $$('#settings section[data-pane]').forEach(sec => {
     const info = PANE_INFO[sec.dataset.pane];
@@ -1643,12 +1646,17 @@ function cardify() {
     if (lead.some(el => el.matches('label, .two') || el.querySelector('label'))) {
       const c = document.createElement('div'); c.className = 's-card'; lead[0].before(c); lead.forEach(el => c.append(el));
     }
-    if (info) { const h = document.createElement('header'); h.className = 'pane-head'; h.innerHTML = `<h2>${info[0]}</h2><p>${info[1]}</p>`; sec.prepend(h); }
+    if (info) {
+      const h = document.createElement('header'); h.className = 'pane-head';
+      const sub = NOTIFY_SUBS.includes(sec.dataset.pane) ? `<nav class="subtabs" aria-label="Notification types">${NOTIFY_SUBS.map(k => `<button type="button" data-sub="${k}"${k === sec.dataset.pane ? ' class="on" aria-current="page"' : ''}>${SUB_NAMES[k]}</button>`).join('')}</nav>` : '';
+      h.innerHTML = `<h2>${info[0]}</h2>${sub}<p>${info[1]}</p>`; sec.prepend(h);
+    }
   });
 }
 
 function wire() {
   cardify();
+  $('#settings').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) $(`#sTabs [data-tab="${b.dataset.sub}"]`).click(); });
   /* Maghrib: one switch between following sunset and fixed times */
   $('#timeRows').addEventListener('change', e => {
     if (e.target.id !== 'mgAuto') return;
@@ -1664,8 +1672,10 @@ function wire() {
   /* the tab you pick stays in view in the swipeable tab row on small screens */
   $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
   $('#sTabs').onclick = e => {
-    const tb = e.target.closest('[data-tab]'); if (!tb) return; const t = tb.dataset.tab;
-    $$('#sTabs button').forEach(b => b.classList.toggle('on', b === tb));
+    let tb = e.target.closest('[data-tab]'); if (!tb) return;
+    if (tb.dataset.tab === 'notify') tb = $(`#sTabs [data-tab="${lastSub}"]`);
+    const t = tb.dataset.tab, isSub = NOTIFY_SUBS.includes(t); if (isSub) lastSub = t;
+    $$('#sTabs button').forEach(b => b.classList.toggle('on', b === tb || (isSub && b.dataset.tab === 'notify')));
     $('.s-body').scrollTop = 0;
     $$('#settings [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t; });
     $('#settings').classList.toggle('wide', t === 'month');
@@ -1907,7 +1917,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211161047';
+const BUILD = '20261211161342';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
