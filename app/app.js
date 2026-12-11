@@ -29,12 +29,12 @@ const DEFAULTS = {
     fajr: { mode: 'fixed', time: '04:30', offset: 30 },
     zuhr: { mode: 'fixed', time: '13:00', offset: 30 },
     asr: { mode: 'fixed', time: '17:00', offset: 20 },
-    maghrib: { mode: 'fixed', time: '18:45', offset: 4 },
+    maghrib: { mode: 'offset', time: '18:45', offset: 5 },
     isha: { mode: 'fixed', time: '20:20', offset: 20 },
   },
   adhaan: {
     fajr: { mode: 'fixed', time: '04:00', offset: 0 }, zuhr: { mode: 'fixed', time: '12:15', offset: 0 }, asr: { mode: 'fixed', time: '16:45', offset: 0 },
-    maghrib: { mode: 'fixed', time: '18:40', offset: 0 }, isha: { mode: 'fixed', time: '20:05', offset: 0 },
+    maghrib: { mode: 'auto', time: '18:40', offset: 0 }, isha: { mode: 'fixed', time: '20:05', offset: 0 },
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
@@ -1283,7 +1283,8 @@ function fillForm() {
     else inp.value = v == null ? '' : v;
   });
   $('#timeRows').innerHTML = PRAYERS.map(p => `<div class="tcard" data-k="${p.k}">
-    <div class="tc-head"><strong>${p.en}</strong><span class="tc-today"></span></div>
+    <div class="tc-head"><strong>${p.en}</strong><span class="tc-today"></span></div>${p.k === 'maghrib' ? `
+    <label class="check tc-sun"><input type="checkbox" id="mgAuto"><span>Change with sunset each day<small>The adhaan moves with sunset through the year, and the salaah follows a few minutes later. Turn it off to set fixed times instead.</small></span></label>` : ''}
     <div class="tc-line"><span class="tc-lab">Adhaan</span>
       <select data-a="${p.k}.mode" aria-label="${p.en} adhaan"><option value="auto">When the salaah time begins</option><option value="offset">Minutes after the time begins</option><option value="fixed">Fixed time</option></select>
       <input type="time" data-a="${p.k}.time" aria-label="${p.en} adhaan time"><input type="number" min="0" max="120" data-a="${p.k}.offset" aria-label="${p.en} adhaan minutes after the time begins"></div>
@@ -1362,6 +1363,7 @@ function settingsLive() { langNote();
   $$('#tablePick button').forEach(b => b.classList.toggle('on', b.dataset.tableV === (S.display.table || 'rows')));
   $$('#animPick button').forEach(b => b.classList.toggle('on', b.dataset.animV === (S.display.noticeAnim || 'slide')));
   const info = dayInfo(clock());
+  if ($('#mgAuto')) $('#mgAuto').checked = S.adhaan.maghrib.mode !== 'fixed' && S.jamaat.maghrib.mode !== 'fixed';
   for (const p of PRAYERS) {
     const fixed = S.jamaat[p.k].mode === 'fixed', am = (S.adhaan[p.k] || {}).mode || 'auto';
     $(`[data-j="${p.k}.time"]`).hidden = !fixed; $(`[data-j="${p.k}.offset"]`).hidden = fixed;
@@ -1647,6 +1649,17 @@ function cardify() {
 
 function wire() {
   cardify();
+  /* Maghrib: one switch between following sunset and fixed times */
+  $('#timeRows').addEventListener('change', e => {
+    if (e.target.id !== 'mgAuto') return;
+    const a = S.adhaan.maghrib, j = S.jamaat.maghrib;
+    if (e.target.checked) { a.mode = 'auto'; j.mode = 'offset'; if (!(+j.offset > 0)) j.offset = 5; }
+    else {
+      const info = dayInfo(clock()), hm = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : null;
+      a.mode = 'fixed'; a.time = hm(info.adhaan.maghrib) || a.time; j.mode = 'fixed'; j.time = hm(info.jamaat.maghrib) || j.time;
+    }
+    changed(); fillForm();
+  });
   $('#gear').onclick = openSettings; $('#sClose').onclick = closeSettings; $('#sClose2').onclick = closeSettings;
   /* the tab you pick stays in view in the swipeable tab row on small screens */
   $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
@@ -1894,7 +1907,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211160747';
+const BUILD = '20261211161047';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
