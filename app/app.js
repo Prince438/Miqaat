@@ -26,15 +26,15 @@ const DEFAULTS = {
   ownClock: { on: false, offset: 0 },
   ui: { settings: 'simple' },
   jamaat: {
-    fajr: { mode: 'offset', time: '05:00', offset: 30 },
+    fajr: { mode: 'fixed', time: '04:30', offset: 30 },
     zuhr: { mode: 'fixed', time: '13:00', offset: 30 },
-    asr: { mode: 'offset', time: '17:00', offset: 20 },
-    maghrib: { mode: 'offset', time: '18:30', offset: 4 },
-    isha: { mode: 'offset', time: '20:00', offset: 20 },
+    asr: { mode: 'fixed', time: '17:00', offset: 20 },
+    maghrib: { mode: 'fixed', time: '18:45', offset: 4 },
+    isha: { mode: 'fixed', time: '20:20', offset: 20 },
   },
   adhaan: {
-    fajr: { mode: 'auto', time: '04:00', offset: 0 }, zuhr: { mode: 'auto', time: '12:15', offset: 0 }, asr: { mode: 'auto', time: '16:45', offset: 0 },
-    maghrib: { mode: 'auto', time: '18:40', offset: 0 }, isha: { mode: 'auto', time: '20:05', offset: 0 },
+    fajr: { mode: 'fixed', time: '04:00', offset: 0 }, zuhr: { mode: 'fixed', time: '12:15', offset: 0 }, asr: { mode: 'fixed', time: '16:45', offset: 0 },
+    maghrib: { mode: 'fixed', time: '18:40', offset: 0 }, isha: { mode: 'fixed', time: '20:05', offset: 0 },
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
@@ -1826,14 +1826,26 @@ function welcome() {
     }, () => hint($('#wLocHint'), 'Couldn\'t get your location. Type the numbers in instead: right-click the masjid in Google Maps to copy them.', 'bad'), { timeout: 15000, maximumAge: 600000 });
   };
   const close = () => { box.hidden = true; };
-  $('#wSkip').onclick = () => { save(); close(); };
+  /* New masjids start on fixed adhaan and salaah times, filled in from today's times at their location so they start out right. */
+  const seedFixed = () => {
+    let b = null; try { b = calculate(clock()); } catch (e) { return; }
+    const GAP = { fajr: 30, zuhr: 15, asr: 15, maghrib: 5, isha: 15 };
+    const hm = d => String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const up = (d, step) => { const t = new Date(d); t.setSeconds(0, 0); if (d.getSeconds() || d.getMilliseconds()) t.setMinutes(t.getMinutes() + 1); const m = t.getMinutes() % step; if (m) t.setMinutes(t.getMinutes() + step - m); return t; };
+    PRAYERS.forEach(({ k }) => {
+      if (!b[k] || S.adhaan[k].mode !== 'fixed' || S.jamaat[k].mode !== 'fixed') return;
+      const ad = up(b[k], k === 'maghrib' ? 1 : 5), sal = up(new Date(ad.getTime() + GAP[k] * 60000), 5);
+      S.adhaan[k].time = hm(ad); S.jamaat[k].time = hm(sal);
+    });
+  };
+  $('#wSkip').onclick = () => { seedFixed(); save(); close(); };
   $('#wForm').onsubmit = e => {
     e.preventDefault();
     const lat = parseFloat($('#wLat').value.replace(',', '.')), lng = parseFloat($('#wLng').value.replace(',', '.'));
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { hint($('#wLocHint'), 'Those numbers don\'t look right. Latitude is between -90 and 90, longitude between -180 and 180.', 'bad'); return; }
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
-    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value;
+    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; seedFixed();
     if (pfW) { const p = PRESETS[pfW.index()]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); }
     close(); changed();
   };
@@ -1882,7 +1894,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211160503';
+const BUILD = '20261211160747';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
