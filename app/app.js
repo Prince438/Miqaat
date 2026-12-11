@@ -38,7 +38,7 @@ const DEFAULTS = {
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
   hijri: { adjust: 0, atMaghrib: true, extra30: null },
-  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
+  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -80,6 +80,16 @@ function fmt(d) {
   h = h % 12 || 12; return h + ':' + m;
 }
 const hoursOf = d => d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+
+/* ---------------- screen language ---------------- */
+/* Wording for the masjid screen comes from lang.js; Quran and hadith translations from content.js. The settings panel stays in English. */
+const LANGS = window.LANGS || { en: {} };
+const LG = () => LANGS[S.display.lang] || LANGS.en;
+const T = (k, v) => { let x = LG()[k]; if (x == null) x = LANGS.en[k]; return String(x == null ? '' : x).replace(/\{(\w)\}/g, (m, n) => (v && v[n] != null ? v[n] : '')); };
+const pName = (k, friday) => (LG().prayers || LANGS.en.prayers)[k === 'zuhr' && friday ? 'jumuah' : k];
+const dateWords = (d, opts) => { try { return d.toLocaleDateString(LG().locale || 'en-GB', opts); } catch (e) { return d.toLocaleDateString('en-GB', opts); } };
+/* Default wording the masjid hasn't changed follows the screen language. */
+const isDefault = (val, en) => !val || val.trim() === en;
 
 /* ---------------- salaah times for a day ---------------- */
 function calculate(day) {
@@ -258,7 +268,7 @@ function drawDial(st, now) {
     const [x1, y1] = pt(404, h), [x2, y2] = pt(446, h);
     svg.append(el('line', { class: 'd-mark', x1, y1, x2, y2 }));
     const [x, y] = pt(338, h);
-    const label = p.k === 'zuhr' && today.friday ? "Jumu'ah" : p.en;
+    const label = pName(p.k, today.friday);
     svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x, y }, label));
     const j = today.jamaat[p.k];
     if (j) { const [jx, jy] = pt(425, hoursOf(j)); svg.append(el('rect', { class: 'd-jamaat', x: jx - 7, y: jy - 7, width: 14, height: 14, transform: `rotate(45 ${jx} ${jy})` })); }
@@ -317,7 +327,7 @@ function drawStrip(svg, st, H) {
     const h = H(p.k); if (h == null) continue;
     const up = p.k === 'maghrib';
     svg.append(el('line', { class: 'd-mark', x1: X(h), y1: up ? 58 : 80, x2: X(h), y2: up ? 120 : 138 }));
-    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: X(h), y: up ? 36 : 162 }, p.k === 'zuhr' && st.today.friday ? "Jumu'ah" : p.en));
+    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: X(h), y: up ? 36 : 162 }, pName(p.k, st.today.friday)));
     const j = st.today.jamaat[p.k];
     if (j) { const jx = X(hoursOf(j)); svg.append(el('rect', { class: 'd-jamaat', x: jx - 6, y: 94, width: 12, height: 12, transform: `rotate(45 ${jx} 100)` })); }
   }
@@ -373,7 +383,7 @@ function drawHorizon(svg, st, now) {
     let tx = x + ox * (pos.day ? 52 : 40), ty = yy + oy * (pos.day ? 52 : 40);
     if (p.k === 'maghrib') { tx = x - 10; ty = yy - 44; }
     if (!pos.day) ty += 12;
-    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: tx, y: ty }, p.k === 'zuhr' && st.today.friday ? "Jumu'ah" : p.en));
+    svg.append(el('text', { class: 'd-name' + (st.current === p.k ? ' now' : ''), x: tx, y: ty }, pName(p.k, st.today.friday)));
   }
   const g = el('g', { id: 'hand' });
   g.append(el('circle', { class: 'h-glow', r: 70 }));
@@ -453,7 +463,7 @@ function hijriParts(now, st, adj) {
   }
   return h;
 }
-function hijriText(now, st) { const h = hijriParts(now, st); return h ? h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y : ''; }
+function hijriText(now, st) { const h = hijriParts(now, st); return h ? h.d + ' ' + (LG().hijri || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y : ''; }
 function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
 let rowsSig = '', lastIntro = '';
 /* How far through the current salaah's time we are, for the progress bar on its row. */
@@ -489,7 +499,8 @@ function render() {
   setText($('#mName'), S.masjid.name || 'Masjid');
   setText($('#mNameAr'), S.masjid.nameAr || '');
   setText($('#hijri'), hijriText(now, st));
-  setText($('#greg'), now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  setText($('#greg'), dateWords(now, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+  applyLang();
 
   // clock
   const h = S.display.h24 ? pad(now.getHours()) : String(now.getHours() % 12 || 12);
@@ -506,9 +517,9 @@ function render() {
 
   // next jamaat
   if (st.next) {
-    const name = st.next.p.k === 'zuhr' && st.next.info.friday ? "Jumu'ah" : st.next.p.en;
+    const jumNext = st.next.p.k === 'zuhr' && st.next.info.friday, name = pName(st.next.p.k, jumNext);
     const secs = Math.max(0, Math.round((st.next.t - now) / 1000));
-    setText($('#nextLabel'), name + (name === "Jumu'ah" ? ' salaah in' : ' jamaat in'));
+    setText($('#nextLabel'), jumNext ? T('jumuahIn') : T('jamaatIn', { p: name }));
     setText($('#countdown'), Math.floor(secs / 3600) + ':' + pad(Math.floor(secs / 60) % 60) + ':' + pad(secs % 60));
     $('#countdown').classList.toggle('soon', secs <= 300);
   } else { setText($('#nextLabel'), ''); setText($('#countdown'), ''); }
@@ -520,7 +531,7 @@ function render() {
   for (const p of PRAYERS) for (const [kind, t] of [['a', today.adhaan[p.k]], ['j', today.jamaat[p.k]]]) if (t && t > now && (!hot || t < hot.t)) hot = { k: p.k, kind, t };
   const hotKey = hot ? hot.k + hot.kind : '';
   const hp = hijriParts(now, st); const ramadan = !!hp && hp.m === 9;
-  const sig2 = dayKey(now) + rev + st.current + nextKey + hotKey + ramadan;
+  const sig2 = dayKey(now) + rev + st.current + nextKey + hotKey + ramadan + S.display.lang;
   if (sig2 !== rowsSig) {
     rowsSig = sig2;
     const introKey = dayKey(now) + st.current + S.display.table, intro = introKey !== lastIntro; lastIntro = introKey;
@@ -529,19 +540,19 @@ function render() {
       const jum = p.k === 'zuhr' && today.friday, j = today.jamaat[p.k];
       const past = j && now >= j && st.current !== p.k && nextKey !== p.k && !(st.current === 'isha' && now < (today.begins.fajr || now));
       return `<div class="row${st.current === p.k ? ' now' : ''}${nextKey === p.k ? ' next' : ''}${past ? ' past' : ''}" style="--c:var(--${p.k});--i:${i}"><i class="shine"></i><i class="prog"></i>
-        <div class="who"><span class="chip"></span><span class="en">${jum ? "Jumu'ah" : p.en}</span><span class="ar" lang="ar" dir="rtl">${jum ? 'الجمعة' : p.ar}</span></div>
+        <div class="who"><span class="chip"></span><span class="en">${pName(p.k, jum)}</span><span class="ar" lang="ar" dir="rtl">${jum ? 'الجمعة' : p.ar}</span></div>
         <div class="t begins${hotKey === p.k + 'a' ? ' hot' : ''}">${fmt(today.adhaan[p.k])}</div><div class="t jam${hotKey === p.k + 'j' ? ' hot' : ''}">${fmt(today.jamaat[p.k])}</div></div>`;
     }).join('') + (S.jumuah.show && !today.friday
       ? `<div class="row jum" style="--c:var(--metal);--i:5"><i class="shine"></i><i class="prog"></i>
-        <div class="who"><span class="chip"></span><span class="en">Jumu'ah</span><span class="ar" lang="ar" dir="rtl">الجمعة</span></div>
+        <div class="who"><span class="chip"></span><span class="en">${pName('jumuah')}</span><span class="ar" lang="ar" dir="rtl">الجمعة</span></div>
         <div class="t begins">${fmt(at(now, S.jumuah.adhaan))}</div><div class="t jam">${fmt(at(now, S.jumuah.salaah))}</div></div>` : '');
     $('#rows').classList.toggle('six', S.jumuah.show && !today.friday);
     const b = today.begins;
     const mi = (label, t, cls) => `<div class="mi${cls ? ' ' + cls : ''}"><span>${label}</span><b>${fmt(t)}</b></div>`;
     $('#sunBox').innerHTML = ramadan
-      ? mi('Suhoor ends', b.fajr, 'rm') + mi('Iftaar', b.maghrib, 'rm')
-      : mi('Sunrise', b.sunrise) + (b.zawaal ? mi('Zawaal', b.zawaal) : '') + (b.sunset ? mi('Sunset', b.sunset) : '');
-    $('#jumuahBox').innerHTML = S.jumuah.show ? mi("Jumu'ah khutbah", at(now, S.jumuah.khutbah), 'jm') : '';
+      ? mi(T('suhoor'), b.fajr, 'rm') + mi(T('iftaar'), b.maghrib, 'rm')
+      : mi(T('sunrise'), b.sunrise) + (b.zawaal ? mi(T('zawaal'), b.zawaal) : '') + (b.sunset ? mi(T('sunset'), b.sunset) : '');
+    $('#jumuahBox').innerHTML = S.jumuah.show ? mi(T('khutbah'), at(now, S.jumuah.khutbah), 'jm') : '';
     setText($('#sourceNote'), today.note);
     if (!$('#settings').hidden) settingsLive();
   }
@@ -584,6 +595,14 @@ function specialActive(key, now) {
 /* The dua made for the newly married (Abu Dawud 2130, Tirmidhi 1091). */
 const NIKAH_DUA = 'بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ';
 function nikahText(n, now) {
+  if (!((S.display.lang || 'en') === 'en')) {
+    const x = k => (n[k] || '').trim(), when = [dayWords(n.date, now), timeWords(n.time, now)].filter(Boolean).join(' ');
+    const groom = x('groom') + (x('groomOf') ? ' (' + T('sonOf', { x: x('groomOf') }) + ')' : '');
+    const bride = x('bride') ? x('bride') + (x('brideOf') ? ' (' + T('daughterOf', { x: x('brideOf') }) + ')' : '') : (x('brideOf') ? T('daughterOf', { x: x('brideOf') }) : '');
+    return { title: T('nTitle', { x: bride ? groom + ' ' + (x('bride') ? T('and') : T('to')) + ' ' + bride : groom }), lines: [
+      (when || x('place')) && T('nikah') + ': ' + [when, x('place')].filter(Boolean).join(', '),
+      x('walimah') && T('walimah') + ': ' + x('walimah'), x('note')].filter(Boolean) };
+  }
   const v = k => (n[k] || '').trim();
   const groom = v('groom') + (v('groomOf') ? ', son of ' + v('groomOf') + ',' : '');
   const bride = v('bride') ? v('bride') + (v('brideOf') ? ', daughter of ' + v('brideOf') : '') : (v('brideOf') ? 'the daughter of ' + v('brideOf') : '');
@@ -603,6 +622,13 @@ function specialEvent(key, entry, when) {
   return { kind: key, entry, at: when, ar: SPECIAL[key].ar(), phrase: true, solemn: SPECIAL[key].solemn, c: '', title: t.title, sub: t.lines.join('\n') };
 }
 function janazahText(j, now) {
+  if (!((S.display.lang || 'en') === 'en')) {
+    const when = [dayWords(j.date, now), timeWords(j.time, now)].filter(Boolean).join(' '), x = k => (j[k] || '').trim();
+    return { title: T('jTitle', { x: x('name') + (x('note') ? ', ' + x('note') : '') }), lines: [
+      (x('pickupPlace') || x('pickupTime')) && T('pickup') + ': ' + [x('pickupPlace'), timeWords(j.pickupTime, now)].filter(Boolean).join(', '),
+      (when || x('place')) && T('jSalaah') + ': ' + [when, x('place')].filter(Boolean).join(', '),
+      x('burial') && T('burial') + ': ' + x('burial')].filter(Boolean) };
+  }
   const when = janazahWhen(j, now), place = (j.place || '').trim(), burial = (j.burial || '').trim();
   const lines = [];
   const pFrom = (j.pickupPlace || '').trim(); let pTime = (j.pickupTime || '').trim();
@@ -636,13 +662,13 @@ function eventsForDay(day) {
   const ev = [], t = dayInfo(day), N = S.notify, dur = Math.max(10, +N.seconds || 45) * 1000;
   const add = e => { if (e.at) { e.end = new Date(e.at.getTime() + (e.len || dur)); ev.push(e); } };
   for (const p of PRAYERS) {
-    const jum = p.k === 'zuhr' && t.friday, name = jum ? "Jumu'ah" : p.en, ar = jum ? 'الجمعة' : p.ar;
+    const jum = p.k === 'zuhr' && t.friday, name = pName(p.k, jum), ar = jum ? 'الجمعة' : p.ar;
     const b = t.begins[p.k], j = t.jamaat[p.k];
-    if (N.begins && b) add({ id: 'b' + p.k, kind: 'system', at: b, ar, c: p.k, title: (jum ? 'Zuhr' : p.en) + ' time has begun', sub: j ? (jum ? "Jumu'ah salaah at " : 'Jamaat at ') + fmt(j) : '' });
-    if (+N.before > 0 && j) add({ id: 'j' + p.k, kind: 'system', at: new Date(j - N.before * 60000), ar, c: p.k, title: name + (jum ? ' salaah in ' : ' jamaat in ') + N.before + ' minutes', sub: 'at ' + fmt(j) });
+    if (N.begins && b) add({ id: 'b' + p.k, kind: 'system', at: b, ar, c: p.k, title: T('begun', { p: pName(p.k) }), sub: j ? T(jum ? 'jumuahAt' : 'jamaatAt', { t: fmt(j) }) : '' });
+    if (+N.before > 0 && j) add({ id: 'j' + p.k, kind: 'system', at: new Date(j - N.before * 60000), ar, c: p.k, title: jum ? T('jumuahSoon', { n: N.before }) : T('jamaatSoon', { p: name, n: N.before }), sub: T('at', { t: fmt(j) }) });
     if (S.alert.enabled && j) add({ id: 'a' + p.k, kind: 'alert', at: j, len: Math.max(1, +S.alert.minutes || 1) * 60000, title: 'the full-screen ' + name + (jum ? ' salaah' : ' jamaat') + ' notice' });
   }
-  if (t.friday) add({ id: 'kh', kind: 'system', at: at(day, S.jumuah.khutbah), ar: 'الجمعة', c: 'zuhr', title: "The Jumu'ah khutbah is starting", sub: '' });
+  if (t.friday) add({ id: 'kh', kind: 'system', at: at(day, S.jumuah.khutbah), ar: 'الجمعة', c: 'zuhr', title: T('khutbahNow'), sub: '' });
   (N.timed || []).forEach((line, i) => { const x = parseTimed(line); if (x && (x.day < 0 || x.day === day.getDay())) add({ id: 't' + i, kind: 'timed', line: i, at: at(day, x.hm), ar: '', c: '', title: x.text, sub: '' }); });
   Object.keys(SPECIAL).forEach(key => (S[key] || []).forEach((j, i) => {
     parseTimes(j && j.showAt).ok.forEach(hm => {
@@ -684,7 +710,7 @@ function showBanner(st, now) {
     }
   }
   if (Date.now() < bannerPreview) {
-    e = { id: 'preview' + bannerPreview, at: now, ar: 'العصر', c: 'asr', title: 'Asr jamaat in 10 minutes', sub: 'at ' + fmt(st.today.jamaat.asr) };
+    e = { id: 'preview' + bannerPreview, at: now, ar: 'العصر', c: 'asr', title: T('jamaatSoon', { p: pName('asr'), n: 10 }), sub: T('at', { t: fmt(st.today.jamaat.asr) }) };
     if (previewSpecial) e = Object.assign(specialEvent(previewSpecial.key, previewSpecial.entry, now), { id: e.id });
   }
   const isPanel = !!e && $('#alert').hidden && (e.kind === 'nikah' || e.kind === 'janazah');
@@ -721,11 +747,11 @@ const panelDur = key => key === 'nikah' ? nikahDur() : key === 'janazah' ? Math.
 function dayWords(iso, now) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ''); if (!m) return '';
   const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d);
-  return k === dayKey(now) ? 'Today' : k === dayKey(addDays(now, 1)) ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return k === dayKey(now) ? T('today') : k === dayKey(addDays(now, 1)) ? T('tomorrow') : dateWords(d, { weekday: 'long', day: 'numeric', month: 'long' });
 }
 function timeWords(str, now) {
   const t = (str || '').trim(), hm = /^(\d{1,2})[:.h](\d{2})$/.exec(t);
-  if (hm) return 'at ' + fmt(at(now, pad(+hm[1]) + ':' + hm[2]));
+  if (hm) return T('at', { t: fmt(at(now, pad(+hm[1]) + ':' + hm[2])) });
   return t ? t[0].toUpperCase() + t.slice(1) : '';
 }
 let janazahShown = '';
@@ -742,16 +768,16 @@ function janazahPanel(e, now) {
   $('#jpBody').innerHTML = `
     <div class="jp-top">
       <div class="jp-ar jp-a" lang="ar" dir="rtl">${esc(window.ISTIRJA || '')}</div>
-      <div class="jp-lead jp-a">The janazah of</div>
+      <div class="jp-lead jp-a">${T('jLead')}</div>
       <div class="jp-name jp-a">${v('name')}</div>
       ${v('note') ? `<div class="jp-note jp-a">${v('note')}</div>` : ''}
     </div>
     <div class="jp-rows">
-      ${row('Pickup', [v('pickupPlace') ? 'From ' + v('pickupPlace') : '', esc(timeWords(j.pickupTime, now))])}
-      ${row('Janazah salaah', [[esc(day), day && time ? time[0].toLowerCase() + time.slice(1) : time].filter(Boolean).join(', '), v('place')])}
-      ${row('Burial', [v('burial')])}
+      ${row(T('pickup'), [v('pickupPlace') ? T('from', { x: v('pickupPlace') }) : '', esc(timeWords(j.pickupTime, now))])}
+      ${row(T('jSalaah'), [[esc(day), day && time ? time[0].toLowerCase() + time.slice(1) : time].filter(Boolean).join(', '), v('place')])}
+      ${row(T('burial'), [v('burial')])}
     </div>
-    <div class="jp-bot jp-a">Please remember the deceased and the family in your duas.</div>`;
+    <div class="jp-bot jp-a">${T('jDua')}</div>`;
   $$('#jpBody .jp-a').forEach((x, i) => x.style.setProperty('--d', (0.8 + i * 0.14).toFixed(2) + 's'));
   box.classList.remove('play'); void box.offsetWidth; box.classList.add('play');
 }
@@ -766,31 +792,31 @@ function nikahPanel(e, now) {
   const n = e.entry || {}, v = k => esc((n[k] || '').trim());
   let date = '';
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(n.date || '');
-  if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d); date = k === dayKey(now) ? 'Today' : k === dayKey(addDays(now, 1)) ? 'Tomorrow' : d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }); }
+  if (m) { const d = new Date(+m[1], +m[2] - 1, +m[3], 12), k = dayKey(d); date = k === dayKey(now) ? T('today') : k === dayKey(addDays(now, 1)) ? T('tomorrow') : dateWords(d, { weekday: 'long', day: 'numeric', month: 'long' }); }
   let time = (n.time || '').trim(); const hm = /^(\d{1,2})[:.h](\d{2})$/.exec(time);
-  if (hm) time = 'at ' + fmt(at(now, pad(+hm[1]) + ':' + hm[2])); else if (time) time = time[0].toUpperCase() + time.slice(1);
+  if (hm) time = T('at', { t: fmt(at(now, pad(+hm[1]) + ':' + hm[2])) }); else if (time) time = time[0].toUpperCase() + time.slice(1);
   const bride = v('bride'), brideOf = v('brideOf');
-  const brideHtml = bride ? `<div class="nk-name nk-a">${bride}</div>` + (brideOf ? `<div class="nk-of nk-a">daughter of ${brideOf}</div>` : '')
-    : brideOf ? `<div class="nk-of nk-a">the daughter of</div><div class="nk-name sm nk-a">${brideOf}</div>` : '';
+  const brideHtml = bride ? `<div class="nk-name nk-a">${bride}</div>` + (brideOf ? `<div class="nk-of nk-a">${T('daughterOf', { x: brideOf })}</div>` : '')
+    : brideOf ? `<div class="nk-of nk-a">${(S.display.lang || 'en') === 'en' ? 'the daughter of' : T('daughterOf', { x: '' }).trim()}</div><div class="nk-name sm nk-a">${brideOf}</div>` : '';
   $('#nkBody').innerHTML = `
     <div class="nk-top">
       <div class="nk-bism nk-a" lang="ar" dir="rtl">${esc(window.BISMILLAH || '')}</div>
-      <div class="nk-lead nk-a">The nikah of</div>
+      <div class="nk-lead nk-a">${T('nLead')}</div>
       <div class="nk-name nk-a">${v('groom')}</div>
-      ${v('groomOf') ? `<div class="nk-of nk-a">son of ${v('groomOf')}</div>` : ''}
-      ${brideHtml ? `<div class="nk-and nk-a"><i></i><span>${bride ? 'and' : 'to'}</span><i></i></div>` + brideHtml : ''}
+      ${v('groomOf') ? `<div class="nk-of nk-a">${T('sonOf', { x: v('groomOf') })}</div>` : ''}
+      ${brideHtml ? `<div class="nk-and nk-a"><i></i><span>${bride ? T('and') : T('to')}</span><i></i></div>` + brideHtml : ''}
     </div>
     <div class="nk-mid">
       <svg class="nk-rule nk-a" viewBox="0 0 200 20"><path d="M0 10H78M122 10H200"/><g transform="translate(100 10)"><rect x="-6" y="-6" width="12" height="12"/><rect x="-6" y="-6" width="12" height="12" transform="rotate(45)"/></g></svg>
       ${date ? `<div class="nk-date nk-a">${esc(date)}</div>` : ''}
       ${time ? `<div class="nk-time nk-a">${esc(time)}</div>` : ''}
       ${v('place') ? `<div class="nk-place nk-a">${v('place')}</div>` : ''}
-      ${v('walimah') ? `<div class="nk-wal nk-a"><b>Walimah</b>${v('walimah')}</div>` : ''}
+      ${v('walimah') ? `<div class="nk-wal nk-a"><b>${T('walimah')}</b>${v('walimah')}</div>` : ''}
       ${v('note') ? `<div class="nk-note nk-a">${v('note')}</div>` : ''}
     </div>
     <div class="nk-bot">
       <div class="nk-dua nk-a" lang="ar" dir="rtl">${esc(NIKAH_DUA)}</div>
-      <div class="nk-dua-en nk-a">May Allah bless you, send His blessings upon you, and join you both in goodness.</div>
+      ${LG().nDua === '' ? '' : `<div class="nk-dua-en nk-a">${esc(LG().nDua || LANGS.en.nDua)}</div>`}
     </div>`;
   $$('#nkBody .nk-a').forEach((x, i) => x.style.setProperty('--d', (0.85 + i * 0.11).toFixed(2) + 's'));
   drawNikahFrame();
@@ -877,9 +903,9 @@ function showAlert(st, now) {
   if (Date.now() < previewUntil) run = { p: PRAYERS[2], t: now, info: st.today, preview: true };
   if (!run) { box.hidden = true; return; }
   const jum = run.p.k === 'zuhr' && run.info.friday;
-  setText($('#alertAr'), jum ? 'الجمعة' : run.p.ar);
-  setText($('#alertTitle'), jum ? "Jumu'ah salaah" : run.p.en + ' jamaat');
-  setText($('#alertMsg'), S.alert.text || '');
+  setText($('#alertAr'), LG().noArName ? '' : (jum ? 'الجمعة' : run.p.ar));
+  setText($('#alertTitle'), jum ? T('alertJumuah') : T('alertJamaat', { p: pName(run.p.k) }));
+  setText($('#alertMsg'), isDefault(S.alert.text, LANGS.en.silent) && S.alert.text ? T('silent') : (S.alert.text || ''));
   setText($('#alertClock'), fmt(now));
   box.hidden = false;
   const id = dayKey(now) + run.p.k + (run.preview ? previewUntil : '');
@@ -903,19 +929,19 @@ function chime(notes) {
 /* ---------------- announcements and reminders ---------------- */
 let tkIndex = parseInt(new URLSearchParams(location.search).get('tk') || '-1', 10), tkTimer = null;
 function tickerItems() {
-  const notices = (S.notices || []).filter(Boolean).map(t => ({ kind: 'notice', en: t }));
+  const notices = (S.notices || []).filter(Boolean).map(t => ({ kind: 'notice', en: t.trim() === LANGS.en.firstNotice ? T('firstNotice') : t }));
   { // tell people the day before a fixed jamaat time changes (this happens with a loaded timetable)
     const n = clock(), a = dayInfo(n), b = dayInfo(addDays(n, 1)), ch = [];
     for (const p of PRAYERS) {
       if (p.k === 'zuhr' && (a.friday || b.friday)) continue;
       const tt = S.source === 'timetable' && S.timetable && (S.timetable[mdKey(n)] || {})['j_' + p.k];
       if (!tt || !a.jamaat[p.k] || !b.jamaat[p.k]) continue;
-      if (fmt(a.jamaat[p.k]) !== fmt(b.jamaat[p.k])) ch.push(p.en + ' ' + fmt(b.jamaat[p.k]));
+      if (fmt(a.jamaat[p.k]) !== fmt(b.jamaat[p.k])) ch.push(pName(p.k) + ' ' + fmt(b.jamaat[p.k]));
     }
-    if (ch.length) notices.unshift({ kind: 'notice', en: 'Jamaat times from tomorrow: ' + ch.join(', ') });
+    if (ch.length) notices.unshift({ kind: 'notice', en: T('changes', { x: ch.join(', ') }) });
   }
   // one ayah, then one hadith (your own reminders take turns with the ahadith), and so on
-  const builtin = S.reminders.builtin ? (window.REMINDERS || []) : [];
+  const builtin = S.reminders.builtin ? (window.REMINDERS || []).map(localReminder) : [];
   const A = builtin.filter(r => r.kind === 'ayah');
   const H = builtin.filter(r => r.kind === 'hadith').concat((S.reminders.custom || []).filter(Boolean).map(line => { const [en, ref] = line.split('|'); return { kind: 'custom', en: en.trim(), ref: (ref || '').trim() }; }));
   let rem = [];
@@ -931,6 +957,33 @@ function tickerItems() {
   for (let i = 0; i < n; i++) { out.push(notices[i % notices.length]); out.push(rem[(i + shift) % rem.length]); }
   return weave(out);
 }
+/* A built-in reminder in the screen language: the published translation where there is one, otherwise the English. */
+function localReminder(r) {
+  const l = LANGS[S.display.lang] ? S.display.lang : 'en'; if (l === 'en') return r;
+  const ref = localRef(r.ref);
+  if (l === 'ar') return r.kind === 'ayah' ? Object.assign({}, r, { en: '', ref }) : (r.tr && r.tr.ar ? Object.assign({}, r, { ar: r.tr.ar, en: '', ref }) : r);
+  const t = r.tr && r.tr[l];
+  return t ? Object.assign({}, r, { en: t, ref, lang: l }) : r; // no verified translation: English text with its English reference
+}
+function localRef(ref) {
+  const L = LG(); if (!ref || L === LANGS.en) return ref;
+  let m = /^Surah (.+?) (\d+):([\d-]+)$/.exec(ref);
+  if (m) { const ar = (window.SURAH_AR || {})[m[2]]; return (L.surah || 'Surah') + ' ' + (L.dir === 'rtl' && ar ? ar : m[1]) + ' ' + m[2] + ':' + m[3]; }
+  m = /^(Sahih al-Bukhari|Sahih Muslim|Jami at-Tirmidhi) (\d+)$/.exec(ref);
+  if (m) return ((L.books || {})[{ 'Sahih al-Bukhari': 'bukhari', 'Sahih Muslim': 'muslim', 'Jami at-Tirmidhi': 'tirmidhi' }[m[1]]] || m[1]) + ' ' + m[2];
+  return ref;
+}
+/* Language, direction and fixed wording on the page; runs on every draw but only changes things when the language does. */
+let langShown = '';
+function applyLang() {
+  const code = LANGS[S.display.lang] ? S.display.lang : 'en'; if (langShown === code) return; langShown = code;
+  const L = LG(), b = document.body, tn = L.turn || LANGS.en.turn;
+  b.dataset.lang = code; b.classList.toggle('rtl', L.dir === 'rtl'); b.classList.toggle('no-arname', !!L.noArName);
+  const th = $$('.thead span'); if (th.length > 2) { th[1].textContent = T('adhaan'); th[2].textContent = T('jamaat'); }
+  ['#rows', '.thead', '#sunBox', '#jumuahBox', '#nextLabel', '#banner', '#alert', '#jpBody', '#nkBody', '#turn', '#dial'].forEach(q => { const n = $(q); if (n) n.setAttribute('lang', code); });
+  const t = $('#turn'); if (t) { t.dir = L.dir || 'ltr'; setText($('.turn-made', t), tn.made); setText($('h2', t), tn.title); setText($('.turn-how', t), tn.how); setText($('.turn-note', t), tn.note); }
+  janazahShown = ''; nikahShown = '';
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function showTicker(advance) {
   const items = tickerItems(); const box = $('#ticker');
@@ -943,11 +996,11 @@ function showTicker(advance) {
   if (tkIndex < 0) tkIndex = 0;
   const it = items[tkIndex % items.length];
   const paint = () => {
-    box.dataset.kind = it.kind;
+    box.dataset.kind = it.kind; box.setAttribute('lang', it.lang || (it.kind === 'notice' || it.kind === 'special' ? langShown || 'en' : 'en'));
     if (it.kind === 'special') box.innerHTML = `<div class="tk-ar long" lang="ar">${esc(it.ar)}</div><div class="tk-notice jzt">${esc(it.en)}</div><div class="tk-en small">${esc(it.lines.join('. '))}</div>`;
     else if (it.kind === 'notice') box.innerHTML = `<div class="tk-notice${it.en.length > 110 ? ' small' : ''}">${esc(it.en)}</div>`;
     else box.innerHTML = (it.ar ? `<div class="tk-ar${it.ar.length > 100 ? ' long' : ''}" lang="ar">${esc(it.ar)}</div>` : '') +
-      `<div class="tk-en${it.ar ? '' : ' solo'}${it.en.length > 120 ? ' small' : ''}">${esc(it.en)}</div>` + (it.ref ? `<div class="tk-ref">${esc(it.ref)}</div>` : '');
+      (it.en ? `<div class="tk-en${it.ar ? '' : ' solo'}${it.en.length > 120 ? ' small' : ''}"${it.lang ? ` lang="${it.lang}"` : ''}>${esc(it.en)}</div>` : '') + (it.ref ? `<div class="tk-ref">${esc(it.ref)}</div>` : '');
     box.classList.remove('out');
     // the travelling glint lives inside the panel, so it fades and sweeps with it; its position carries on from where it was
     const g = document.createElement('i'); g.className = 'glint';
@@ -1134,7 +1187,7 @@ function janazahForm() {
     <div class="rowbtns"><button class="btn" data-jz-act="preview">Preview on screen</button><button class="btn danger" data-jz-act="remove">Remove this notice</button></div></div>`).join('')
     || '<p class="hint">No janazah notices at the moment.</p>';
 }
-function settingsLive() {
+function settingsLive() { langNote();
   if (!$('#timeRows').children.length) return;
   { const now = clock(), L = lockOf(now), pane = $('[data-pane="times"]');
     pane.classList.toggle('lockedpane', !!L); $('#timesLock').hidden = !L;
@@ -1187,6 +1240,22 @@ function settingsLive() {
   if (!$('#ttStatus').dataset.fresh) setText($('#ttStatus'), S.timetable ? Object.keys(S.timetable).length + ' days loaded.' : 'No timetable loaded.');
 }
 function changed() { save(); rowsSig = ''; dialSig = ''; render(); settingsLive(); showTicker(false); }
+
+/* Settings note under the language choice. */
+function langNote() {
+  const box = $('#langNote'); if (!box) return;
+  const l = LANGS[S.display.lang] ? S.display.lang : 'en', src = (window.LANG_SOURCES || {})[l] || {};
+  const nameEn = { ar: 'Arabic', ms: 'Malay', ur: 'Urdu', fr: 'French', ru: 'Russian', id: 'Indonesian', tr: 'Turkish', bn: 'Bengali' }[l] || 'English';
+  const allHadithEnglish = /hadith stay in English/.test(src.hadith || '');
+  const left = l === 'en' ? [] : (window.REMINDERS || []).filter(r => !(l === 'ar' && r.kind === 'ayah') && !(r.tr && r.tr[l]) && !(allHadithEnglish && r.kind === 'hadith'))
+    .map(r => r.ref + ((r.trSkip || {})[l] ? ' (' + r.trSkip[l].replace(/\s*Left in English\.?$/, '').replace(/\.$/, '') + ')' : ''));
+  const nd = l !== 'en' && l !== 'ar' && LG().nDua == null;
+  box.innerHTML = 'The wording musallis see on the screen. Settings stay in English.' + (l === 'en' ? '' :
+    `<br><b>Quran:</b> ${esc(src.quran || '')}.<br><b>Hadith:</b> ${esc(src.hadith || '')}.`
+    + (left.length ? `<br><b>Also shown in English</b>, as no verified ${nameEn} translation was found: ${left.map(esc).join('; ')}.` : '')
+    + (nd ? '<br>The meaning of the nikah dua is shown in English too.' : '')
+    + '<br>Ask someone who reads ' + nameEn + ' well to check the screen before using it at the masjid.');
+}
 
 /* ---------------- month grid ---------------- */
 const MCOLS = [
@@ -1543,6 +1612,7 @@ function welcome() {
   let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ }
   if (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box) return;
   $('#wName').value = ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
+  $('#wLang').value = S.display.lang || 'en'; $('#wLang').onchange = e => { S.display.lang = e.target.value; rowsSig = ''; dialSig = ''; render(); showTicker(false); };
   $('#wMethod').innerHTML = $('[data-bind="calc.method"]').innerHTML; $('#wMethod').value = S.calc.method;
   $('#wMadhab').innerHTML = $('[data-bind="calc.madhab"]').innerHTML; $('#wMadhab').value = S.calc.madhab;
   const hint = (el, t, cls) => { el.textContent = t; el.className = 'w-hint' + (cls ? ' ' + cls : ''); };
@@ -1582,7 +1652,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211114646';
+const BUILD = '20261211121047';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

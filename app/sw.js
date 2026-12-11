@@ -1,5 +1,5 @@
 // Keeps a copy of the dashboard so it opens and runs offline. The version changes with every build so updates arrive.
-const CACHE = 'miqaat-app-20261211114646';
+const CACHE = 'miqaat-app-20261211121047';
 const FILES = [
   "./",
   "app.js",
@@ -18,6 +18,7 @@ const FILES = [
   "icons/preview.webp",
   "icons/preview2.webp",
   "index.html",
+  "lang.js",
   "manifest.webmanifest",
   "styles.css",
   "vendor/adhan.umd.min.js",

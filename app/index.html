@@ -17,6 +17,7 @@
     <svg class="w-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="wmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeabb"/><stop offset="1" stop-color="#c79a3f"/></linearGradient></defs><g fill="none" stroke="url(#wmg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg>
     <h2 id="wTitle">Welcome to Miqaat</h2>
     <p class="w-lead">Three quick things and your masjid's times are ready. You can change any of them later in settings.</p>
+    <label class="w-f w-lang"><span>Language on the screen</span><select id="wLang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option></select></label>
     <label class="w-f"><span>1. Masjid name</span><input type="text" id="wName" placeholder="For example, Masjid an-Noor" maxlength="60"></label>
     <div class="w-f"><span>2. Where is the masjid?</span>
       <button type="button" class="w-btn ghost" id="wLocate">Use my location</button>
@@ -136,6 +137,8 @@
   <div class="s-body">
     <p class="smode-note">Showing the everyday settings. Choose <b>All settings</b> at the top to see everything.</p>
     <section data-pane="masjid">
+      <label>Language on the masjid screen<select data-bind="display.lang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option></select></label>
+      <div class="hint" id="langNote"></div>
       <label>Masjid name<input type="text" data-bind="masjid.name"></label>
       <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>
       <h3>Location</h3>
@@ -446,6 +449,7 @@
 </aside>
 
 <script src="vendor/adhan.umd.min.js"></script>
+<script src="lang.js"></script>
 <script src="content.js"></script>
 <script src="app.js"></script>
 </body>
