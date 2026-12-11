@@ -17,6 +17,7 @@ module.exports = async (req, res) => {
   if (clean(body.website, 200) || (+body.took > 0 && +body.took < 2500)) return res.status(200).json({ ok: true });
 
   const message = clean(body.message, 5000), masjid = clean(body.masjid, 120), from = clean(body.from, 40) || 'website';
+  const name = clean(body.name, 80), country = clean(body.country, 60);
   let email = clean(body.email, 200);
   if (email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) email = '';
   if (message.length < 3) return res.status(400).json({ ok: false, error: 'Please write a little more before sending.' });
@@ -31,7 +32,9 @@ module.exports = async (req, res) => {
 
   const lines = [
     message, '', '---',
+    'Name: ' + (name || '(not given)'),
     'Masjid: ' + (masjid || '(not given)'),
+    'Country: ' + (country || '(not given)'),
     'Reply to: ' + (email || '(not given)'),
     'Sent from: ' + from,
     'Screen language: ' + (clean(body.lang, 10) || '?') + ' · App version: ' + (clean(body.build, 40) || '?'),
@@ -45,8 +48,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         from: 'Miqaat feedback <onboarding@resend.dev>',
         to: [TO],
-        reply_to: email || undefined,
-        subject: 'Miqaat feedback' + (masjid ? ' from ' + masjid : '') + ': ' + message.replace(/\s+/g, ' ').slice(0, 60),
+        reply_to: email ? (name ? `${name.replace(/[<>"]/g, '')} <${email}>` : email) : undefined,
+        subject: 'Miqaat feedback' + ([name, masjid, country].filter(Boolean).length ? ' from ' + [name, masjid, country].filter(Boolean).join(', ') : '') + ': ' + message.replace(/\s+/g, ' ').slice(0, 60),
         text: lines.join('\n'),
       }),
     });

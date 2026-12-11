@@ -31,6 +31,8 @@ input,textarea{display:block;width:100%;margin-top:4px;padding:11px 13px;font:in
 textarea{min-height:150px;resize:vertical}
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f2d58c;outline-offset:2px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.opt{margin:4px 0 6px;padding:0;border:0}
+.opt legend{padding:0;margin-bottom:8px;font:600 17px Messiri,serif;color:#f2d58c}
 .trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px}
 .send{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 18px Messiri,serif;color:#2b1d05;border:0;border-radius:999px;padding:12px 30px;cursor:pointer;
@@ -59,10 +61,15 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 
   <form id="f" novalidate>
     <label><b>Your feedback</b><textarea id="message" name="message" required maxlength="5000" placeholder="What's working well, what's confusing, and what would you like Miqaat to do?"></textarea></label>
-    <div class="two">
-      <label>Masjid name <small>(optional)</small><input id="masjid" name="masjid" maxlength="120" autocomplete="organization"></label>
-      <label>Your email <small>(optional, for a reply)</small><input id="email" name="email" type="email" maxlength="200" autocomplete="email"></label>
-    </div>
+    <fieldset class="opt">
+      <legend>Optional</legend>
+      <div class="two">
+        <label>Your name<input id="name" name="name" maxlength="80" autocomplete="name"></label>
+        <label>Masjid name<input id="masjid" name="masjid" maxlength="120" autocomplete="organization"></label>
+        <label>Country<input id="country" name="country" maxlength="60" autocomplete="country-name"></label>
+        <label>Your email <small>(for a reply)</small><input id="email" name="email" type="email" maxlength="200" autocomplete="email"></label>
+      </div>
+    </fieldset>
     <div class="trap" aria-hidden="true"><label>Leave this empty<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
     <div class="row">
       <button class="send" id="send" type="submit">Send feedback</button>
@@ -99,7 +106,9 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         message: message,
+        name: document.getElementById('name').value,
         masjid: document.getElementById('masjid').value,
+        country: document.getElementById('country').value,
         email: document.getElementById('email').value,
         website: document.getElementById('website').value,
         took: Date.now() - opened,
