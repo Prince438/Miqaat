@@ -286,6 +286,15 @@
     </section>
 
     <section data-pane="display" hidden>
+      <h3>Presets</h3>
+      <p class="hint">Ready-made designs. Swipe, scroll or use the arrows to look through them, then tap the one in the middle to use it. You can still change anything below afterwards.</p>
+      <div class="pflow" id="pFlow" tabindex="0" role="listbox" aria-label="Design presets">
+        <div class="pf-stage" id="pfStage"></div>
+        <button class="pf-nav prev" id="pfPrev" aria-label="Previous design"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="pf-nav next" id="pfNext" aria-label="Next design"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="pf-cap"><div><b id="pfName"></b><span id="pfSub"></span></div><button class="btn primary" id="pfUse">Use this design</button></div>
+      <div class="pf-dots" id="pfDots" aria-hidden="true"></div>
       <h3>Theme</h3>
       <div class="themes" id="themePick">
         <button data-theme-v="emerald"><i style="background:#0b2a24;border-color:#c9a24b"></i>Emerald and brass</button>
