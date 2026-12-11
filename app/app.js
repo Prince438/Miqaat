@@ -36,7 +36,7 @@ const DEFAULTS = {
     fajr: { mode: 'auto', time: '04:00', offset: 0 }, zuhr: { mode: 'auto', time: '12:15', offset: 0 }, asr: { mode: 'auto', time: '16:45', offset: 0 },
     maghrib: { mode: 'auto', time: '18:40', offset: 0 }, isha: { mode: 'auto', time: '20:05', offset: 0 },
   },
-  jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', bayaanShow: true, bayaan: '12:15', bayaanLabel: '' },
+  jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
@@ -595,8 +595,7 @@ function render() {
     $('#sunBox').innerHTML = ramadan
       ? mi(T('suhoor'), b.fajr, 'rm') + mi(T('iftaar'), b.maghrib, 'rm')
       : mi(T('sunrise'), b.sunrise) + (b.zawaal ? mi(T('zawaal'), b.zawaal) : '') + (b.sunset ? mi(T('sunset'), b.sunset) : '');
-    const by = S.jumuah.bayaanShow && at(now, S.jumuah.bayaan);
-    $('#jumuahBox').innerHTML = S.jumuah.show ? (by ? mi(esc((S.jumuah.bayaanLabel || '').trim()) || T('bayaan'), by, 'jm') : '') + mi(T('khutbah'), at(now, S.jumuah.khutbah), 'jm') : '';
+    $('#jumuahBox').innerHTML = S.jumuah.show && S.jumuah.khutbahShow !== false ? mi(T('khutbah'), at(now, S.jumuah.khutbah), 'jm') : '';
     setText($('#sourceNote'), today.note);
     if (!$('#settings').hidden) settingsLive();
   }
@@ -712,7 +711,7 @@ function eventsForDay(day) {
     if (+N.before > 0 && j) add({ id: 'j' + p.k, kind: 'system', at: new Date(j - N.before * 60000), ar, c: p.k, title: jum ? T('jumuahSoon', { n: N.before }) : T('jamaatSoon', { p: name, n: N.before }), sub: T('at', { t: fmt(j) }) });
     if (S.alert.enabled && j) add({ id: 'a' + p.k, kind: 'alert', at: j, len: Math.max(1, +S.alert.minutes || 1) * 60000, title: 'the full-screen ' + name + (jum ? ' salaah' : ' jamaat') + ' notice' });
   }
-  if (t.friday) add({ id: 'kh', kind: 'system', at: at(day, S.jumuah.khutbah), ar: 'الجمعة', c: 'zuhr', title: T('khutbahNow'), sub: '' });
+  if (t.friday && S.jumuah.khutbahShow !== false) add({ id: 'kh', kind: 'system', at: at(day, S.jumuah.khutbah), ar: 'الجمعة', c: 'zuhr', title: T('khutbahNow'), sub: '' });
   (N.timed || []).forEach((line, i) => { const x = parseTimed(line); if (x && (x.day < 0 || x.day === day.getDay())) add({ id: 't' + i, kind: 'timed', line: i, at: at(day, x.hm), ar: '', c: '', title: x.text, sub: '' }); });
   Object.keys(SPECIAL).forEach(key => (S[key] || []).forEach((j, i) => {
     parseTimes(j && j.showAt).ok.forEach(hm => {
@@ -1188,7 +1187,7 @@ function fillForm() {
     <div class="tc-head"><strong>Jumu'ah</strong><span class="tc-today">Fridays</span></div>
     <div class="tc-line"><span class="tc-lab">Adhaan</span><span class="tc-fixed">Fixed time</span><input type="time" data-bind="jumuah.adhaan" aria-label="Jumu'ah adhaan time"></div>
     <div class="tc-line"><span class="tc-lab">Salaah</span><span class="tc-fixed">Fixed time</span><input type="time" data-bind="jumuah.salaah" aria-label="Jumu'ah salaah time"></div>
-    <div class="tc-line tc-by"><label class="tc-lab tc-tog"><input type="checkbox" data-bind="jumuah.bayaanShow">Bayaan</label><input type="text" class="tc-name" data-bind="jumuah.bayaanLabel" placeholder="Name on screen: Jumu'ah bayaan" maxlength="28" aria-label="Name shown for the bayaan"><input type="time" data-bind="jumuah.bayaan" aria-label="Jumu'ah bayaan time"></div>
+    <div class="tc-line tc-by"><label class="tc-lab tc-tog"><input type="checkbox" data-bind="jumuah.khutbahShow">Khutbah</label><span class="tc-fixed">Show on screen</span><input type="time" data-bind="jumuah.khutbah" aria-label="Jumu'ah khutbah time"></div>
   </div>`;
   $$('#timeRows [data-j]').forEach(inp => { inp.value = getPath(S.jamaat, inp.dataset.j); });
   $$('#timeRows [data-a]').forEach(inp => { inp.value = getPath(S.adhaan, inp.dataset.a); });
@@ -1711,7 +1710,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211140132';
+const BUILD = '20261211140722';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
