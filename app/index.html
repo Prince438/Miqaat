@@ -138,6 +138,7 @@
     <p class="smode-note">Showing the everyday settings. Choose <b>All settings</b> at the top to see everything.</p>
     <section data-pane="masjid">
       <label>Language on the masjid screen<select data-bind="display.lang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option></select></label>
+      <label class="check" id="arDigitsRow" hidden><input type="checkbox" data-bind="display.arDigits">Show numbers in Arabic-Indic digits, like ٤:٠٧</label>
       <div class="hint" id="langNote"></div>
       <label>Masjid name<input type="text" data-bind="masjid.name"></label>
       <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>

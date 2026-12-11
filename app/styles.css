@@ -960,3 +960,4 @@ body[data-lang="ur"] :is(.row .en,.thead span,#nextLabel,.mi span,#bannerTitle,#
 #ticker[lang="ur"] :is(.tk-en,.tk-notice,.tk-ref){font-family:"Miqaat Urdu","El Messiri",serif;font-weight:400;line-height:1.75}
 body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 #ticker .tk-en[lang="ur"]{font-size:calc(var(--fs,1) * 3rem)}
+#arDigitsRow[hidden]{display:none!important}

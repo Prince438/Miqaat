@@ -38,7 +38,7 @@ const DEFAULTS = {
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
   hijri: { adjust: 0, atMaghrib: true, extra30: null },
-  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
+  display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -85,9 +85,13 @@ const hoursOf = d => d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
 /* Wording for the masjid screen comes from lang.js; Quran and hadith translations from content.js. The settings panel stays in English. */
 const LANGS = window.LANGS || { en: {} };
 const LG = () => LANGS[S.display.lang] || LANGS.en;
-const T = (k, v) => { let x = LG()[k]; if (x == null) x = LANGS.en[k]; return String(x == null ? '' : x).replace(/\{(\w)\}/g, (m, n) => (v && v[n] != null ? v[n] : '')); };
+/* Arabic and Urdu screens can show numbers in Arabic-Indic digits (٤:٠٧) */
+const useDigits = () => !!(S.display.arDigits && LG().digits);
+const dg = str => (useDigits() ? String(str).replace(/[0-9]/g, n => LG().digits[n]) : String(str));
+const fmtS = d => dg(fmt(d));
+const T = (k, v) => { let x = LG()[k]; if (x == null) x = LANGS.en[k]; return dg(String(x == null ? '' : x).replace(/\{(\w)\}/g, (m, n) => (v && v[n] != null ? v[n] : ''))); };
 const pName = (k, friday) => (LG().prayers || LANGS.en.prayers)[k === 'zuhr' && friday ? 'jumuah' : k];
-const dateWords = (d, opts) => { try { return d.toLocaleDateString(LG().locale || 'en-GB', opts); } catch (e) { return d.toLocaleDateString('en-GB', opts); } };
+const dateWords = (d, opts) => { try { return d.toLocaleDateString((useDigits() && LG().digitLocale) || LG().locale || 'en-GB', opts); } catch (e) { return d.toLocaleDateString('en-GB', opts); } };
 /* Default wording the masjid hasn't changed follows the screen language. */
 const isDefault = (val, en) => !val || val.trim() === en;
 
@@ -463,7 +467,7 @@ function hijriParts(now, st, adj) {
   }
   return h;
 }
-function hijriText(now, st) { const h = hijriParts(now, st); return h ? h.d + ' ' + (LG().hijri || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y : ''; }
+function hijriText(now, st) { const h = hijriParts(now, st); return h ? dg(h.d + ' ' + (LG().hijri || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y) : ''; }
 function setText(node, text) { if (node.textContent !== text) node.textContent = text; }
 let rowsSig = '', lastIntro = '';
 /* How far through the current salaah's time we are, for the progress bar on its row. */
@@ -504,15 +508,15 @@ function render() {
 
   // clock
   const h = S.display.h24 ? pad(now.getHours()) : String(now.getHours() % 12 || 12);
-  const sig = h + pad(now.getMinutes()) + (S.display.seconds ? pad(now.getSeconds()) : '') + S.display.h24;
+  const sig = h + pad(now.getMinutes()) + (S.display.seconds ? pad(now.getSeconds()) : '') + S.display.h24 + useDigits();
   const c = $('#clock');
   if (c.dataset.sig !== sig) {
     const prev = (c.dataset.sig || '').split(''), cur = (h + pad(now.getMinutes())).split(''), roll = S.display.roll && prev.length;
     c.dataset.sig = sig;
     const off = h.length === 1 && prev.length && (prev.length - 1 - (S.display.seconds ? 2 : 0)) !== cur.length;
-    const b = (x, i) => `<b${roll && !off && prev[i] !== x ? ' class="r"' : ''}>${x}</b>`;
+    const b = (x, i) => `<b${roll && !off && prev[i] !== x ? ' class="r"' : ''}>${dg(x)}</b>`;
     c.innerHTML = cur.slice(0, h.length).map((x, i) => b(x, i)).join('') + '<i>:</i>' + cur.slice(h.length).map((x, i) => b(x, i + h.length)).join('') +
-      (S.display.seconds ? `<small${roll ? ' class="r"' : ''}>${pad(now.getSeconds())}</small>` : '');
+      (S.display.seconds ? `<small${roll ? ' class="r"' : ''}>${dg(pad(now.getSeconds()))}</small>` : '');
   }
 
   // next jamaat
@@ -520,7 +524,7 @@ function render() {
     const jumNext = st.next.p.k === 'zuhr' && st.next.info.friday, name = pName(st.next.p.k, jumNext);
     const secs = Math.max(0, Math.round((st.next.t - now) / 1000));
     setText($('#nextLabel'), jumNext ? T('jumuahIn') : T('jamaatIn', { p: name }));
-    setText($('#countdown'), Math.floor(secs / 3600) + ':' + pad(Math.floor(secs / 60) % 60) + ':' + pad(secs % 60));
+    setText($('#countdown'), dg(Math.floor(secs / 3600) + ':' + pad(Math.floor(secs / 60) % 60) + ':' + pad(secs % 60)));
     $('#countdown').classList.toggle('soon', secs <= 300);
   } else { setText($('#nextLabel'), ''); setText($('#countdown'), ''); }
 
@@ -531,7 +535,7 @@ function render() {
   for (const p of PRAYERS) for (const [kind, t] of [['a', today.adhaan[p.k]], ['j', today.jamaat[p.k]]]) if (t && t > now && (!hot || t < hot.t)) hot = { k: p.k, kind, t };
   const hotKey = hot ? hot.k + hot.kind : '';
   const hp = hijriParts(now, st); const ramadan = !!hp && hp.m === 9;
-  const sig2 = dayKey(now) + rev + st.current + nextKey + hotKey + ramadan + S.display.lang;
+  const sig2 = dayKey(now) + rev + st.current + nextKey + hotKey + ramadan + S.display.lang + useDigits();
   if (sig2 !== rowsSig) {
     rowsSig = sig2;
     const introKey = dayKey(now) + st.current + S.display.table, intro = introKey !== lastIntro; lastIntro = introKey;
@@ -541,14 +545,14 @@ function render() {
       const past = j && now >= j && st.current !== p.k && nextKey !== p.k && !(st.current === 'isha' && now < (today.begins.fajr || now));
       return `<div class="row${st.current === p.k ? ' now' : ''}${nextKey === p.k ? ' next' : ''}${past ? ' past' : ''}" style="--c:var(--${p.k});--i:${i}"><i class="shine"></i><i class="prog"></i>
         <div class="who"><span class="chip"></span><span class="en">${pName(p.k, jum)}</span><span class="ar" lang="ar" dir="rtl">${jum ? 'الجمعة' : p.ar}</span></div>
-        <div class="t begins${hotKey === p.k + 'a' ? ' hot' : ''}">${fmt(today.adhaan[p.k])}</div><div class="t jam${hotKey === p.k + 'j' ? ' hot' : ''}">${fmt(today.jamaat[p.k])}</div></div>`;
+        <div class="t begins${hotKey === p.k + 'a' ? ' hot' : ''}">${fmtS(today.adhaan[p.k])}</div><div class="t jam${hotKey === p.k + 'j' ? ' hot' : ''}">${fmtS(today.jamaat[p.k])}</div></div>`;
     }).join('') + (S.jumuah.show && !today.friday
       ? `<div class="row jum" style="--c:var(--metal);--i:5"><i class="shine"></i><i class="prog"></i>
         <div class="who"><span class="chip"></span><span class="en">${pName('jumuah')}</span><span class="ar" lang="ar" dir="rtl">الجمعة</span></div>
-        <div class="t begins">${fmt(at(now, S.jumuah.adhaan))}</div><div class="t jam">${fmt(at(now, S.jumuah.salaah))}</div></div>` : '');
+        <div class="t begins">${fmtS(at(now, S.jumuah.adhaan))}</div><div class="t jam">${fmtS(at(now, S.jumuah.salaah))}</div></div>` : '');
     $('#rows').classList.toggle('six', S.jumuah.show && !today.friday);
     const b = today.begins;
-    const mi = (label, t, cls) => `<div class="mi${cls ? ' ' + cls : ''}"><span>${label}</span><b>${fmt(t)}</b></div>`;
+    const mi = (label, t, cls) => `<div class="mi${cls ? ' ' + cls : ''}"><span>${label}</span><b>${fmtS(t)}</b></div>`;
     $('#sunBox').innerHTML = ramadan
       ? mi(T('suhoor'), b.fajr, 'rm') + mi(T('iftaar'), b.maghrib, 'rm')
       : mi(T('sunrise'), b.sunrise) + (b.zawaal ? mi(T('zawaal'), b.zawaal) : '') + (b.sunset ? mi(T('sunset'), b.sunset) : '');
@@ -906,7 +910,7 @@ function showAlert(st, now) {
   setText($('#alertAr'), LG().noArName ? '' : (jum ? 'الجمعة' : run.p.ar));
   setText($('#alertTitle'), jum ? T('alertJumuah') : T('alertJamaat', { p: pName(run.p.k) }));
   setText($('#alertMsg'), isDefault(S.alert.text, LANGS.en.silent) && S.alert.text ? T('silent') : (S.alert.text || ''));
-  setText($('#alertClock'), fmt(now));
+  setText($('#alertClock'), fmtS(now));
   box.hidden = false;
   const id = dayKey(now) + run.p.k + (run.preview ? previewUntil : '');
   if (chimed !== id) { chimed = id; if (S.alert.chime && (run.preview || now - run.t < 15000)) chime(); }
@@ -941,7 +945,7 @@ function tickerItems() {
     if (ch.length) notices.unshift({ kind: 'notice', en: T('changes', { x: ch.join(', ') }) });
   }
   // one ayah, then one hadith (your own reminders take turns with the ahadith), and so on
-  const builtin = S.reminders.builtin ? (window.REMINDERS || []).map(localReminder) : [];
+  const builtin = S.reminders.builtin ? (window.REMINDERS || []).filter(r => !tooLong(r)).map(localReminder) : [];
   const A = builtin.filter(r => r.kind === 'ayah');
   const H = builtin.filter(r => r.kind === 'hadith').concat((S.reminders.custom || []).filter(Boolean).map(line => { const [en, ref] = line.split('|'); return { kind: 'custom', en: en.trim(), ref: (ref || '').trim() }; }));
   let rem = [];
@@ -958,6 +962,8 @@ function tickerItems() {
   return weave(out);
 }
 /* A built-in reminder in the screen language: the published translation where there is one, otherwise the English. */
+const MS_MAX = 330; /* Basmeih's Malay adds explanations in brackets; longer ayaat would shrink too far on screen */
+const tooLong = r => S.display.lang === 'ms' && r.kind === 'ayah' && r.tr && r.tr.ms && r.tr.ms.length > MS_MAX;
 function localReminder(r) {
   const l = LANGS[S.display.lang] ? S.display.lang : 'en'; if (l === 'en') return r;
   const ref = localRef(r.ref);
@@ -968,9 +974,10 @@ function localReminder(r) {
 function localRef(ref) {
   const L = LG(); if (!ref || L === LANGS.en) return ref;
   let m = /^Surah (.+?) (\d+):([\d-]+)$/.exec(ref);
-  if (m) { const ar = (window.SURAH_AR || {})[m[2]]; return (L.surah || 'Surah') + ' ' + (L.dir === 'rtl' && ar ? ar : m[1]) + ' ' + m[2] + ':' + m[3]; }
+  if (m) { const ar = (window.SURAH_AR || {})[m[2]], name = L.dir === 'rtl' && ar ? ar : ((L.surahs || {})[m[2]] || m[1]);
+    return dg((L.surahAfter ? name + ' ' + L.surah : (L.surah || 'Surah') + ' ' + name) + ' ' + m[2] + ':' + m[3]); }
   m = /^(Sahih al-Bukhari|Sahih Muslim|Jami at-Tirmidhi) (\d+)$/.exec(ref);
-  if (m) return ((L.books || {})[{ 'Sahih al-Bukhari': 'bukhari', 'Sahih Muslim': 'muslim', 'Jami at-Tirmidhi': 'tirmidhi' }[m[1]]] || m[1]) + ' ' + m[2];
+  if (m) return dg(((L.books || {})[{ 'Sahih al-Bukhari': 'bukhari', 'Sahih Muslim': 'muslim', 'Jami at-Tirmidhi': 'tirmidhi' }[m[1]]] || m[1]) + ' ' + m[2]);
   return ref;
 }
 /* Language, direction and fixed wording on the page; runs on every draw but only changes things when the language does. */
@@ -1250,10 +1257,13 @@ function langNote() {
   const left = l === 'en' ? [] : (window.REMINDERS || []).filter(r => !(l === 'ar' && r.kind === 'ayah') && !(r.tr && r.tr[l]) && !(allHadithEnglish && r.kind === 'hadith'))
     .map(r => r.ref + ((r.trSkip || {})[l] ? ' (' + r.trSkip[l].replace(/\s*Left in English\.?$/, '').replace(/\.$/, '') + ')' : ''));
   const nd = l !== 'en' && l !== 'ar' && LG().nDua == null;
+  const dr = $('#arDigitsRow'); if (dr) dr.hidden = !LG().digits;
+  const skipped = (window.REMINDERS || []).filter(tooLong).map(r => r.ref);
   box.innerHTML = 'The wording musallis see on the screen. Settings stay in English.' + (l === 'en' ? '' :
     `<br><b>Quran:</b> ${esc(src.quran || '')}.<br><b>Hadith:</b> ${esc(src.hadith || '')}.`
     + (left.length ? `<br><b>Also shown in English</b>, as no verified ${nameEn} translation was found: ${left.map(esc).join('; ')}.` : '')
     + (nd ? '<br>The meaning of the nikah dua is shown in English too.' : '')
+    + (skipped.length ? `<br><b>Left out on Malay screens</b> because Basmeih's translation of them is too long to read comfortably: ${skipped.map(esc).join('; ')}.` : '')
     + '<br>Ask someone who reads ' + nameEn + ' well to check the screen before using it at the masjid.');
 }
 
@@ -1652,7 +1662,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211121047';
+const BUILD = '20261211121800';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

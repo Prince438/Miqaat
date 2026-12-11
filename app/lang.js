@@ -23,7 +23,7 @@ window.LANGS = {
     turn: { made: 'Made for TVs and computer monitors', title: 'Turn your screen sideways', how: 'Miqaat only shows in landscape. Turn your device sideways.', note: 'While you can still view it on mobile, Miqaat is designed for TVs and computer monitors.' },
   },
   ar: {
-    name: 'العربية', locale: 'ar-u-nu-latn', dir: 'rtl', noArName: true,
+    name: 'العربية', locale: 'ar-u-nu-latn', digitLocale: 'ar-u-nu-arab', digits: '٠١٢٣٤٥٦٧٨٩', dir: 'rtl', noArName: true,
     prayers: { fajr: 'الفجر', zuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء', jumuah: 'الجمعة' },
     hijri: ['محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'],
     adhaan: 'الأذان', jamaat: 'الإقامة',
@@ -63,7 +63,7 @@ window.LANGS = {
     turn: { made: 'Dibuat untuk TV dan monitor komputer', title: 'Pusingkan skrin anda', how: 'Miqaat hanya dipaparkan secara melintang. Pusingkan peranti anda.', note: 'Walaupun boleh dilihat di telefon, Miqaat direka untuk TV dan monitor komputer.' },
   },
   ur: {
-    name: 'اردو', locale: 'ur-PK-u-nu-latn', dir: 'rtl', noArName: true,
+    name: 'اردو', locale: 'ur-PK-u-nu-latn', digitLocale: 'ur-PK-u-nu-arabext', digits: '۰۱۲۳۴۵۶۷۸۹', dir: 'rtl', noArName: true,
     prayers: { fajr: 'فجر', zuhr: 'ظہر', asr: 'عصر', maghrib: 'مغرب', isha: 'عشاء', jumuah: 'جمعہ' },
     hijri: ['محرم', 'صفر', 'ربیع الاول', 'ربیع الثانی', 'جمادی الاول', 'جمادی الثانی', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذوالقعدہ', 'ذوالحجہ'],
     adhaan: 'اذان', jamaat: 'جماعت',
@@ -83,6 +83,7 @@ window.LANGS = {
     turn: { made: 'ٹی وی اور کمپیوٹر اسکرین کے لیے بنایا گیا', title: 'اپنی اسکرین کو افقی کریں', how: 'میقات صرف افقی رخ میں دکھائی دیتا ہے۔ اپنا آلہ ترچھا کریں۔', note: 'آپ اسے موبائل پر بھی دیکھ سکتے ہیں، لیکن میقات ٹی وی اور کمپیوٹر اسکرین کے لیے بنایا گیا ہے۔' },
   },
   fr: {
+    surahs: { 2: 'Al-Baqara', 4: 'An-Nisâ’', 7: 'Al-A‘râf', 9: 'At-Tawba', 11: 'Hûd', 13: 'Ar-Ra‘d', 14: 'Ibrâhîm', 17: 'Al-Isrâ’', 20: 'Tâ-Hâ', 23: 'Al-Mu’minûn', 29: 'Al-‘Ankabût', 33: 'Al-Ahzâb', 39: 'Az-Zumar', 49: 'Al-Hujurât', 51: 'Adh-Dhâriyât', 62: 'Al-Jumu‘a', 94: 'Ash-Sharh', 103: 'Al-‘Asr' },
     name: 'Français', locale: 'fr-FR', dir: 'ltr',
     prayers: { fajr: 'Fajr', zuhr: 'Dhouhr', asr: '‘Asr', maghrib: 'Maghrib', isha: '‘Icha', jumuah: 'Joumou‘a' },
     hijri: ['Mouharram', 'Safar', 'Rabi‘ al-awwal', 'Rabi‘ ath-thani', 'Joumada al-oula', 'Joumada ath-thania', 'Rajab', 'Cha‘bane', 'Ramadan', 'Chawwal', 'Dhou al-qi‘da', 'Dhou al-hijja'],
@@ -103,6 +104,7 @@ window.LANGS = {
     turn: { made: 'Conçu pour les téléviseurs et les écrans d’ordinateur', title: 'Tournez votre écran', how: 'Miqaat s’affiche uniquement à l’horizontale. Tournez votre appareil.', note: 'Vous pouvez l’ouvrir sur mobile, mais Miqaat est conçu pour les téléviseurs et les écrans d’ordinateur.' },
   },
   ru: {
+    surahs: { 2: 'аль-Бакара', 4: 'ан-Ниса', 7: 'аль-Араф', 9: 'ат-Тауба', 11: 'Худ', 13: 'ар-Раад', 14: 'Ибрахим', 17: 'аль-Исра', 20: 'Та Ха', 23: 'аль-Муминун', 29: 'аль-Анкабут', 33: 'аль-Ахзаб', 39: 'аз-Зумар', 49: 'аль-Худжурат', 51: 'аз-Зарият', 62: 'аль-Джумуа', 94: 'аш-Шарх', 103: 'аль-Аср' },
     name: 'Русский', locale: 'ru-RU', dir: 'ltr',
     prayers: { fajr: 'Фаджр', zuhr: 'Зухр', asr: 'Аср', maghrib: 'Магриб', isha: 'Иша', jumuah: 'Джума' },
     hijri: ['Мухаррам', 'Сафар', 'Раби аль-авваль', 'Раби ас-сани', 'Джумада аль-уля', 'Джумада ас-сани', 'Раджаб', 'Шаабан', 'Рамадан', 'Шавваль', 'Зуль-каада', 'Зуль-хиджа'],
@@ -143,6 +145,7 @@ window.LANGS = {
     turn: { made: 'Dibuat untuk TV dan monitor komputer', title: 'Putar layar Anda', how: 'Miqaat hanya tampil dalam posisi mendatar. Putar perangkat Anda.', note: 'Anda tetap bisa membukanya di ponsel, tetapi Miqaat dirancang untuk TV dan monitor komputer.' },
   },
   tr: {
+    surahs: { 2: 'Bakara', 4: 'Nisâ', 7: 'A‘râf', 9: 'Tevbe', 11: 'Hûd', 13: 'Ra‘d', 14: 'İbrâhîm', 17: 'İsrâ', 20: 'Tâhâ', 23: 'Mü’minûn', 29: 'Ankebût', 33: 'Ahzâb', 39: 'Zümer', 49: 'Hucurât', 51: 'Zâriyât', 62: 'Cuma', 94: 'İnşirâh', 103: 'Asr' },
     name: 'Türkçe', locale: 'tr-TR', dir: 'ltr',
     prayers: { fajr: 'Sabah', zuhr: 'Öğle', asr: 'İkindi', maghrib: 'Akşam', isha: 'Yatsı', jumuah: 'Cuma' },
     hijri: ['Muharrem', 'Safer', 'Rebîülevvel', 'Rebîülâhir', 'Cemâziyelevvel', 'Cemâziyelâhir', 'Recep', 'Şaban', 'Ramazan', 'Şevval', 'Zilkade', 'Zilhicce'],
@@ -159,10 +162,11 @@ window.LANGS = {
     jDua: 'Lütfen merhumu ve ailesini dualarınızda anın.',
     nLead: 'Nikâh', nTitle: 'Nikâh: {x}', sonOf: '{x} oğlu', daughterOf: '{x} kızı', and: 've', to: 'ile', nikah: 'Nikâh', walimah: 'Velime',
     nDua: 'Allah sana da ona da ömür amel ve rızk yönünden bereketler versin. Hep hayır içerisinde birlikte olasınız.',
-    surah: 'Sure', books: { bukhari: 'Sahîh-i Buhârî', muslim: 'Sahîh-i Müslim', tirmidhi: 'Sünen-i Tirmizî' },
+    surah: 'Suresi', surahAfter: true, books: { bukhari: 'Sahîh-i Buhârî', muslim: 'Sahîh-i Müslim', tirmidhi: 'Sünen-i Tirmizî' },
     turn: { made: 'Televizyon ve bilgisayar ekranları için tasarlandı', title: 'Ekranınızı yan çevirin', how: 'Miqaat yalnızca yatay görünür. Cihazınızı yan çevirin.', note: 'Telefonda da açabilirsiniz, ancak Miqaat televizyon ve bilgisayar ekranları için tasarlandı.' },
   },
   bn: {
+    surahs: { 2: 'আল-বাকারাহ', 4: 'আন-নিসা', 7: 'আল-আ‘রাফ', 9: 'আত-তাওবাহ', 11: 'হূদ', 13: 'আর-রা‘দ', 14: 'ইবরাহীম', 17: 'আল-ইসরা', 20: 'ত্বা-হা', 23: 'আল-মু’মিনূন', 29: 'আল-আনকাবূত', 33: 'আল-আহযাব', 39: 'আয-যুমার', 49: 'আল-হুজুরাত', 51: 'আয-যারিয়াত', 62: 'আল-জুমু‘আহ', 94: 'আশ-শারহ', 103: 'আল-আসর' },
     name: 'বাংলা', locale: 'bn-BD-u-nu-latn', dir: 'ltr',
     prayers: { fajr: 'ফজর', zuhr: 'যোহর', asr: 'আসর', maghrib: 'মাগরিব', isha: 'এশা', jumuah: 'জুমা' },
     hijri: ['মুহাররম', 'সফর', 'রবিউল আউয়াল', 'রবিউস সানি', 'জমাদিউল আউয়াল', 'জমাদিউস সানি', 'রজব', 'শাবান', 'রমজান', 'শাওয়াল', 'জিলকদ', 'জিলহজ'],
@@ -185,7 +189,7 @@ window.LANGS = {
 };
 /* Where each language's Quran and hadith translations come from, shown in settings. */
 window.LANG_SOURCES = {
-  en: { quran: 'Plain English rendering of the meaning, written for Miqaat', hadith: 'Plain English rendering of the meaning, written for Miqaat' },
+  en: { quran: 'Saheeh International', hadith: 'Published English translations of Sahih al-Bukhari (Muhsin Khan), Sahih Muslim (Abdul Hamid Siddiqui) and Jami at-Tirmidhi (Darussalam)' },
   ar: { quran: 'The Arabic Quran only (no translation)', hadith: 'The Arabic text of each hadith from Sahih al-Bukhari, Sahih Muslim and Jami at-Tirmidhi' },
   ms: { quran: 'Abdullah Muhammad Basmeih (Tafsir Pimpinan Ar-Rahman)', hadith: 'No verified Malay hadith translation was found, so hadith stay in English' },
   ur: { quran: 'Mufti Muhammad Taqi Usmani (Asan Tarjuma-e-Quran)', hadith: 'Published Urdu translations of Sahih al-Bukhari, Sahih Muslim and Jami at-Tirmidhi' },

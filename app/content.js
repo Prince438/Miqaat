@@ -1,9 +1,9 @@
-// Arabic text taken from the quran-json package (Uthmani script), with its open-tanween marks changed to the standard Unicode ones (U+08F0-08F2) so the Amiri Quran font draws them. Translations in other languages (tr) are taken word for word from published translations; see LANG_SOURCES in lang.js. English wording is a plain rendering of the meaning.
+// Arabic text taken from the quran-json package (Uthmani script), with its open-tanween marks changed to the standard Unicode ones (U+08F0-08F2) so the Amiri Quran font draws them. Translations in other languages (tr) are taken word for word from published translations; see LANG_SOURCES in lang.js. English: Saheeh International for the Quran; the published English translations of Sahih al-Bukhari (Muhsin Khan), Sahih Muslim (Abdul Hamid Siddiqui) and Jami at-Tirmidhi (Darussalam) for hadith.
 window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَأَقِيمُواْ ٱلصَّلَوٰةَ وَءَاتُواْ ٱلزَّكَوٰةَ وَٱرۡكَعُواْ مَعَ ٱلرَّـٰكِعِينَ",
-  "en": "Establish salaah, give zakaah, and bow with those who bow.",
+  "en": "And establish prayer and give zakah and bow with those who bow [in worship and obedience].",
   "ref": "Surah Al-Baqarah 2:43",
   "tr": {
    "ms": "Dan dirikanlah kamu akan sembahyang dan keluarkanlah zakat, dan rukuklah kamu semua (berjemaah) bersama-sama orang-orang yang rukuk.",
@@ -18,7 +18,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "فَٱذۡكُرُونِيٓ أَذۡكُرۡكُمۡ وَٱشۡكُرُواْ لِي وَلَا تَكۡفُرُونِ",
-  "en": "So remember Me and I will remember you. Give thanks to Me and do not be ungrateful.",
+  "en": "So remember Me; I will remember you. And be grateful to Me and do not deny Me.",
   "ref": "Surah Al-Baqarah 2:152",
   "tr": {
    "ms": "Oleh itu ingatlah kamu kepadaKu (dengan mematuhi hukum dan undang-undangKu), supaya Aku membalas kamu dengan kebaikan; dan bersyukurlah kamu kepadaKu dan janganlah kamu kufur (akan nikmatKu).",
@@ -33,7 +33,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱسۡتَعِينُواْ بِٱلصَّبۡرِ وَٱلصَّلَوٰةِۚ إِنَّ ٱللَّهَ مَعَ ٱلصَّـٰبِرِينَ",
-  "en": "O you who believe, seek help through patience and salaah. Truly Allah is with the patient.",
+  "en": "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient.",
   "ref": "Surah Al-Baqarah 2:153",
   "tr": {
    "ms": "Wahai sekalian orang-orang yang beriman! Mintalah pertolongan (untuk menghadapi susah payah dalam menyempurnakan sesuatu perintah Tuhan) dengan bersabar dan dengan (mengerjakan) sembahyang; kerana sesungguhnya Allah menyertai (menolong) orang-orang yang sabar.",
@@ -48,7 +48,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "حَٰفِظُواْ عَلَى ٱلصَّلَوَٰتِ وَٱلصَّلَوٰةِ ٱلۡوُسۡطَىٰ وَقُومُواْ لِلَّهِ قَٰنِتِينَ",
-  "en": "Guard the prayers, and the middle prayer, and stand before Allah in devotion.",
+  "en": "Maintain with care the [obligatory] prayers and [in particular] the middle prayer and stand before Allah, devoutly obedient.",
   "ref": "Surah Al-Baqarah 2:238",
   "tr": {
    "ms": "Peliharalah kamu (kerjakanlah dengan tetap dan sempurna pada waktunya) segala sembahyang fardu, khasnya sembahyang Wusta (sembahyang Asar), dan berdirilah kerana Allah (dalam sembahyang kamu) dengan taat dan khusyuk.",
@@ -63,7 +63,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَأَقِمِ ٱلصَّلَوٰةَ طَرَفَيِ ٱلنَّهَارِ وَزُلَفࣰا مِّنَ ٱلَّيۡلِۚ إِنَّ ٱلۡحَسَنَٰتِ يُذۡهِبۡنَ ٱلسَّيِّـَٔاتِۚ ذَٰلِكَ ذِكۡرَىٰ لِلذَّـٰكِرِينَ",
-  "en": "Establish salaah at both ends of the day and in the early hours of the night. Good deeds wipe away bad deeds. This is a reminder for those who take heed.",
+  "en": "And establish prayer at the two ends of the day and at the approach of the night. Indeed, good deeds do away with misdeeds. That is a reminder for those who remember.",
   "ref": "Surah Hud 11:114",
   "tr": {
    "ms": "Dan dirikanlah sembahyang (wahai Muhammad, engkau dan umatmu), pada dua bahagian siang (pagi dan petang), dan pada waktu-waktu yang berhampiran dengannya dari waktu malam. Sesungguhnya amal-amal kebajikan (terutama sembahyang) itu menghapuskan kejahatan. Perintah-perintah Allah yang demikian adalah menjadi peringatan bagi orang-orang yang mahu beringat.",
@@ -78,7 +78,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "ٱلَّذِينَ ءَامَنُواْ وَتَطۡمَئِنُّ قُلُوبُهُم بِذِكۡرِ ٱللَّهِۗ أَلَا بِذِكۡرِ ٱللَّهِ تَطۡمَئِنُّ ٱلۡقُلُوبُ",
-  "en": "Those who believe and whose hearts find rest in the remembrance of Allah. Surely in the remembrance of Allah do hearts find rest.",
+  "en": "Those who have believed and whose hearts are assured by the remembrance of Allah. Unquestionably, by the remembrance of Allah hearts are assured.",
   "ref": "Surah Ar-Ra'd 13:28",
   "tr": {
    "ms": "(Iaitu) orang-orang yang beriman dan tenang tenteram hati mereka dengan zikrullah\". Ketahuilah dengan \"zikrullah\" itu, tenang tenteramlah hati manusia.",
@@ -93,7 +93,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَإِذۡ تَأَذَّنَ رَبُّكُمۡ لَئِن شَكَرۡتُمۡ لَأَزِيدَنَّكُمۡۖ وَلَئِن كَفَرۡتُمۡ إِنَّ عَذَابِي لَشَدِيدࣱ",
-  "en": "And when your Lord proclaimed: if you are grateful, I will surely give you more; but if you are ungrateful, My punishment is severe.",
+  "en": "And [remember] when your Lord proclaimed, 'If you are grateful, I will surely increase you [in favor]; but if you deny, indeed, My punishment is severe.'",
   "ref": "Surah Ibrahim 14:7",
   "tr": {
    "ms": "Dan (ingatlah) ketika Tuhan kamu memberitahu: \"Demi sesungguhnya! Jika kamu bersyukur nescaya Aku akan tambahi nikmatKu kepada kamu, dan demi sesungguhnya, jika kamu kufur ingkar sesungguhnya azabKu amatlah keras.",
@@ -108,7 +108,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "إِنَّنِيٓ أَنَا ٱللَّهُ لَآ إِلَٰهَ إِلَّآ أَنَا۠ فَٱعۡبُدۡنِي وَأَقِمِ ٱلصَّلَوٰةَ لِذِكۡرِيٓ",
-  "en": "Truly I am Allah. There is no god but Me, so worship Me and establish salaah for My remembrance.",
+  "en": "Indeed, I am Allah. There is no deity except Me, so worship Me and establish prayer for My remembrance.",
   "ref": "Surah Taha 20:14",
   "tr": {
    "ms": "Sesungguhnya Akulah Allah; tiada tuhan melainkan Aku; oleh itu, sembahlah akan Daku, dan dirikanlah sembahyang untuk mengingati Daku.",
@@ -123,7 +123,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَمَا خَلَقۡتُ ٱلۡجِنَّ وَٱلۡإِنسَ إِلَّا لِيَعۡبُدُونِ",
-  "en": "I did not create jinn and mankind except to worship Me.",
+  "en": "And I did not create the jinn and mankind except to worship Me.",
   "ref": "Surah Adh-Dhariyat 51:56",
   "tr": {
    "ms": "Dan (ingatlah) Aku tidak menciptakan jin dan manusia melainkan untuk mereka menyembah dan beribadat kepadaKu.",
@@ -138,7 +138,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرࣰا",
-  "en": "Surely with hardship comes ease. Surely with hardship comes ease.",
+  "en": "For indeed, with hardship [will be] ease. Indeed, with hardship [will be] ease.",
   "ref": "Surah Ash-Sharh 94:5-6",
   "tr": {
    "ms": "Oleh itu, maka (tetapkanlah kepercayaanmu) bahawa sesungguhnya tiap-tiap kesukaran disertai kemudahan (Sekali lagi ditegaskan): bahawa sesungguhnya tiap-tiap kesukaran disertai kemudahan.",
@@ -153,7 +153,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "إِنَّ ٱلصَّلَوٰةَ كَانَتۡ عَلَى ٱلۡمُؤۡمِنِينَ كِتَٰبࣰا مَّوۡقُوتࣰا",
-  "en": "Indeed, salaah is prescribed for the believers at fixed times.",
+  "en": "Indeed, prayer has been decreed upon the believers a decree of specified times.",
   "ref": "Surah An-Nisa 4:103",
   "tr": {
    "ms": "Sesungguhnya sembahyang itu adalah satu ketetapan yang diwajibkan atas orang-orang yang beriman, yang tertentu waktunya.",
@@ -168,7 +168,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "أَقِمِ ٱلصَّلَوٰةَ لِدُلُوكِ ٱلشَّمۡسِ إِلَىٰ غَسَقِ ٱلَّيۡلِ وَقُرۡءَانَ ٱلۡفَجۡرِۖ إِنَّ قُرۡءَانَ ٱلۡفَجۡرِ كَانَ مَشۡهُودࣰا",
-  "en": "Establish salaah from the decline of the sun until the darkness of the night, and the recitation at dawn. The dawn recitation is ever witnessed.",
+  "en": "Establish prayer at the decline of the sun [from its meridian] until the darkness of the night and [also] the Qur'an of dawn. Indeed, the recitation of dawn is ever witnessed.",
   "ref": "Surah Al-Isra' 17:78",
   "tr": {
    "ms": "Dirikanlah olehmu sembahyang ketika gelincir matahari hingga waktu gelap malam, dan (dirikanlah) sembahyang subuh sesungguhnya sembahyang subuh itu adalah disaksikan (keistimewaannya).",
@@ -183,7 +183,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "ٱتۡلُ مَآ أُوحِيَ إِلَيۡكَ مِنَ ٱلۡكِتَٰبِ وَأَقِمِ ٱلصَّلَوٰةَۖ إِنَّ ٱلصَّلَوٰةَ تَنۡهَىٰ عَنِ ٱلۡفَحۡشَآءِ وَٱلۡمُنكَرِۗ وَلَذِكۡرُ ٱللَّهِ أَكۡبَرُۗ وَٱللَّهُ يَعۡلَمُ مَا تَصۡنَعُونَ",
-  "en": "Recite what has been revealed to you of the Book and establish salaah. Salaah keeps one away from indecency and wrongdoing, and the remembrance of Allah is greater still. Allah knows what you do.",
+  "en": "Recite, [O Muhammad], what has been revealed to you of the Book and establish prayer. Indeed, prayer prohibits immorality and wrongdoing, and the remembrance of Allah is greater. And Allah knows that which you do.",
   "ref": "Surah Al-'Ankabut 29:45",
   "tr": {
    "ms": "Bacalah serta ikutlah (wahai Muhammad) akan apa yang diwahyukan kepadamu dari Al-Quran, dan dirikanlah sembahyang (dengan tekun); sesungguhnya sembahyang itu mencegah dari perbuatan yang keji dan mungkar; dan sesungguhnya mengingati Allah adalah lebih besar (faedahnya dan kesannya); dan (ingatlah) Allah mengetahui akan apa yang kamu kerjakan.",
@@ -198,7 +198,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "قَدۡ أَفۡلَحَ ٱلۡمُؤۡمِنُونَ ٱلَّذِينَ هُمۡ فِي صَلَاتِهِمۡ خَٰشِعُونَ",
-  "en": "Successful indeed are the believers, those who are humble in their salaah.",
+  "en": "Certainly will the believers have succeeded: They who are during their prayer humbly submissive.",
   "ref": "Surah Al-Mu'minun 23:1-2",
   "tr": {
    "ms": "Sesungguhnya berjayalah orang-orang yang beriman Iaitu mereka yang khusyuk dalam sembahyangnya.",
@@ -213,7 +213,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوٓاْ إِذَا نُودِيَ لِلصَّلَوٰةِ مِن يَوۡمِ ٱلۡجُمُعَةِ فَٱسۡعَوۡاْ إِلَىٰ ذِكۡرِ ٱللَّهِ وَذَرُواْ ٱلۡبَيۡعَۚ ذَٰلِكُمۡ خَيۡرࣱ لَّكُمۡ إِن كُنتُمۡ تَعۡلَمُونَ",
-  "en": "O you who believe, when the call is made for salaah on the day of Jumu'ah, hasten to the remembrance of Allah and leave off trade. That is better for you, if only you knew.",
+  "en": "O you who have believed, when [the adhan] is called for the prayer on the day of Jumu'ah [Friday], then proceed to the remembrance of Allah and leave trade. That is better for you, if you only knew.",
   "ref": "Surah Al-Jumu'ah 62:9",
   "tr": {
    "ms": "Wahai orang-orang yang beriman! Apabila diserukan azan (bang) untuk mengerjakan sembahyang pada hari Jumaat, maka segeralah kamu pergi (ke masjid) untuk mengingati Allah (dengan mengerjakan sembahyang jumaat) dan tinggalkanlah berjual-beli (pada saat itu); yang demikian adalah baik bagi kamu, jika kamu mengetahui (hakikat yang sebenarnya).",
@@ -228,7 +228,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "إِنَّمَا يَعۡمُرُ مَسَٰجِدَ ٱللَّهِ مَنۡ ءَامَنَ بِٱللَّهِ وَٱلۡيَوۡمِ ٱلۡأٓخِرِ وَأَقَامَ ٱلصَّلَوٰةَ وَءَاتَى ٱلزَّكَوٰةَ وَلَمۡ يَخۡشَ إِلَّا ٱللَّهَۖ فَعَسَىٰٓ أُوْلَـٰٓئِكَ أَن يَكُونُواْ مِنَ ٱلۡمُهۡتَدِينَ",
-  "en": "The masajid of Allah are maintained only by those who believe in Allah and the Last Day, establish salaah, give zakaah and fear none but Allah. It is they who are likely to be rightly guided.",
+  "en": "The mosques of Allah are only to be maintained by those who believe in Allah and the Last Day and establish prayer and give zakah and do not fear except Allah, for it is expected that those will be of the [rightly] guided.",
   "ref": "Surah At-Tawbah 9:18",
   "tr": {
    "ms": "Hanyasanya yang layak memakmurkan (menghidupkan) masjid-masjid Allah itu ialah orang-orang yang beriman kepada Allah dan hari akhirat serta mendirikan sembahyang dan menunaikan zakat dan tidak takut melainkan kepada Allah, (dengan adanya sifat-sifat yang tersebut) maka adalah diharapkan mereka menjadi dari golongan yang mendapat petunjuk.",
@@ -243,7 +243,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "يَٰبَنِيٓ ءَادَمَ خُذُواْ زِينَتَكُمۡ عِندَ كُلِّ مَسۡجِدࣲ وَكُلُواْ وَٱشۡرَبُواْ وَلَا تُسۡرِفُوٓاْۚ إِنَّهُۥ لَا يُحِبُّ ٱلۡمُسۡرِفِينَ",
-  "en": "O children of Adam, wear your best clothing at every masjid. Eat and drink, but do not waste. He does not love the wasteful.",
+  "en": "O children of Adam, take your adornment at every masjid, and eat and drink, but be not excessive. Indeed, He likes not those who commit excess.",
   "ref": "Surah Al-A'raf 7:31",
   "tr": {
    "ms": "Wahai anak-anak Adam! Pakailah pakaian kamu yang indah berhias pada tiap-tiap kali kamu ke tempat ibadat (atau mengerjakan sembahyang), dan makanlah serta minumlah, dan jangan pula kamu melampau; sesungguhnya Allah tidak suka akan orang-orang yang melampaui batas.",
@@ -258,7 +258,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌۖ أُجِيبُ دَعۡوَةَ ٱلدَّاعِ إِذَا دَعَانِۖ فَلۡيَسۡتَجِيبُواْ لِي وَلۡيُؤۡمِنُواْ بِي لَعَلَّهُمۡ يَرۡشُدُونَ",
-  "en": "When My servants ask you about Me, I am near. I answer the call of the caller when he calls upon Me. So let them respond to Me and believe in Me, that they may be guided.",
+  "en": "And when My servants ask you, [O Muhammad], concerning Me - indeed I am near. I respond to the invocation of the supplicant when he calls upon Me. So let them respond to Me [by obedience] and believe in Me that they may be [rightly] guided.",
   "ref": "Surah Al-Baqarah 2:186",
   "tr": {
    "ms": "Dan apabila hamba-hambaKu bertanya kepadamu mengenai Aku maka (beritahu kepada mereka): sesungguhnya Aku (Allah) sentiasa hampir (kepada mereka); Aku perkenankan permohonan orang yang berdoa apabila ia berdoa kepadaKu. Maka hendaklah mereka menyahut seruanku (dengan mematuhi perintahKu), dan hendaklah mereka beriman kepadaKu supaya mereka menjadi baik serta betul.",
@@ -273,7 +273,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "قُلۡ يَٰعِبَادِيَ ٱلَّذِينَ أَسۡرَفُواْ عَلَىٰٓ أَنفُسِهِمۡ لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًاۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ",
-  "en": "Say: O My servants who have wronged themselves, do not despair of the mercy of Allah. Allah forgives all sins. He is the Forgiving, the Merciful.",
+  "en": "Say, \"O My servants who have transgressed against themselves [by sinning], do not despair of the mercy of Allah. Indeed, Allah forgives all sins. Indeed, it is He who is the Forgiving, the Merciful.\"",
   "ref": "Surah Az-Zumar 39:53",
   "tr": {
    "ms": "Katakanlah (wahai Muhammad): \"Wahai hamba-hambaKu yang telah melampaui batas terhadap diri mereka sendiri (dengan perbuatan-perbuatan maksiat), janganlah kamu berputus asa dari rahmat Allah, kerana sesungguhnya Allah mengampunkan segala dosa; sesungguhnya Dia lah jua Yang Maha Pengampun, lagi Maha Mengasihani.",
@@ -288,7 +288,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "يَـٰٓأَيُّهَا ٱلنَّاسُ إِنَّا خَلَقۡنَٰكُم مِّن ذَكَرࣲ وَأُنثَىٰ وَجَعَلۡنَٰكُمۡ شُعُوبࣰا وَقَبَآئِلَ لِتَعَارَفُوٓاْۚ إِنَّ أَكۡرَمَكُمۡ عِندَ ٱللَّهِ أَتۡقَىٰكُمۡۚ إِنَّ ٱللَّهَ عَلِيمٌ خَبِيرࣱ",
-  "en": "O mankind, We created you from a male and a female and made you nations and tribes so that you may know one another. The most noble of you in the sight of Allah is the most mindful of Him.",
+  "en": "O mankind, indeed We have created you from male and female and made you peoples and tribes that you may know one another. Indeed, the most noble of you in the sight of Allah is the most righteous of you. Indeed, Allah is Knowing and Acquainted.",
   "ref": "Surah Al-Hujurat 49:13",
   "tr": {
    "ms": "Wahai umat manusia! Sesungguhnya Kami telah menciptakan kamu dari lelaki dan perempuan, dan Kami telah menjadikan kamu berbagai bangsa dan bersuku puak, supaya kamu berkenal-kenalan (dan beramah mesra antara satu dengan yang lain). Sesungguhnya semulia-mulia kamu di sisi Allah ialah orang yang lebih taqwanya di antara kamu, (bukan yang lebih keturunan atau bangsanya). Sesungguhnya Allah Maha Mengetahui, lagi Maha Mendalam PengetahuanNya (akan keadaan dan amalan kamu).",
@@ -303,7 +303,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱذۡكُرُواْ ٱللَّهَ ذِكۡرࣰا كَثِيرࣰا وَسَبِّحُوهُ بُكۡرَةࣰ وَأَصِيلًا",
-  "en": "O you who believe, remember Allah often, and glorify Him morning and evening.",
+  "en": "O you who have believed, remember Allah with much remembrance and exalt Him morning and afternoon.",
   "ref": "Surah Al-Ahzab 33:41-42",
   "tr": {
    "ms": "Wahai orang-orang yang beriman, (untuk bersyukur kepada Allah) ingatlah serta sebutlah nama Allah dengan ingatan serta sebutan yang sebanyak-banyaknya Dan bertasbihlah kamu kepadaNya pada waktu pagi dan petang.",
@@ -318,7 +318,7 @@ window.REMINDERS = [
  {
   "kind": "ayah",
   "ar": "وَٱلۡعَصۡرِ إِنَّ ٱلۡإِنسَٰنَ لَفِي خُسۡرٍ إِلَّا ٱلَّذِينَ ءَامَنُواْ وَعَمِلُواْ ٱلصَّـٰلِحَٰتِ وَتَوَاصَوۡاْ بِٱلۡحَقِّ وَتَوَاصَوۡاْ بِٱلصَّبۡرِ",
-  "en": "By time, mankind is surely in loss, except those who believe, do good, and urge one another to the truth and to patience.",
+  "en": "By time, indeed, mankind is in loss, except for those who have believed and done righteous deeds and advised each other to truth and advised each other to patience.",
   "ref": "Surah Al-'Asr 103:1-3",
   "tr": {
    "ms": "Demi Masa Sesungguhnya manusia itu dalam kerugian Kecuali orang-orang yang beriman dan beramal soleh, dan mereka pula berpesan-pesan dengan kebenaran serta berpesan-pesan dengan sabar.",
@@ -332,7 +332,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Actions are judged only by their intentions, and each person will have what they intended.",
+  "en": "The reward of deeds depends upon the intentions and every person will get the reward according to what he has intended.",
   "ref": "Sahih al-Bukhari 1",
   "tr": {
    "ar": "إِنَّمَا الْأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى",
@@ -348,7 +348,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Salaah in congregation is twenty-seven times more virtuous than salaah performed alone.",
+  "en": "The prayer in congregation is twenty seven times superior to the prayer offered by a person alone.",
   "ref": "Sahih al-Bukhari 645",
   "tr": {
    "ar": "صَلاَةُ الْجَمَاعَةِ تَفْضُلُ صَلاَةَ الْفَذِّ بِسَبْعٍ وَعِشْرِينَ دَرَجَةً",
@@ -364,7 +364,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "The deeds most beloved to Allah are those done regularly, even if they are few.",
+  "en": "The most beloved deed to Allah is the most regular and constant even if it were little.",
   "ref": "Sahih al-Bukhari 6464",
   "tr": {
    "ar": "سَدِّدُوا وَقَارِبُوا، وَاعْلَمُوا أَنْ لَنْ يُدْخِلَ أَحَدَكُمْ عَمَلُهُ الْجَنَّةَ، وَأَنَّ أَحَبَّ الأَعْمَالِ أَدْوَمُهَا إِلَى اللَّهِ، وَإِنْ قَلَّ",
@@ -380,7 +380,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "None of you truly believes until he loves for his brother what he loves for himself.",
+  "en": "None of you will have faith till he wishes for his (Muslim) brother what he likes for himself.",
   "ref": "Sahih al-Bukhari 13",
   "tr": {
    "ar": "لا يُؤْمِنُ أَحَدُكُمْ حَتَّى يُحِبَّ لأَخِيهِ مَا يُحِبُّ لِنَفْسِهِ",
@@ -396,7 +396,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Whoever builds a masjid for the sake of Allah, Allah will build for him a house in Paradise.",
+  "en": "Whoever built a mosque, (Bukair thought that ‘Asim, another sub-narrator, added, \"Intending Allah's Pleasure\"), Allah would build for him a similar place in Paradise.",
   "ref": "Sahih al-Bukhari 450",
   "tr": {
    "ar": "مَنْ بَنَى مَسْجِدًا ـ قَالَ بُكَيْرٌ حَسِبْتُ أَنَّهُ قَالَ ـ يَبْتَغِي بِهِ وَجْهَ اللَّهِ، بَنَى اللَّهُ لَهُ مِثْلَهُ فِي الْجَنَّةِ",
@@ -412,7 +412,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Purity is half of faith.",
+  "en": "Cleanliness is half of faith.",
   "ref": "Sahih Muslim 223",
   "tr": {
    "ar": "الطُّهُورُ شَطْرُ الإِيمَانِ",
@@ -428,7 +428,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "The best of you are those who learn the Quran and teach it.",
+  "en": "The best among you (Muslims) are those who learn the Qur'an and teach it.",
   "ref": "Sahih al-Bukhari 5027",
   "tr": {
    "ar": "خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ",
@@ -444,7 +444,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Whoever believes in Allah and the Last Day should speak good or remain silent.",
+  "en": "Anybody who believes in Allah and the Last Day should talk what is good or keep quiet.",
   "ref": "Sahih al-Bukhari 6018",
   "tr": {
    "ar": "وَمَنْ كَانَ يُؤْمِنُ بِاللَّهِ وَالْيَوْمِ الآخِرِ فَلْيَقُلْ خَيْرًا أَوْ لِيَصْمُتْ",
@@ -460,7 +460,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "If there were a river at someone's door and he bathed in it five times a day, would any dirt remain on him? That is the example of the five prayers, by which Allah wipes away sins.",
+  "en": "\"If there was a river at the door of anyone of you and he took a bath in it five times a day would you notice any dirt on him?\" They said, \"Not a trace of dirt would be left.\" The Prophet (ﷺ) added, \"That is the example of the five prayers with which Allah blots out (annuls) evil deeds.\"",
   "ref": "Sahih al-Bukhari 528",
   "tr": {
    "ar": "أَرَأَيْتُمْ لَوْ أَنَّ نَهَرًا بِبَابِ أَحَدِكُمْ، يَغْتَسِلُ فِيهِ كُلَّ يَوْمٍ خَمْسًا، مَا تَقُولُ ذَلِكَ يُبْقِي مِنْ دَرَنِهِ. قَالُوا لاَ يُبْقِي مِنْ دَرَنِهِ شَيْئًا. قَالَ فَذَلِكَ مِثْلُ الصَّلَوَاتِ الْخَمْسِ، يَمْحُو اللَّهُ بِهَا الْخَطَايَا",
@@ -492,7 +492,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Shall I not tell you what Allah uses to wipe away sins and raise ranks? Doing wudu well in difficult times, taking many steps to the masjid, and waiting for the next salaah after salaah.",
+  "en": "Should I not suggest to you that by which Allah obliterates the sins and elevates the ranks (of a man). They (the hearers) said: Yes, Messenger of Allah. He said: Performing the ablution thoroughly despite odds, tranverside of more paces towards the mosque, and waiting for the next prayer after observing a prayer.",
   "ref": "Sahih Muslim 251",
   "tr": {
    "ar": "أَلاَ أَدُلُّكُمْ عَلَى مَا يَمْحُو اللَّهُ بِهِ الْخَطَايَا وَيَرْفَعُ بِهِ الدَّرَجَاتِ. قَالُوا بَلَى يَا رَسُولَ اللَّهِ. قَالَ إِسْبَاغُ الْوُضُوءِ عَلَى الْمَكَارِهِ وَكَثْرَةُ الْخُطَا إِلَى الْمَسَاجِدِ وَانْتِظَارُ الصَّلاَةِ بَعْدَ الصَّلاَةِ",
@@ -508,7 +508,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Among the seven whom Allah will shade on the Day when there is no shade but His is a man whose heart is attached to the masajid.",
+  "en": "Allah will give shade, to seven, on the Day when there will be no shade but His. … a man whose heart is attached to the mosques.",
   "ref": "Sahih al-Bukhari 660",
   "tr": {
    "ar": "سَبْعَةٌ يُظِلُّهُمُ اللَّهُ فِي ظِلِّهِ يَوْمَ لاَ ظِلَّ إِلاَّ ظِلُّهُ … وَرَجُلٌ قَلْبُهُ مُعَلَّقٌ فِي الْمَسَاجِدِ",
@@ -524,7 +524,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Allah does not look at your appearance or your wealth, but He looks at your hearts and your deeds.",
+  "en": "Verily Allah does not look to your faces and your wealth but He looks to your heart and to your deeds.",
   "ref": "Sahih Muslim 2564",
   "tr": {
    "ar": "إِنَّ اللَّهَ لاَ يَنْظُرُ إِلَى صُوَرِكُمْ وَأَمْوَالِكُمْ وَلَكِنْ يَنْظُرُ إِلَى قُلُوبِكُمْ وَأَعْمَالِكُمْ",
@@ -556,7 +556,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "A man asked the Prophet for advice. He said: Do not become angry. The man asked again several times, and each time he said: Do not become angry.",
+  "en": "A man said to the Prophet (ﷺ), \"Advise me!\" The Prophet (ﷺ) said, \"Do not become angry and furious.\" The man asked (the same) again and again, and the Prophet (ﷺ) said in each case, \"Do not become angry and furious.\"",
   "ref": "Sahih al-Bukhari 6116",
   "tr": {
    "ar": "أَنَّ رَجُلاً، قَالَ لِلنَّبِيِّ ﷺ أَوْصِنِي. قَالَ لاَ تَغْضَبْ. فَرَدَّدَ مِرَارًا، قَالَ لاَ تَغْضَبْ",
@@ -572,7 +572,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Fear Allah wherever you are, follow a bad deed with a good deed and it will wipe it out, and treat people with good character.",
+  "en": "Have Taqwa of Allah wherever you are, and follow an evil deed with a good one to wipe it out, and treat the people with good behavior.",
   "ref": "Jami at-Tirmidhi 1987",
   "tr": {
    "ar": "اتَّقِ اللَّهَ حَيْثُمَا كُنْتَ وَأَتْبِعِ السَّيِّئَةَ الْحَسَنَةَ تَمْحُهَا وَخَالِقِ النَّاسَ بِخُلُقٍ حَسَنٍ",
@@ -588,7 +588,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "The example of one who remembers his Lord and one who does not is like the example of the living and the dead.",
+  "en": "The example of the one who celebrates the Praises of his Lord (Allah) in comparison to the one who does not celebrate the Praises of his Lord, is that of a living creature compared to a dead one.",
   "ref": "Sahih al-Bukhari 6407",
   "tr": {
    "ar": "مَثَلُ الَّذِي يَذْكُرُ رَبَّهُ وَالَّذِي لاَ يَذْكُرُ مَثَلُ الْحَىِّ وَالْمَيِّتِ",
@@ -604,7 +604,7 @@ window.REMINDERS = [
  },
  {
   "kind": "hadith",
-  "en": "Whoever takes a path seeking knowledge, Allah makes easy for him a path to Paradise.",
+  "en": "He who treads the path in search of knowledge, Allah would make that path easy, leading to Paradise for him.",
   "ref": "Sahih Muslim 2699",
   "tr": {
    "ar": "مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ",
