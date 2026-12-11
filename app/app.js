@@ -1252,7 +1252,7 @@ function changed() { save(); rowsSig = ''; dialSig = ''; render(); settingsLive(
 function langNote() {
   const box = $('#langNote'); if (!box) return;
   const l = LANGS[S.display.lang] ? S.display.lang : 'en', src = (window.LANG_SOURCES || {})[l] || {};
-  const nameEn = { ar: 'Arabic', ms: 'Malay', ur: 'Urdu', fr: 'French', ru: 'Russian', id: 'Indonesian', tr: 'Turkish', bn: 'Bengali' }[l] || 'English';
+  const nameEn = { ar: 'Arabic', ms: 'Malay', ur: 'Urdu', fr: 'French', ru: 'Russian', id: 'Indonesian', tr: 'Turkish', bn: 'Bengali', ja: 'Japanese' }[l] || 'English';
   const allHadithEnglish = /hadith stay in English/.test(src.hadith || '');
   const left = l === 'en' ? [] : (window.REMINDERS || []).filter(r => !(l === 'ar' && r.kind === 'ayah') && !(r.tr && r.tr[l]) && !(allHadithEnglish && r.kind === 'hadith'))
     .map(r => r.ref + ((r.trSkip || {})[l] ? ' (' + r.trSkip[l].replace(/\s*Left in English\.?$/, '').replace(/\.$/, '') + ')' : ''));
@@ -1662,7 +1662,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211121800';
+const BUILD = '20261211122223';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

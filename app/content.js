@@ -12,7 +12,8 @@ window.REMINDERS = [
    "ru": "Совершайте намаз, выплачивайте закят и кланяйтесь вместе с кланяющимися.",
    "id": "Dan laksanakanlah salat, tunaikanlah zakat dan rukuklah beserta orang yang rukuk.",
    "tr": "Namazı kılın, zekatı verin, rüku edenlerle birlikte rüku edin.",
-   "bn": "আর নামায কায়েম কর, যাকাত দান কর এবং নামাযে অবনত হও তাদের সাথে, যারা অবনত হয়।"
+   "bn": "আর নামায কায়েম কর, যাকাত দান কর এবং নামাযে অবনত হও তাদের সাথে, যারা অবনত হয়।",
+   "ja": "礼拝〔サラート）の務めを守り，定めの施し〔ザカ―卜〕をなし，立礼〔ルクーウ〕に勤しむ人たちと共に立礼しなさい。"
   }
  },
  {
@@ -27,7 +28,8 @@ window.REMINDERS = [
    "ru": "Поминайте Меня, и Я буду помнить о вас. Благодарите Меня и не будьте неблагодарны Мне.",
    "id": "(Maka ingatlah kepada-Ku, Aku pun akan ingat kepadamu.50) Bersyukurlah kepada-Ku, dan janganlah kamu ingkar kepada-Ku.",
    "tr": "Artık Beni anın, Ben de sizi anayım; Bana şükredin, nankörlük etmeyin.",
-   "bn": "সুতরাং তোমরা আমাকে স্মরণ কর, আমিও তোমাদের স্মরণ রাখবো এবং আমার কৃতজ্ঞতা প্রকাশ কর; অকৃতজ্ঞ হয়ো না।"
+   "bn": "সুতরাং তোমরা আমাকে স্মরণ কর, আমিও তোমাদের স্মরণ রাখবো এবং আমার কৃতজ্ঞতা প্রকাশ কর; অকৃতজ্ঞ হয়ো না।",
+   "ja": "だからわれを念じなさい。そうすればわれもあなたがたに就いて考慮するであろう。われに感謝し，恩を忘れてはならない。"
   }
  },
  {
@@ -42,7 +44,8 @@ window.REMINDERS = [
    "ru": "О те, которые уверовали! Обратитесь за помощью к терпению и намазу. Воистину, Аллах - с терпеливыми.",
    "id": "Wahai orang-orang yang beriman! Mohonlah pertolongan (kepada Allah) dengan sabar dan salat. Sungguh, Allah beserta orang-orang yang sabar.",
    "tr": "Ey İnananlar! Sabır ve namazla yardım dileyin. Allah, muhakkak ki sabredenlerle beraberdir.",
-   "bn": "হে মুমিন গন! তোমরা ধৈর্য্য ও নামাযের মাধ্যমে সাহায্য প্রার্থনা কর। নিশ্চিতই আল্লাহ ধৈর্য্যশীলদের সাথে রয়েছেন।"
+   "bn": "হে মুমিন গন! তোমরা ধৈর্য্য ও নামাযের মাধ্যমে সাহায্য প্রার্থনা কর। নিশ্চিতই আল্লাহ ধৈর্য্যশীলদের সাথে রয়েছেন।",
+   "ja": "あなたがた信仰する者よ，忍耐と礼拝によって助けを求めなさい。本当にアッラーは耐え忍ぶ者と共におられる。"
   }
  },
  {
@@ -57,7 +60,8 @@ window.REMINDERS = [
    "ru": "Оберегайте намазы, и особенно, средний (послеполуденный) намаз. И стойте перед Аллахом смиренно.",
    "id": "(Peliharalah semua salat dan salat wusṭa.91) Dan laksanakanlah (salat) karena Allah dengan khusyuk.",
    "tr": "Namazlara ve orta namaza devam edin; gönülden boyun eğerek Allah için namaza durun.",
-   "bn": "সমস্ত নামাযের প্রতি যত্নবান হও, বিশেষ করে মধ্যবর্তী নামাযের ব্যাপারে। আর আল্লাহর সামনে একান্ত আদবের সাথে দাঁড়াও।"
+   "bn": "সমস্ত নামাযের প্রতি যত্নবান হও, বিশেষ করে মধ্যবর্তী নামাযের ব্যাপারে। আর আল্লাহর সামনে একান্ত আদবের সাথে দাঁড়াও।",
+   "ja": "各礼拝を，特に中間の礼拝を謹厳に守れ，敬虔にアッラーの御前に立て。"
   }
  },
  {
@@ -72,7 +76,8 @@ window.REMINDERS = [
    "ru": "Совершай намаз в начале и конце дня и в некоторые часы ночи. Воистину, добрые деяния удаляют злодеяния. Это - Напоминание для поминающих.",
    "id": "Dan laksanakanlah salat pada kedua ujung siang (pagi dan petang) dan pada bagian permulaan malam. Perbuatan-perbuatan baik itu menghapus kesalahan-kesalahan. Itulah peringatan bagi orang-orang yang selalu mengingat (Allah).",
    "tr": "Gündüzün iki ucunda ve gecenin gündüze yakın zamanlarında namaz kıl. Doğrusu iyilikler kötülükleri giderir. Bu, öğüt kabul edenlere bir öğüttür.",
-   "bn": "আর দিনের দুই প্রান্তেই নামায ঠিক রাখবে, এবং রাতের প্রান্তভাগে পূর্ণ কাজ অবশ্যই পাপ দূর করে দেয়, যারা স্মরণ রাখে তাদের জন্য এটি এক মহা স্মারক।"
+   "bn": "আর দিনের দুই প্রান্তেই নামায ঠিক রাখবে, এবং রাতের প্রান্তভাগে পূর্ণ কাজ অবশ্যই পাপ দূর করে দেয়, যারা স্মরণ রাখে তাদের জন্য এটি এক মহা স্মারক।",
+   "ja": "礼拝は昼間の両端において，また夜の初めの時に，務めを守れ。本当に善行は，悪行を消滅させる。これは（主を）念じる者に対する訓戒である。"
   }
  },
  {
@@ -87,7 +92,8 @@ window.REMINDERS = [
    "ru": "Они уверовали, и их сердца утешаются поминанием Аллаха. Разве не поминанием Аллаха утешаются сердца.",
    "id": "(yaitu) orang-orang yang beriman dan hati mereka menjadi tenteram dengan mengingat Allah. Ingatlah, hanya dengan mengingat Allah hati menjadi tenteram.",
    "tr": "Onlar inanmışlar, kalbleri Allah'ı anmakla huzura kavuşmuştur. Dikkat edin, kalbler ancak Allah'ı anmakla huzura kavuşur.",
-   "bn": "যারা বিশ্বাস স্থাপন করে এবং তাদের অন্তর আল্লাহর যিকির দ্বারা শান্তি লাভ করে; জেনে রাখ, আল্লাহর যিকির দ্বারাই অন্তর সমূহ শান্তি পায়।"
+   "bn": "যারা বিশ্বাস স্থাপন করে এবং তাদের অন্তর আল্লাহর যিকির দ্বারা শান্তি লাভ করে; জেনে রাখ, আল্লাহর যিকির দ্বারাই অন্তর সমূহ শান্তি পায়।",
+   "ja": "これらの信仰した者たちは，アッラーを唱念し，心の安らぎを得る。アッラーを唱念することにより，心の安らぎが得られないはずがないのである。"
   }
  },
  {
@@ -102,7 +108,8 @@ window.REMINDERS = [
    "ru": "Вот ваш Господь возвестил: «Если вы будете благодарны, то Я одарю вас еще большим. А если вы будете неблагодарны, то ведь мучения от Меня тяжки.»",
    "id": "Dan (ingatlah) ketika Tuhanmu memaklumkan, \"Sesungguhnya jika kamu bersyukur, niscaya Aku akan menambah (nikmat) kepadamu, tetapi jika kamu mengingkari (nikmat-Ku), maka pasti azab-Ku sangat berat.\"",
    "tr": "Rabbiniz: \"Şükrederseniz and olsun ki, size karşılığını artıracağım; nankörlük ederseniz bilin ki azabım pek çetindir\" diye bildirmişti.",
-   "bn": "যখন তোমাদের পালনকর্তা ঘোষণা করলেন যে, যদি কৃতজ্ঞতা স্বীকার কর, তবে তোমাদেরকে আরও দেব এবং যদি অকৃতজ্ঞ হও তবে নিশ্চয়ই আমার শাস্তি হবে কঠোর।"
+   "bn": "যখন তোমাদের পালনকর্তা ঘোষণা করলেন যে, যদি কৃতজ্ঞতা স্বীকার কর, তবে তোমাদেরকে আরও দেব এবং যদি অকৃতজ্ঞ হও তবে নিশ্চয়ই আমার শাস্তি হবে কঠোর।",
+   "ja": "その時主は（ムーサーの口を通じて）宣告された。「もしあなたがたが感謝するなら，われは必ずあなたがたに（対する恩恵を）増すであろう。だがもし恩恵を忘れるならば，わが懲罰は本当に厳しいものである。"
   }
  },
  {
@@ -117,7 +124,8 @@ window.REMINDERS = [
    "ru": "Воистину, Я - Аллах! Нет божества, кроме Меня. Поклоняйся же Мне и совершай намаз, чтобы помнить обо Мне.",
    "id": "Sungguh, Aku ini Allah, tidak ada tuhan selain Aku, maka sembahlah Aku dan laksanakanlah salat untuk mengingat Aku.",
    "tr": "Şüphesiz Ben Allah'ım, Benden başka tanrı yoktur; Bana kulluk et; Beni anmak için namaz kıl.",
-   "bn": "আমিই আল্লাহ আমি ব্যতীত কোন ইলাহ নেই। অতএব আমার এবাদত কর এবং আমার স্মরণার্থে নামায কায়েম কর।"
+   "bn": "আমিই আল্লাহ আমি ব্যতীত কোন ইলাহ নেই। অতএব আমার এবাদত কর এবং আমার স্মরণার্থে নামায কায়েম কর।",
+   "ja": "本当にわれはアッラーである。われの外に神はない。だからわれに仕え，われを心に抱いて礼拝の務めを守れ。"
   }
  },
  {
@@ -132,7 +140,8 @@ window.REMINDERS = [
    "ru": "Я сотворил джиннов и людей только для того, чтобы они поклонялись Мне.",
    "id": "Aku tidak menciptakan jin dan manusia melainkan agar mereka beribadah kepada-Ku.",
    "tr": "Cinleri ve insanları ancak Bana kulluk etmeleri için yaratmışımdır.",
-   "bn": "আমার এবাদত করার জন্যই আমি মানব ও জিন জাতি সৃষ্টি করেছি।"
+   "bn": "আমার এবাদত করার জন্যই আমি মানব ও জিন জাতি সৃষ্টি করেছি।",
+   "ja": "ジンと人間を創ったのはわれに仕えさせるため。"
   }
  },
  {
@@ -147,7 +156,8 @@ window.REMINDERS = [
    "ru": "Воистину, за каждой тягостью наступает облегчение За каждой тягостью наступает облегчение.",
    "id": "Maka sesungguhnya bersama kesulitan ada kemudahan sesungguhnya bersama kesulitan ada kemudahan.",
    "tr": "Elbette güçlükle beraber şüphesiz bir kolaylık vardır Gerçekten, güçlükle beraber bir kolaylık vardır.",
-   "bn": "নিশ্চয় কষ্টের সাথে স্বস্তি রয়েছে। নিশ্চয় কষ্টের সাথে স্বস্তি রয়েছে।"
+   "bn": "নিশ্চয় কষ্টের সাথে স্বস্তি রয়েছে। নিশ্চয় কষ্টের সাথে স্বস্তি রয়েছে।",
+   "ja": "本当に困難と共に，安楽はあり，本当に困難と共に，安楽はある。"
   }
  },
  {
@@ -162,7 +172,8 @@ window.REMINDERS = [
    "ru": "Воистину, намаз предписан верующим в определенное время.",
    "id": "Sungguh, salat itu adalah kewajiban yang ditentukan waktunya bagi orang-orang yang beriman.",
    "tr": "Namaz şüphesiz, inananlara belirli vakitlerde farz kılınmıştır.",
-   "bn": "নিশ্চয় নামায মুসলমানদের উপর ফরয নির্দিষ্ট সময়ের মধ্যে।"
+   "bn": "নিশ্চয় নামায মুসলমানদের উপর ফরয নির্দিষ্ট সময়ের মধ্যে।",
+   "ja": "本当に礼拝には，信者に対し定められた時刻の掟がある。"
   }
  },
  {
@@ -177,7 +188,8 @@ window.REMINDERS = [
    "ru": "Совершай намаз с полудня до наступления ночного мрака и читай Коран на рассвете. Воистину, на рассвете Коран читают при свидетелях (ангелах).",
    "id": "Laksanakanlah salat sejak matahari tergelincir sampai gelapnya malam dan (laksanakan pula salat) Subuh.481) Sungguh, salat subuh itu disaksikan (oleh malaikat).",
    "tr": "Güneşin batıya yönelmesinden gecenin kararmasına kadar namaz kıl; sabah vakti de namaz kıl, zira sabah namazına melekler şahit olur.",
-   "bn": "সূর্য ঢলে পড়ার সময় থেকে রাত্রির অন্ধকার পর্যন্ত নামায কায়েম করুন এবং ফজরের কোরআন পাঠও। নিশ্চয় ফজরের কোরআন পাঠ মুখোমুখি হয়।"
+   "bn": "সূর্য ঢলে পড়ার সময় থেকে রাত্রির অন্ধকার পর্যন্ত নামায কায়েম করুন এবং ফজরের কোরআন পাঠও। নিশ্চয় ফজরের কোরআন পাঠ মুখোমুখি হয়।",
+   "ja": "太陽が（中天を過ぎ）傾く時から夜のとばりが降りるまで，礼拝の務めを守り，また暁には礼拝をしなさい。本当に暁の礼拝には立会人がいる。"
   }
  },
  {
@@ -192,7 +204,8 @@ window.REMINDERS = [
    "ru": "Читай то, что внушено тебе из Писания, и совершай намаз. Воистину, намаз оберегает от мерзости и предосудительного. Но поминание Аллаха - гораздо важнее, и Аллах знает о том, что вы творите.",
    "id": "Bacalah Kitab (Alquran) yang telah diwahyukan kepadamu (Muhammad) dan laksanakanlah salat. Sesungguhnya salat itu mencegah dari (perbuatan) keji dan mungkar. Dan (ketahuilah) mengingat Allah (salat) itu lebih besar (keutamaannya dari ibadah yang lain). Allah mengetahui apa yang kamu kerjakan.",
    "tr": "Kitap'tan sana vahyolunanı oku; namaz kıl; muhakkak ki namaz hayasızlıktan ve fenalıktan alıkor; Allah'ı anmak en büyük şeydir! Allah Yaptıklarınızı bilir.",
-   "bn": "আপনি আপনার প্রতি প্রত্যাদিষ্ট কিতাব পাঠ করুন এবং নামায কায়েম করুন। নিশ্চয় নামায অশ্লীল ও গর্হিত কার্য থেকে বিরত রাখে। আল্লাহর স্মরণ সর্বশ্রেষ্ঠ। আল্লাহ জানেন তোমরা যা কর।"
+   "bn": "আপনি আপনার প্রতি প্রত্যাদিষ্ট কিতাব পাঠ করুন এবং নামায কায়েম করুন। নিশ্চয় নামায অশ্লীল ও গর্হিত কার্য থেকে বিরত রাখে। আল্লাহর স্মরণ সর্বশ্রেষ্ঠ। আল্লাহ জানেন তোমরা যা কর।",
+   "ja": "あなたに啓示された啓典を読誦し，礼拝の務めを守れ。本当に礼拝は，（人を）醜行と悪事から遠ざける。なお最も大事なことは，アッラーを唱念〔ズィクル〕することである。アッラーはあなたがたの行うことを知っておられる。"
   }
  },
  {
@@ -207,7 +220,8 @@ window.REMINDERS = [
    "ru": "Воистину, преуспели верующие которые смиренны во время своих намазов.",
    "id": "Sungguh beruntung orang-orang yang beriman (yaitu) orang yang khusyuk dalam salatnya.",
    "tr": "Müminler saadete ermişlerdir Onlar namazda huşu içindedirler.",
-   "bn": "মুমিনগণ সফলকাম হয়ে গেছে যারা নিজেদের নামাযে বিনয়-নম্র।"
+   "bn": "মুমিনগণ সফলকাম হয়ে গেছে যারা নিজেদের নামাযে বিনয়-নম্র।",
+   "ja": "信者たちは，確かに勝利を勝ちとる。かれらは，礼拝に敬虔であり，…"
   }
  },
  {
@@ -222,7 +236,8 @@ window.REMINDERS = [
    "ru": "О те, которые уверовали! Когда призывают на намаз в пятничный день, то устремляйтесь к поминанию Аллаха и оставьте торговлю. Так будет лучше для вас, если бы вы только знали.",
    "id": "Wahai orang-orang yang beriman! Apabila telah diseru untuk melaksanakan salat pada hari Jumat, maka segeralah kamu mengingat Allah dan tinggalkanlah jual beli. Yang demikian itu lebih baik bagimu jika kamu mengetahui.",
    "tr": "Ey inananlar! Cuma günü namaz için ezan okunduğu zaman Allah'ı anmaya koşun; alım satımı bırakın; bilseniz, bu sizin için daha iyidir.",
-   "bn": "মুমিনগণ, জুমআর দিনে যখন নামাযের আযান দেয়া হয়, তখন তোমরা আল্লাহর স্মরণের পানে ত্বরা কর এবং বেচাকেনা বন্ধ কর। এটা তোমাদের জন্যে উত্তম যদি তোমরা বুঝ।"
+   "bn": "মুমিনগণ, জুমআর দিনে যখন নামাযের আযান দেয়া হয়, তখন তোমরা আল্লাহর স্মরণের পানে ত্বরা কর এবং বেচাকেনা বন্ধ কর। এটা তোমাদের জন্যে উত্তম যদি তোমরা বুঝ।",
+   "ja": "あなたがた信仰する者よ，合同礼拝の日の礼拝の呼びかけが唱えられたならば，アッラーを念じることに急ぎ，商売から離れなさい。もしあなたがたが分っているならば，それがあなたがたのために最も善い。"
   }
  },
  {
@@ -237,7 +252,8 @@ window.REMINDERS = [
    "ru": "Только тот оживляет мечети Аллаха, кто уверовал в Аллаха и в Последний день, кто совершает намаз, выплачивает закят и не боится никого, кроме Аллаха. Возможно, они окажутся на верном пути.",
    "id": "Sesungguhnya yang memakmurkan masjid Allah hanyalah orang-orang yang beriman kepada Allah dan hari kemudian, serta (tetap) melaksanakan salat, menunaikan zakat dan tidak takut (kepada apa pun) kecuali kepada Allah. Maka mudah-mudahan mereka termasuk orang-orang yang mendapat petunjuk.",
    "tr": "Allah'ın mescidlerini sadece, Allah'a ve ahiret gününe inanan, namaz kılan, zekat veren ve ancak Allah'tan korkan kimseler onarır. İşte onlar doğru yolda bulunanlardan olabilirler.",
-   "bn": "নিঃসন্দেহে তারাই আল্লাহর মসজিদ আবাদ করবে যারা ঈমান এনেছে আল্লাহর প্রতি ও শেষ দিনের প্রতি এবং কায়েম করেছে নামায ও আদায় করে যাকাত; আল্লাহ ব্যতীত আর কাউকে ভয় করে না। অতএব, আশা করা যায়, তারা হেদায়েত প্রাপ্তদের অন্তর্ভূক্ত হবে।"
+   "bn": "নিঃসন্দেহে তারাই আল্লাহর মসজিদ আবাদ করবে যারা ঈমান এনেছে আল্লাহর প্রতি ও শেষ দিনের প্রতি এবং কায়েম করেছে নামায ও আদায় করে যাকাত; আল্লাহ ব্যতীত আর কাউকে ভয় করে না। অতএব, আশা করা যায়, তারা হেদায়েত প্রাপ্তদের অন্তর্ভূক্ত হবে।",
+   "ja": "アッラーのマスジドは，ひたすらこれらの者（信者）によって管理されるべきである。（すなわち）アッラーと終末の日を信じ，礼拝の務めを守り，定めの喜捨をなし，アッラー以外の何ものをも恐れない者だけである。これらの者は，正しく導かれる者となるであろう。"
   }
  },
  {
@@ -252,7 +268,8 @@ window.REMINDERS = [
    "ru": "О сыны Адама! Облекайтесь в свои украшения при каждой мечети. Ешьте и пейте, но не излишествуйте, ибо Он не любит тех, кто излишествует.",
    "id": "Wahai anak cucu Adam! Pakailah pakaianmu yang bagus pada setiap (memasuki) masjid, makan dan minumlah, tetapi jangan berlebihan! Sesungguhnya, Allah tidak menyukai orang yang berlebih-lebihan.",
    "tr": "Ey Ademoğulları! Her mescide güzel elbiselerinizi giyinerek gidin; yiyin için fakat israf etmeyin, çünkü Allah müsrifleri sevmez.",
-   "bn": "হে বনী-আদম! তোমরা প্রত্যেক নামাযের সময় সাজসজ্জা পরিধান করে নাও, খাও ও পান কর এবং অপব্যয় করো না। তিনি অপব্যয়ীদেরকে পছন্দ করেন না।"
+   "bn": "হে বনী-আদম! তোমরা প্রত্যেক নামাযের সময় সাজসজ্জা পরিধান করে নাও, খাও ও পান কর এবং অপব্যয় করো না। তিনি অপব্যয়ীদেরকে পছন্দ করেন না।",
+   "ja": "アーダムの子孫よ，何処のマスジドでも清潔な衣服を体につけなさい。そして食べたり飲んだりしなさい。だが度を越してはならない。本当にかれは浪費する者を御好みにならない。"
   }
  },
  {
@@ -267,7 +284,8 @@ window.REMINDERS = [
    "ru": "Если Мои рабы спросят тебя обо Мне, то ведь Я близок и отвечаю на зов молящегося, когда он взывает ко Мне. Пусть же они отвечают Мне и веруют в Меня, - быть может, они последуют верным путем.",
    "id": "Dan apabila hamba-hamba-Ku bertanya kepadamu (Muhammad) tentang Aku, maka sesungguhnya Aku dekat. Aku kabulkan permohonan orang yang berdoa apabila dia berdoa kepada-Ku. Hendaklah mereka itu memenuhi (perintah)-Ku dan beriman kepada-Ku, agar mereka memperoleh kebenaran.",
    "tr": "Kullarım sana Beni sorarlarsa, bilsinler ki Ben, şüphesiz onlara yakınım. Benden isteyenin, dua ettiğinde duasını kabul ederim. Artık onlar da davetimi kabul edip Bana inansınlar ki doğru yolda yürüyenlerden olsunlar.",
-   "bn": "আর আমার বান্দারা যখন তোমার কাছে জিজ্ঞেস করে আমার ব্যাপারে বস্তুতঃ আমি রয়েছি সন্নিকটে। যারা প্রার্থনা করে, তাদের প্রার্থনা কবুল করে নেই, যখন আমার কাছে প্রার্থনা করে। কাজেই আমার হুকুম মান্য করা এবং আমার প্রতি নিঃসংশয়ে বিশ্বাস করা তাদের একান্ত কর্তব্য। যাতে তারা সৎপথে আসতে পারে।"
+   "bn": "আর আমার বান্দারা যখন তোমার কাছে জিজ্ঞেস করে আমার ব্যাপারে বস্তুতঃ আমি রয়েছি সন্নিকটে। যারা প্রার্থনা করে, তাদের প্রার্থনা কবুল করে নেই, যখন আমার কাছে প্রার্থনা করে। কাজেই আমার হুকুম মান্য করা এবং আমার প্রতি নিঃসংশয়ে বিশ্বাস করা তাদের একান্ত কর্তব্য। যাতে তারা সৎপথে আসতে পারে।",
+   "ja": "われのしもべたちが，われに就いてあなたに問う時，（言え）われは本当に（しもべたちの）近くにいる。かれがわれに祈る時はその嘆願の祈りに答える。それでわれ（の呼びかけ）に答えさせ，われを信仰させなさい，恐らくかれらは正しく導かれるであろう。"
   }
  },
  {
@@ -282,7 +300,8 @@ window.REMINDERS = [
    "ru": "Скажи Моим рабам, которые излишествовали во вред самим себе: «Не отчаивайтесь в милости Аллаха. Воистину, Аллах прощает грехи полностью, ибо Он - Прощающий, Милосердный.»",
    "id": "(Katakanlah, \"Wahai hamba-hamba-Ku yang melampaui batas terhadap diri mereka sendiri! Janganlah kamu berputus asa dari rahmat Allah. Sesungguhnya Allah mengampuni dosa-dosa765) semuanya. Sungguh, Dialah Yang Maha Pengampun, Maha Penyayang.\"",
    "tr": "De ki: \"Ey kendilerine kötülük edip aşırı giden kullarım! Allah'ın rahmetinden umudunuzu kesmeyin. Doğrusu Allah günahların hepsini bağışlar. Çünkü O, bağışlayandır, merhametlidir.\"",
-   "bn": "বলুন, হে আমার বান্দাগণ যারা নিজেদের উপর যুলুম করেছ তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। নিশ্চয় আল্লাহ সমস্ত গোনাহ মাফ করেন। তিনি ক্ষমাশীল, পরম দয়ালু।"
+   "bn": "বলুন, হে আমার বান্দাগণ যারা নিজেদের উপর যুলুম করেছ তোমরা আল্লাহর রহমত থেকে নিরাশ হয়ো না। নিশ্চয় আল্লাহ সমস্ত গোনাহ মাফ করেন। তিনি ক্ষমাশীল, পরম দয়ালু।",
+   "ja": "自分の魂に背いて過ちを犯したわがしもべたちに言え，「それでもアッラーの慈悲に対して絶望してはならない」アッラーは，本当に凡ての罪を赦される。かれは寛容にして慈悲深くあられる。"
   }
  },
  {
@@ -297,7 +316,8 @@ window.REMINDERS = [
    "ru": "О люди! Воистину, Мы создали вас из мужчины и женщины и сделали вас народами и племенами, чтобы вы узнавали друг друга, и самый почитаемый перед Аллахом среди вас - наиболее богобоязненный. Воистину, Аллах - Знающий, Ведающий.",
    "id": "Wahai manusia! Sungguh, Kami telah menciptakan kamu dari seorang laki-laki dan seorang perempuan, kemudian Kami jadikan kamu berbangsa-bangsa dan bersuku-suku agar kamu saling mengenal. Sungguh, yang paling mulia di antara kamu di sisi Allah ialah orang yang paling bertakwa. Sungguh, Allah Maha Mengetahui, Mahateliti.",
    "tr": "Ey insanlar! Doğrusu Biz sizleri bir erkekle bir dişiden yarattık. Sizi milletler ve kabileler haline koyduk ki birbirinizi kolayca tanıyasınız. Şüphesiz, Allah katında en değerliniz, O'na karşı gelmekten en çok sakınanızdır. Allah bilendir, haberdardır.",
-   "bn": "হে মানব, আমি তোমাদেরকে এক পুরুষ ও এক নারী থেকে সৃষ্টি করেছি এবং তোমাদেরকে বিভিন্ন জাতি ও গোত্রে বিভক্ত করেছি, যাতে তোমরা পরস্পরে পরিচিতি হও। নিশ্চয় আল্লাহর কাছে সে-ই সর্বাধিক সম্ভ্রান্ত যে সর্বাধিক পরহেযগার। নিশ্চয় আল্লাহ সর্বজ্ঞ, সবকিছুর খবর রাখেন।"
+   "bn": "হে মানব, আমি তোমাদেরকে এক পুরুষ ও এক নারী থেকে সৃষ্টি করেছি এবং তোমাদেরকে বিভিন্ন জাতি ও গোত্রে বিভক্ত করেছি, যাতে তোমরা পরস্পরে পরিচিতি হও। নিশ্চয় আল্লাহর কাছে সে-ই সর্বাধিক সম্ভ্রান্ত যে সর্বাধিক পরহেযগার। নিশ্চয় আল্লাহ সর্বজ্ঞ, সবকিছুর খবর রাখেন।",
+   "ja": "人びとよ，われは一人の男と一人の女からあなたがたを創り，種族と部族に分けた。これはあなたがたを，互いに知り合うようにさせるためである。アッラーの御許で最も貴い者は，あなたがたの中最も主を畏れる者である。本当にアッラーは，全知にして凡ゆることに通暁なされる。"
   }
  },
  {
@@ -312,7 +332,8 @@ window.REMINDERS = [
    "ru": "О те, которые уверовали! Поминайте Аллаха многократно и славьте Его утром и перед закатом.",
    "id": "Wahai orang-orang yang beriman! Ingatlah kepada Allah, dengan mengingat (nama-Nya) sebanyak-banyaknya dan bertasbihlah kepada-Nya pada waktu pagi dan petang.",
    "tr": "Ey inananlar! Allah'ı çok anın O'nu sabah akşam tesbih edin.",
-   "bn": "মুমিনগণ তোমরা আল্লাহকে অধিক পরিমাণে স্মরণ কর। এবং সকাল বিকাল আল্লাহর পবিত্রতা বর্ণনা কর।"
+   "bn": "মুমিনগণ তোমরা আল্লাহকে অধিক পরিমাণে স্মরণ কর। এবং সকাল বিকাল আল্লাহর পবিত্রতা বর্ণনা কর।",
+   "ja": "あなたがた信者よ，アッラーをつねに唱念〔ズィクル〕しなさい。朝な夕な，かれの栄光を讃えなさい。"
   }
  },
  {
@@ -327,7 +348,8 @@ window.REMINDERS = [
    "ru": "Клянусь предвечерним временем (или временем) Воистину, каждый человек в убытке кроме тех, которые уверовали, совершали праведные деяния, заповедали друг другу истину и заповедали друг другу терпение.",
    "id": "Demi masa Sungguh, manusia berada dalam kerugian kecuali orang-orang yang beriman dan mengerjakan kebajikan serta saling menasihati untuk kebenaran dan saling menasihati untuk kesabaran.",
    "tr": "İkindi vaktine (Asra; çağa) and olsun ki İnsan hiç şüphesiz hüsran içindedir Ancak inanıp yararlı iş işleyenler, birbirlerine gerçeği tavsiye edenler ve sabırlı olmayı tavsiye edenler bunun dışındadır.",
-   "bn": "কসম যুগের (সময়ের) নিশ্চয় মানুষ ক্ষতিগ্রস্ত কিন্তু তারা নয়, যারা বিশ্বাস স্থাপন করে ও সৎকর্ম করে এবং পরস্পরকে তাকীদ করে সত্যের এবং তাকীদ করে সবরের।"
+   "bn": "কসম যুগের (সময়ের) নিশ্চয় মানুষ ক্ষতিগ্রস্ত কিন্তু তারা নয়, যারা বিশ্বাস স্থাপন করে ও সৎকর্ম করে এবং পরস্পরকে তাকীদ করে সত্যের এবং তাকীদ করে সবরের।",
+   "ja": "時間にかけて（誓う）。本当に人間は，喪失の中にいる。信仰して善行に勤しみ，互いに真理を勧めあい，また忍耐を勧めあう者たちの外は。"
   }
  },
  {

@@ -186,6 +186,27 @@ window.LANGS = {
     surah: 'সূরা', books: { bukhari: 'সহীহ বুখারী', muslim: 'সহীহ মুসলিম', tirmidhi: 'জামে তিরমিযী' },
     turn: { made: 'টিভি ও কম্পিউটার মনিটরের জন্য তৈরি', title: 'স্ক্রিন আড়াআড়ি করুন', how: 'Miqaat শুধু আড়াআড়ি অবস্থায় দেখা যায়। আপনার ডিভাইসটি ঘুরিয়ে নিন।', note: 'মোবাইলেও দেখা যায়, তবে Miqaat টিভি ও কম্পিউটার মনিটরের জন্য তৈরি।' },
   },
+  ja: {
+    surahs: { 2: 'アル・バカラ', 4: 'アン・ニサー', 7: 'アル・アアラーフ', 9: 'アッ・タウバ', 11: 'フード', 13: 'アッ・ラアド', 14: 'イブラーヒーム', 17: 'アル・イスラー', 20: 'ター・ハー', 23: 'アル・ムウミヌーン', 29: 'アル・アンカブート', 33: 'アル・アハザーブ', 39: 'アッ・ズマル', 49: 'アル・フジュラート', 51: 'アッ・ザーリヤート', 62: 'アル・ジュムア', 94: 'アッ・シャルフ', 103: 'アル・アスル' },
+    name: '日本語', locale: 'ja-JP', dir: 'ltr',
+    prayers: { fajr: 'ファジュル', zuhr: 'ズフル', asr: 'アスル', maghrib: 'マグリブ', isha: 'イシャー', jumuah: 'ジュムア' },
+    hijri: ['ムハッラム', 'サファル', 'ラビーウ・アル＝アウワル', 'ラビーウ・アッ＝サーニー', 'ジュマーダー・アル＝ウーラー', 'ジュマーダー・アル＝アーヒラ', 'ラジャブ', 'シャアバーン', 'ラマダーン', 'シャウワール', 'ズー・アル＝カアダ', 'ズー・アル＝ヒッジャ'],
+    adhaan: 'アザーン', jamaat: 'イカーマ',
+    jamaatIn: '{p}のイカーマまで', jumuahIn: 'ジュムア礼拝まで',
+    sunrise: '日の出', zawaal: '南中', sunset: '日の入り', suhoor: 'スフール終了', iftaar: 'イフタール', khutbah: 'ジュムアのフトバ',
+    today: '今日', tomorrow: '明日', at: '{t}',
+    begun: '{p}の礼拝時刻になりました', jamaatAt: 'イカーマ {t}', jumuahAt: 'ジュムア礼拝 {t}',
+    jamaatSoon: '{p}のイカーマまであと{n}分', jumuahSoon: 'ジュムア礼拝まであと{n}分', khutbahNow: 'ジュムアのフトバが始まります',
+    alertJamaat: '{p}の礼拝', alertJumuah: 'ジュムア礼拝', silent: '携帯電話の音を消してください',
+    firstNotice: '隅の丸いボタンから設定を開き、マスジド名、礼拝時刻、お知らせを追加してください。',
+    changes: '明日からのイカーマ時刻：{x}',
+    jLead: '葬儀礼拝', jTitle: '{x}の葬儀礼拝', pickup: 'ご遺体の出発', from: '{x}から', jSalaah: '葬儀礼拝', burial: '埋葬',
+    jDua: '故人とご家族のためにドゥアーをお願いします。',
+    nLead: 'ニカーハ（結婚）', nTitle: '{x}のニカーハ', sonOf: '{x}の息子', daughterOf: '{x}の娘', and: 'と', to: 'と', nikah: 'ニカーハ', walimah: 'ワリーマ',
+    nDua: null,
+    surah: 'スーラ', books: { bukhari: 'サヒーフ・ブハーリー', muslim: 'サヒーフ・ムスリム', tirmidhi: 'ジャーミウ・ティルミズィー' },
+    turn: { made: 'テレビやパソコンの画面向けに作られています', title: '画面を横向きにしてください', how: 'Miqaatは横向きでのみ表示されます。端末を横向きにしてください。', note: 'スマートフォンでも表示できますが、Miqaatはテレビやパソコンの画面向けに作られています。' },
+  },
 };
 /* Where each language's Quran and hadith translations come from, shown in settings. */
 window.LANG_SOURCES = {
@@ -197,5 +218,6 @@ window.LANG_SOURCES = {
   ru: { quran: 'Elmir Kuliev', hadith: 'Sahih al-Bukhari translated by Abdullah Nirsha; Sahih Muslim from isnad.link' },
   id: { quran: 'Indonesian Ministry of Religious Affairs', hadith: 'Published Indonesian translations of Sahih al-Bukhari, Sahih Muslim and Sunan at-Tirmidzi' },
   tr: { quran: 'Diyanet (Turkish Directorate of Religious Affairs)', hadith: 'Published Turkish translations of Sahih al-Bukhari, Sahih Muslim (Ahmed Davudoğlu) and Sunan at-Tirmidhi' },
+  ja: { quran: 'Ryoichi Mita (Japan Muslim Association)', hadith: 'No verified Japanese hadith translation was found, so hadith stay in English' },
   bn: { quran: 'Muhiuddin Khan', hadith: 'Tawheed Publications (Sahih al-Bukhari) and Islamic Foundation (Sahih Muslim, Jami at-Tirmidhi)' },
 };
