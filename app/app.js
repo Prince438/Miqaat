@@ -1771,6 +1771,7 @@ const PANE_INFO = {
 const NOTIFY_SUBS = ['messages', 'jamaat', 'janazah', 'nikah'];
 const SUB_NAMES = { messages: 'Announcements', jamaat: 'Jamaat alerts', janazah: 'Janazah', nikah: 'Nikah' };
 let lastSub = 'messages';
+const H_ICONS = {"Location": "<path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>","Date and time": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M12 13v3l2 1\"/>","Hijri date": "<path d=\"M15.5 4.5a8 8 0 1 0 4 11.5 6.5 6.5 0 0 1-4-11.5z\"/><path d=\"M18 5l.6 1.4L20 7l-1.4.6L18 9l-.6-1.4L16 7l1.4-.6z\"/>","Where beginning times come from": "<path d=\"M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M5.3 9.3l2 2M18.7 9.3l-2 2\"/>","Calculation": "<path d=\"M4 20h16M4 20L15 7M9.5 20a6 6 0 0 0-2-4.4\"/><circle cx=\"15\" cy=\"7\" r=\"1.5\"/>","Masjid timetable": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"1.5\"/><path d=\"M4 10h16M4 15h16M10 5v15\"/>","Adhaan and salaah times": "<path d=\"M12 2.5l2 3v2.5h-4V5.5z\"/><path d=\"M9.5 8h5v13h-5zM7.5 21h9M11 12h2\"/>","Jumu'ah": "<path d=\"M5 20v-6a7 7 0 0 1 14 0v6zM12 3.5V7M3 20h18M10 20v-3a2 2 0 0 1 4 0v3\"/>","When each salaah time begins today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"/>","When jamaat starts": "<circle cx=\"8\" cy=\"8\" r=\"2.5\"/><circle cx=\"16\" cy=\"8\" r=\"2.5\"/><path d=\"M3.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5M11.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5\"/>","Presets": "<rect x=\"3\" y=\"8\" width=\"13\" height=\"11\" rx=\"1.5\"/><path d=\"M7 5h12a2 2 0 0 1 2 2v9\"/>","Theme": "<path d=\"M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8s-.9-1.4-.9-2.3.9-1.4 1.8-1.4h2.2a4 4 0 0 0 3.9-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>","Clock style": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v5l3 2M12 4v1M12 19v1M4 12h1M19 12h1\"/>","Clock": "<circle cx=\"12\" cy=\"13.5\" r=\"7\"/><path d=\"M12 13.5V10M10 3h4M12 3v3.5M18.5 6.5l1.5-1.5\"/>","Salaah times panel": "<rect x=\"3.5\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/><rect x=\"9.75\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/><rect x=\"16\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/>","Backing behind text": "<rect x=\"7\" y=\"7\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M4 16V6a2 2 0 0 1 2-2h10\"/>","Reminder panel": "<path d=\"M6 6h12a2 2 0 0 1 0 4H6a2 2 0 0 1 0-4zM6 10v6a2 2 0 0 0 2 2h10a2 2 0 0 0 0-4H8\"/>","Motion": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6\"/>","Look": "<path d=\"M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","This computer": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 20h6M12 16v4\"/>","Slide-in notices": "<rect x=\"3\" y=\"15\" width=\"18\" height=\"5\" rx=\"2\"/><path d=\"M12 12V4M8 8l4-4 4 4\"/>","Your own timed notices": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M4.5 4.5L2.5 6.5M19.5 4.5l2 2\"/>","Announcements": "<path d=\"M3.5 10v4h3.5l8 4.5v-13L7 10z\"/><path d=\"M18 9a3.5 3.5 0 0 1 0 6M7 14l1.2 5h2.3l-1-5\"/>","Reminders": "<path d=\"M3 5.5c3-1 6-.8 9 1.2 3-2 6-2.2 9-1.2V19c-3-1-6-.8-9 1.2-3-2-6-2.2-9-1.2z\"/><path d=\"M12 6.7v13.5\"/>","Janazah notices": "<path d=\"M12 2.5v2.5M8.5 5h7l-1 3h-5z\"/><path d=\"M7 8h10l-.8 8a4.2 4.2 0 0 1-8.4 0z\"/><path d=\"M12 11v4\"/>","Nikah notices": "<circle cx=\"9\" cy=\"14.5\" r=\"5\"/><circle cx=\"15\" cy=\"14.5\" r=\"5\"/><path d=\"M12 3l2 2-2 2-2-2z\"/>","Copy settings to another computer": "<rect x=\"2.5\" y=\"4\" width=\"9\" height=\"7\" rx=\"1.2\"/><rect x=\"12.5\" y=\"13\" width=\"9\" height=\"7\" rx=\"1.2\"/><path d=\"M15 6h3a1.5 1.5 0 0 1 1.5 1.5V10M17.5 8l2 2 2-2\"/>","Start again": "<path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\"/><path d=\"M4.5 3.5v4h4\"/>"};
 function cardify() {
   $$('#settings section[data-pane]').forEach(sec => {
     const info = PANE_INFO[sec.dataset.pane];
@@ -1785,6 +1786,10 @@ function cardify() {
     if (lead.some(el => el.matches('label, .two') || el.querySelector('label'))) {
       const c = document.createElement('div'); c.className = 's-card'; lead[0].before(c); lead.forEach(el => c.append(el));
     }
+    $$('.s-card > h3:first-child', sec).forEach(h3 => {
+      const ico = H_ICONS[h3.textContent.trim()]; if (!ico) return;
+      h3.classList.add('has-ico'); h3.insertAdjacentHTML('afterbegin', `<svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true">${ico}</svg>`);
+    });
     if (info) {
       const h = document.createElement('header'); h.className = 'pane-head';
       const sub = NOTIFY_SUBS.includes(sec.dataset.pane) ? `<nav class="subtabs" aria-label="Notification types">${NOTIFY_SUBS.map(k => `<button type="button" data-sub="${k}"${k === sec.dataset.pane ? ' class="on" aria-current="page"' : ''}>${SUB_NAMES[k]}</button>`).join('')}</nav>` : '';
@@ -2080,7 +2085,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211163820';
+const BUILD = '20261211164108';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
