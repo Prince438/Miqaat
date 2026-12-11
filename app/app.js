@@ -1345,7 +1345,7 @@ function settingsLive() { langNote();
   if (!$('#timeRows').children.length) return;
   { const now = clock(), L = lockOf(now), pane = $('[data-pane="times"]');
     pane.classList.toggle('lockedpane', !!L); $('#timesLock').hidden = !L;
-    if (L) setText($('#timesLockText'), MONTH_NAMES[now.getMonth()] + ' ' + now.getFullYear() + ' follows the Month table, so times can only be changed there. Untick "The dashboard follows this table" in the Month tab to use these settings again. Settings here still apply to months that are not ticked.');
+    if (L) setText($('#timesLockText'), MONTH_NAMES[now.getMonth()] + ' ' + now.getFullYear() + ' follows the Month table, so times can only be changed there. Turn off "The dashboard follows this table" in the Month tab to use these settings again. Settings here still apply to months that are not ticked.');
     $$('[data-pane="times"] input, [data-pane="times"] select, [data-pane="times"] .rowbtns button').forEach(x => { x.disabled = !!L; }); }
   $('#calcBox').hidden = S.source !== 'calculated';
   $('#ttBox').hidden = S.source !== 'timetable';
@@ -1532,7 +1532,7 @@ function clockForm() {
   const on = !!(S.ownClock && S.ownClock.on), now = clock();
   $('#ownTime').checked = on; $('#ownBox').hidden = !on;
   $('#ownDate').value = dayKey(now); $('#ownTimeVal').value = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-  setText($('#pcHint'), on ? 'The dashboard is using your own date and time, not this computer\'s clock.' : 'The dashboard follows this computer\'s clock and time zone, so keep Windows set to the correct time, or tick the box above to set your own.');
+  setText($('#pcHint'), on ? 'The dashboard is using your own date and time, not this computer\'s clock.' : 'The dashboard follows this computer\'s clock and time zone, so keep Windows set to the correct time, or turn on the switch above to set your own.');
 }
 function clockLive() {
   if ($('#settings').hidden) return;
@@ -1615,13 +1615,45 @@ function applyMode() {
 function openSettings() { fillForm(); $('#settings').hidden = false; shell.getPrefs().then(p => { $('#prefFull').checked = !!(p && p.startFullscreen); $('#prefAuto').checked = !!(p && p.autostart); }); $('#sClose').focus(); }
 function closeSettings() { $('#settings').hidden = true; }
 
+/* Settings layout: a title for each page, and each group of settings in its own card. */
+const PANE_INFO = {
+  masjid: ['General', 'Screen language, masjid name, location, clock and Hijri date.'],
+  times: ['Salaah times', 'How the times are worked out, and the adhaan and jamaat for each salaah.'],
+  month: ['Month', "The whole month's timetable, to check or change any day."],
+  jamaat: ["Jumu'ah and alerts", "Jumu'ah, and what the screen does when jamaat starts."],
+  display: ['Display', 'Presets, theme, clock style and how the screen looks.'],
+  messages: ['Messages', 'Notices, announcements and the ayaat and ahadith along the bottom.'],
+  janazah: ['Janazah', 'Janazah notices for the screen.'],
+  nikah: ['Nikah', 'Nikah announcements for the screen.'],
+  backup: ['Backup', 'Copy your settings to another computer, or start again.'],
+};
+function cardify() {
+  $$('#settings section[data-pane]').forEach(sec => {
+    const info = PANE_INFO[sec.dataset.pane];
+    const kids = [...sec.children];
+    let card = null, lead = [];
+    const open = h => { card = document.createElement('div'); card.className = 's-card' + (h && h.classList.contains('adv') ? ' adv' : ''); h.before(card); };
+    kids.forEach(el => {
+      if (el.tagName === 'H3') { open(el); card.append(el); return; }
+      if (el.firstElementChild && el.firstElementChild.tagName === 'H3' && el.tagName === 'DIV') { el.classList.add('s-card'); card = null; return; }
+      if (card) card.append(el); else lead.push(el);
+    });
+    if (lead.some(el => el.matches('label, .two') || el.querySelector('label'))) {
+      const c = document.createElement('div'); c.className = 's-card'; lead[0].before(c); lead.forEach(el => c.append(el));
+    }
+    if (info) { const h = document.createElement('header'); h.className = 'pane-head'; h.innerHTML = `<h2>${info[0]}</h2><p>${info[1]}</p>`; sec.prepend(h); }
+  });
+}
+
 function wire() {
+  cardify();
   $('#gear').onclick = openSettings; $('#sClose').onclick = closeSettings; $('#sClose2').onclick = closeSettings;
   /* the tab you pick stays in view in the swipeable tab row on small screens */
   $('#sTabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' }); });
   $('#sTabs').onclick = e => {
-    const t = e.target.dataset.tab; if (!t) return;
-    $$('#sTabs button').forEach(b => b.classList.toggle('on', b === e.target));
+    const tb = e.target.closest('[data-tab]'); if (!tb) return; const t = tb.dataset.tab;
+    $$('#sTabs button').forEach(b => b.classList.toggle('on', b === tb));
+    $('.s-body').scrollTop = 0;
     $$('#settings [data-pane]').forEach(p => { p.hidden = p.dataset.pane !== t; });
     $('#settings').classList.toggle('wide', t === 'month');
     if (t === 'month') monthGrid(true);
@@ -1850,7 +1882,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211145821';
+const BUILD = '20261211155829';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

@@ -134,15 +134,15 @@
     <button id="sClose" class="btn">Close</button>
   </div>
   <nav class="s-tabs" id="sTabs">
-    <button data-tab="masjid" class="on">General</button>
-    <button data-tab="times">Salaah times</button>
-    <button class="adv" data-tab="month">Month</button>
-    <button data-tab="jamaat">Jumu'ah and alerts</button>
-    <button data-tab="display">Display</button>
-    <button data-tab="messages">Messages</button>
-    <button data-tab="janazah">Janazah</button>
-    <button data-tab="nikah">Nikah</button>
-    <button class="adv" data-tab="backup">Backup</button>
+    <button data-tab="masjid" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h10M18 18h2"/></svg><span>General</span></button>
+    <button data-tab="times"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg><span>Salaah times</span></button>
+    <button class="adv" data-tab="month"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Month</span></button>
+    <button data-tab="jamaat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Jumu'ah and alerts</span></button>
+    <button data-tab="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span>Display</span></button>
+    <button data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Messages</span></button>
+    <button data-tab="janazah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>Janazah</span></button>
+    <button data-tab="nikah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3l2 2-2 2-2-2z"/></svg><span>Nikah</span></button>
+    <button class="adv" data-tab="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Backup</span></button>
     <button type="button" class="s-x" id="sClose2" aria-label="Close settings">&#10005;</button>
   </nav>
 
@@ -155,7 +155,7 @@
       <label>Masjid name<input type="text" data-bind="masjid.name"></label>
       <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>
       <h3>Location</h3>
-      <p class="hint">Used to calculate the beginning times. Right-click the masjid in Google Maps to copy its latitude and longitude. South is a negative latitude.</p>
+      <p class="hint">Used to calculate the beginning times. In Google Maps, right-click the masjid, click the two numbers at the top to copy them, and paste them into either box.</p>
       <div class="two">
         <label>Latitude<input type="text" inputmode="decimal" class="coord" data-coord="lat" data-num data-bind="loc.lat"></label>
         <label>Longitude<input type="text" inputmode="decimal" class="coord" data-coord="lng" data-num data-bind="loc.lng"></label>
@@ -175,7 +175,7 @@
           <button class="btn" data-n="-3600">1 hour back</button><button class="btn" data-n="-60">1 minute back</button><button class="btn" data-n="-1">1 second back</button>
           <button class="btn" data-n="1">1 second forward</button><button class="btn" data-n="60">1 minute forward</button><button class="btn" data-n="3600">1 hour forward</button>
         </div>
-        <p class="hint">The clock keeps running from the time you set, even after the app is closed and opened again. Untick the box to follow this computer's clock again.</p>
+        <p class="hint">The clock keeps running from the time you set, even after the app is closed and opened again. Turn the switch off to follow this computer's clock again.</p>
       </div>
       <p id="ownStatus" class="status adv"></p>
       <p class="hint adv" id="pcHint"></p>
@@ -275,8 +275,8 @@
         <h3 id="mTitle"></h3>
         <button class="btn" id="mNext">Next month</button>
       </div>
-      <label class="check mlock"><input type="checkbox" id="mLock"><span><b id="mLockLabel"></b><small>When ticked, every time for this month is fixed to the table below. Calculations and the Salaah times settings no longer change it, and times can only be adjusted here. Untick to go back.</small></span></label>
-      <p class="hint">Type a time to change it for that day only. Empty boxes show, in grey, the time that will be used. Times you change are highlighted. Empty a box to undo your change: it goes back to the usual time, or, when the month is ticked, to the time it had when you ticked it. Press Enter to move down to the next day.</p>
+      <label class="check mlock"><input type="checkbox" id="mLock"><span><b id="mLockLabel"></b><small>When on, every time for this month is fixed to the table below. Calculations and the Salaah times settings no longer change it, and times can only be adjusted here. Turn it off to go back.</small></span></label>
+      <p class="hint">Type a time to change it for that day only. Empty boxes show, in grey, the time that will be used. Times you change are highlighted. Empty a box to undo your change: it goes back to the usual time, or, when the month is switched on, to the time it had when you switched it on. Press Enter to move down to the next day.</p>
       <p class="hint">To set a whole column at once, type a time in the "Every day" row and press Fill.</p>
       <div class="rowbtns"><button class="btn primary" id="mFill">Fill every day from the "Every day" row</button><button class="btn danger" id="mClear">Clear changes for this month</button></div>
       <p id="mStatus" class="status"></p>

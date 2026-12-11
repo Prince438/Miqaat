@@ -1017,3 +1017,64 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 .w-card .pf-dots i.use{background:#c79a3f}
 .w-card .pf-dots i.on{background:#f2d58c}
 .w-card .pf-nav{display:grid;width:34px;height:34px;margin:0;padding:0;font-size:0}
+
+/* ================= settings: tidy layout ================= */
+.s-tabs svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.s-tabs button{display:inline-flex;align-items:center;gap:7px}
+.s-body{background:#f3eee2}
+.pane-head{margin:18px 2px 2px}
+.pane-head h2{margin:0;font:600 26px/1.2 "El Messiri",sans-serif;color:#14463a}
+.pane-head p{margin:4px 0 0;font-size:14px;color:#5d655f}
+.s-card{background:#fff;border:1px solid #e4dac6;border-radius:14px;padding:2px 18px 16px;margin:14px 0;box-shadow:0 1px 2px rgba(70,50,20,.05)}
+.s-card[hidden]{display:none}
+.s-body .s-card > h3:first-child{margin:14px 0 6px;font-size:18px}
+.s-body .s-card h3:not(:first-child){font-size:15.5px;margin:18px 0 6px;color:#2c5a4b}
+.s-body .smode-note{margin:14px 0 0;border-radius:10px;padding:10px 14px}
+.s-body input[type=text],.s-body input[type=number],.s-body input[type=time],.s-body input[type=date],.s-body select,.s-body textarea{
+  border-radius:8px;border-color:#d6ccb7;padding:9px 11px;transition:border-color .15s,box-shadow .15s}
+.s-body input:hover:not(:disabled),.s-body select:hover:not(:disabled),.s-body textarea:hover:not(:disabled){border-color:#b5a888}
+.s-body input:focus,.s-body select:focus,.s-body textarea:focus{outline:none;border-color:#14463a;box-shadow:0 0 0 3px rgba(20,70,58,.15)}
+.s-body label{color:#4a524d}
+.btn{border-radius:8px;padding:8px 15px}
+.btn.primary:hover{background:#0f382e}
+.hint{color:#6b716b}
+.themes button{border-radius:10px;border-color:#ddd3bf}
+.themes button:hover{border-color:#b5a888}
+.s-body input[type=radio]{accent-color:#14463a;width:17px;height:17px}
+/* on/off switches instead of small tick boxes */
+.s-body label.check{gap:12px;cursor:pointer}
+.s-body label.check input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:23px;margin:0;border-radius:12px;background:#cfc5b0;cursor:pointer;transition:background .2s}
+.s-body label.check input[type=checkbox]::before{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.s-body label.check input[type=checkbox]:checked{background:#14463a}
+.s-body label.check input[type=checkbox]:checked::before{transform:translateX(17px)}
+.s-body label.check input[type=checkbox]:disabled{opacity:.5}
+.s-body label.check input[type=checkbox]:focus-visible{outline:3px solid #b8893a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.s-body label.check input[type=checkbox],.s-body label.check input[type=checkbox]::before{transition:none}}
+
+/* computers and TVs: a side menu beside the page */
+@media (min-width:641px) and (min-height:521px){
+  #settings{width:min(800px,100vw);display:grid;grid-template-columns:190px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #settings.wide{width:min(1500px,100vw)}
+  .s-head{grid-column:1 / -1;flex-wrap:nowrap;padding:16px 22px 14px;border-bottom:1px solid #e1d7c2}
+  .s-head .s-brand{margin-bottom:6px}
+  #sClose{margin-left:4px}
+  .s-tabs{grid-column:1;grid-row:2;flex-direction:column;flex-wrap:nowrap;gap:3px;padding:14px 10px;border-bottom:0;border-right:1px solid #e1d7c2;overflow-y:auto}
+  .s-tabs button{width:100%;padding:10px 12px;margin:0;border:0;border-radius:10px;gap:11px;text-align:left;font-size:15px;color:#4a524d}
+  .s-tabs button:hover{background:#efe8d8;color:#14463a}
+  .s-tabs button.on{background:#e3ede6;color:#14463a;box-shadow:inset 3px 0 0 #b8893a}
+  .s-tabs button.on svg{color:#b8893a}
+  .s-body{grid-column:2;grid-row:2;padding:4px 26px 40px}
+}
+
+.s-tabs .s-x{display:none}
+.themes button.on{background:#eef5f0}
+@media (min-width:641px) and (min-height:521px){
+  #settings{grid-template-columns:208px minmax(0,1fr);width:min(820px,100vw)}
+  .s-tabs button{white-space:nowrap}
+  #clockPick,#tablePick{grid-template-columns:1fr 1fr}
+}
+@media (max-height:520px),(max-width:640px){.s-tabs .s-x{display:grid}}
+@media (max-height:520px),(max-width:640px){
+  .s-tabs{padding-right:0}
+  .s-tabs .s-x{z-index:2;background:#f7f3ea;box-shadow:-14px 0 12px 2px #f7f3ea}
+}
