@@ -37,7 +37,7 @@ const DEFAULTS = {
     maghrib: { mode: 'auto', time: '18:40', offset: 0 }, isha: { mode: 'auto', time: '20:05', offset: 0 },
   },
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15' },
-  hijri: { adjust: 0, atMaghrib: true, extra30: null },
+  hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
@@ -444,11 +444,50 @@ function moveHand(now) {
   g.style.transform = `rotate(${deg}deg)`;
 }
 
+/* ---------------- Hijri date from an online calendar ---------------- */
+/* Screens that are online can follow Saudi Arabia's announced dates or Turkey's Diyanet, from the free AlAdhan service.
+   This month and next are stored, so the screen carries on through internet cuts; without them it uses the calculated date. */
+const FEED_KEY = 'miqaat.hijriFeed.v1';
+const FEEDS = { HJCoSA: "Saudi Arabia's announced dates", DIYANET: "Turkey's Diyanet calendar" };
+let feed = (() => { try { return JSON.parse(localStorage.getItem(FEED_KEY)) || null; } catch (e) { return null; } })();
+let feedBusy = false, feedError = '';
+function feedDay(d) {
+  if (!feed || feed.method !== S.hijri.follow) return null;
+  const v = (feed.days || {})[dayKey(d)];
+  return v ? { d: v[0], m: v[1], y: v[2] } : null;
+}
+async function feedFetch(force) {
+  const m = S.hijri.follow; if (!FEEDS[m] || feedBusy || !navigator.onLine) return;
+  const today = dayKey(clock());
+  if (!force && feed && feed.method === m && feed.on === today) return;
+  feedBusy = true; feedError = '';
+  try {
+    const now = clock(), days = {};
+    for (const k of [0, 1]) {
+      const t = new Date(now.getFullYear(), now.getMonth() + k, 1);
+      const r = await fetch(`https://api.aladhan.com/v1/gToHCalendar/${t.getMonth() + 1}/${t.getFullYear()}?calendarMethod=${m}`, { cache: 'no-store' });
+      const j = await r.json();
+      for (const e of (j && j.data) || []) {
+        const g = /^(\d{2})-(\d{2})-(\d{4})$/.exec(e.gregorian && e.gregorian.date), h = /^(\d{2})-(\d{2})-(\d{4})$/.exec(e.hijri && e.hijri.date);
+        if (g && h) days[`${g[3]}-${g[2]}-${g[1]}`] = [+h[1], +h[2], +h[3]];
+      }
+    }
+    if (!Object.keys(days).length) throw new Error('no dates');
+    feed = { method: m, on: today, days };
+    try { localStorage.setItem(FEED_KEY, JSON.stringify(feed)); } catch (e) { /* storage full: keep it for this session */ }
+    render();
+  } catch (e) { feedError = "Couldn't reach the online calendar. Showing " + (feed && feed.method === m ? 'the stored dates.' : 'the calculated date until it can.'); }
+  feedBusy = false; hijriForm();
+}
+setInterval(() => feedFetch(false), 30 * 60000);
+addEventListener('online', () => feedFetch(false));
+
 /* ---------------- dashboard ---------------- */
 function hijriParts(now, st, adj) {
   let d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
   const mag = st.today.begins.maghrib;
   if (S.hijri.atMaghrib && mag && now >= mag) d = addDays(d, 1);
+  if (adj === undefined && S.hijri.follow && S.hijri.follow !== 'local') { const f = feedDay(d); if (f) return f; }
   d = addDays(d, adj === undefined ? (+S.hijri.adjust || 0) : adj);
   const read = dt => {
     try {
@@ -1419,7 +1458,13 @@ function hijriForm() {
   const now = clock(), st = { today: dayInfo(now) }, h = hijriParts(now, st);
   setText($('#hijriNow'), h ? h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y : '–');
   const adj = +S.hijri.adjust || 0;
-  setText($('#hijriAdj'), adj ? (adj > 0 ? '+' : '') + adj + ' day' + (Math.abs(adj) === 1 ? '' : 's') + ' from the calculated date' : 'The calculated date, no adjustment');
+  const fol = S.hijri.follow || 'local', online = !!FEEDS[fol];
+  if ($('#hjFollow')) $('#hjFollow').value = fol;
+  $$('.hj-local').forEach(n => { n.hidden = online; });
+  setText($('#hjFeed'), !online ? '' : feedBusy ? 'Fetching the dates...' : feedError || (feed && feed.method === fol
+    ? `Following ${FEEDS[fol]}. Updated ${feed.on === dayKey(clock()) ? 'today' : feed.on}; checked again each day while the screen is online.`
+    : 'Will fetch the dates as soon as the screen is online.'));
+  setText($('#hijriAdj'), online ? FEEDS[fol] : adj ? (adj > 0 ? '+' : '') + adj + ' day' + (Math.abs(adj) === 1 ? '' : 's') + ' from the calculated date' : 'The calculated date, no adjustment');
   if (h && document.activeElement !== $('#hjDay') && document.activeElement !== $('#hjYear')) { $('#hjDay').value = h.d; $('#hjMonth').value = h.m; $('#hjYear').value = h.y; }
 }
 /* Find the adjustment that makes today's Hijri date read as the date chosen. A 30th that the calendar does not have is reached as the day after the 29th. */
@@ -1443,6 +1488,7 @@ function wireHijri() {
     if (a.extra) { S.hijri.extra30 = { m, y }; a = a.a; }
     S.hijri.adjust = a; changed(); hijriForm(); setText($('#hjStatus'), 'Hijri date set. It moves on by itself each day' + (S.hijri.atMaghrib ? ' at Maghrib.' : ' at midnight.'));
   };
+  $('#hjFollow').onchange = e => { S.hijri.follow = e.target.value; changed(); hijriForm(); feedFetch(true); };
   $('#hjBack').onclick = () => { S.hijri.adjust = (+S.hijri.adjust || 0) - 1; changed(); hijriForm(); setText($('#hjStatus'), ''); };
   $('#hjFwd').onclick = () => { S.hijri.adjust = (+S.hijri.adjust || 0) + 1; changed(); hijriForm(); setText($('#hjStatus'), ''); };
   $('#hjReset').onclick = () => { S.hijri.adjust = 0; S.hijri.extra30 = null; changed(); hijriForm(); setText($('#hjStatus'), 'Back to the calculated date.'); };
@@ -1598,6 +1644,7 @@ patternTile(); fit(); wire();
 if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownload()) { $('#ttTemplate').textContent = 'Copy template'; $('#bkSave').textContent = 'Copy settings'; } }
 /* On a website, keep a copy of every file so the dashboard still opens and runs with no internet. */
 welcome();
+feedFetch(false);
 if (!isDesktop && canDownload() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available here */ }
 }
@@ -1662,7 +1709,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211122223';
+const BUILD = '20261211135354';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

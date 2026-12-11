@@ -965,3 +965,5 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 /* Japanese uses the Japanese fonts built into Windows, Mac, Android and TV boxes */
 @font-face{font-family:"El Messiri";src:local("Yu Gothic UI"),local("YuGothic-Medium"),local("Hiragino Sans"),local("HiraginoSans-W4"),local("Noto Sans CJK JP"),local("NotoSansCJKjp-Regular"),local("Noto Sans JP"),local("Meiryo");unicode-range:U+3000-303F,U+3040-30FF,U+31F0-31FF,U+4E00-9FFF,U+FF00-FFEF}
 @font-face{font-family:"Amiri";src:local("Yu Mincho"),local("YuMincho-Regular"),local("Hiragino Mincho ProN"),local("HiraMinProN-W3"),local("Noto Serif CJK JP"),local("NotoSerifCJKjp-Regular"),local("MS Mincho");unicode-range:U+3000-303F,U+3040-30FF,U+31F0-31FF,U+4E00-9FFF,U+FF00-FFEF}
+
+.hj-local[hidden]{display:none!important}

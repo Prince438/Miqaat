@@ -169,18 +169,25 @@
       <p class="hint adv" id="pcHint"></p>
 
       <h3>Hijri date</h3>
+      <label>Follow<select id="hjFollow">
+        <option value="local">Our local moon sighting (set by hand)</option>
+        <option value="HJCoSA">Saudi Arabia's announced dates (needs internet)</option>
+        <option value="DIYANET">Turkey's Diyanet calendar (needs internet)</option>
+      </select></label>
+      <p class="hint" id="hjFeed"></p>
       <div class="clocknow"><span id="hijriAdj"></span><b id="hijriNow"></b></div>
-      <div class="rowbtns"><button class="btn" id="hjBack">1 day back</button><button class="btn" id="hjFwd">1 day forward</button><button class="btn" id="hjReset">Use the calculated date</button></div>
-      <p class="hint adv">Or set today's Hijri date exactly, for example after the moon sighting is announced:</p>
-      <div class="hjrow adv">
+      <div class="rowbtns hj-local"><button class="btn" id="hjBack">1 day back</button><button class="btn" id="hjFwd">1 day forward</button><button class="btn" id="hjReset">Use the calculated date</button></div>
+      <p class="hint adv hj-local">Or set today's Hijri date exactly, for example after the moon sighting is announced:</p>
+      <div class="hjrow adv hj-local">
         <label>Day<input type="number" min="1" max="30" id="hjDay"></label>
         <label>Month<select id="hjMonth"><option value="1">Muharram</option><option value="2">Safar</option><option value="3">Rabi' al-Awwal</option><option value="4">Rabi' al-Thani</option><option value="5">Jumada al-Ula</option><option value="6">Jumada al-Ukhra</option><option value="7">Rajab</option><option value="8">Sha'ban</option><option value="9">Ramadan</option><option value="10">Shawwal</option><option value="11">Dhul Qa'dah</option><option value="12">Dhul Hijjah</option></select></label>
         <label>Year<input type="number" min="1400" max="1600" id="hjYear"></label>
       </div>
-      <div class="rowbtns adv"><button class="btn primary" id="hjSet">Set Hijri date</button></div>
+      <div class="rowbtns adv hj-local"><button class="btn primary" id="hjSet">Set Hijri date</button></div>
       <p id="hjStatus" class="status adv"></p>
       <label class="check adv"><input type="checkbox" data-bind="hijri.atMaghrib">New Hijri date starts at Maghrib</label>
-      <p class="hint">The Hijri date is calculated from the Umm al-Qura calendar, so adjust it to match your local moon sighting. Once set, it moves on by itself each day.</p>
+      <p class="hint hj-local">The Hijri date is calculated from the Umm al-Qura calendar, so adjust it to match your local moon sighting. Once set, it moves on by itself each day.</p>
+      <p class="hint">Online dates come from the free AlAdhan service (aladhan.com). Diyanet dates are only available there until January 2028.</p>
     </section>
 
     <section data-pane="times" hidden>
