@@ -21,8 +21,8 @@
     <label class="w-f"><span>1. Masjid name</span><input type="text" id="wName" placeholder="For example, Masjid an-Noor" maxlength="60"></label>
     <div class="w-f"><span>2. Where is the masjid?</span>
       <button type="button" class="w-btn ghost" id="wLocate">Use my location</button>
-      <div class="w-two"><label>Latitude<input type="number" step="0.0001" id="wLat" required></label><label>Longitude<input type="number" step="0.0001" id="wLng" required></label></div>
-      <p class="w-hint" id="wLocHint">Or right-click the masjid in Google Maps and copy the two numbers it shows. South of the equator the latitude is negative.</p>
+      <div class="w-two"><label>Latitude<input type="text" inputmode="decimal" class="coord" data-coord="lat" id="wLat" required></label><label>Longitude<input type="text" inputmode="decimal" class="coord" data-coord="lng" id="wLng" required></label></div>
+      <p class="w-hint" id="wLocHint">Or right-click the masjid in Google Maps, click the two numbers at the top to copy them, and paste them into either box. South of the equator the latitude is negative.</p>
     </div>
     <div class="w-f"><span>3. How are the times calculated?</span>
       <div class="w-two"><label>Method<select id="wMethod"></select></label><label>Asr<select id="wMadhab"></select></label></div>
@@ -157,8 +157,8 @@
       <h3>Location</h3>
       <p class="hint">Used to calculate the beginning times. Right-click the masjid in Google Maps to copy its latitude and longitude. South is a negative latitude.</p>
       <div class="two">
-        <label>Latitude<input type="number" step="0.0001" data-bind="loc.lat"></label>
-        <label>Longitude<input type="number" step="0.0001" data-bind="loc.lng"></label>
+        <label>Latitude<input type="text" inputmode="decimal" class="coord" data-coord="lat" data-num data-bind="loc.lat"></label>
+        <label>Longitude<input type="text" inputmode="decimal" class="coord" data-coord="lng" data-num data-bind="loc.lng"></label>
       </div>
 
       <h3 class="adv">Date and time</h3>

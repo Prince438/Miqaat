@@ -1636,7 +1636,7 @@ function wire() {
     if (inp.type === 'checkbox') v = inp.checked;
     else if (inp.type === 'range') v = +inp.value;
     else if (inp.type === 'radio') { if (!inp.checked) return; v = inp.value; }
-    else if (inp.type === 'number') { v = parseFloat(inp.value); if (isNaN(v)) return; }
+    else if (inp.type === 'number' || inp.hasAttribute('data-num')) { v = parseFloat(inp.value.replace(',', '.')); if (isNaN(v)) return; }
     else if (inp.hasAttribute('data-lines')) v = inp.value.split('\n').map(s => s.trim()).filter(Boolean);
     else v = inp.value;
     setPath(S, path, v); changed();
@@ -1797,7 +1797,7 @@ function welcome() {
   $('#wSkip').onclick = () => { save(); close(); };
   $('#wForm').onsubmit = e => {
     e.preventDefault();
-    const lat = parseFloat($('#wLat').value), lng = parseFloat($('#wLng').value);
+    const lat = parseFloat($('#wLat').value.replace(',', '.')), lng = parseFloat($('#wLng').value.replace(',', '.'));
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { hint($('#wLocHint'), 'Those numbers don\'t look right. Latitude is between -90 and 90, longitude between -180 and 180.', 'bad'); return; }
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
@@ -1808,6 +1808,35 @@ function welcome() {
   box.hidden = false; if (!pfW) pfW = makeFlow($('#pfWelcome'), true);
   setTimeout(() => $('#wName').focus(), 400);
 }
+
+/* ---------------- pasting a location ---------------- */
+/* Google Maps copies "-26.5657, 27.9412" (or 26°33'56.6"S 27°56'28.4"E). Pasted into either box, it fills both. */
+function readCoords(text) {
+  const t = String(text).trim();
+  const dms = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*°\s*(?:(\d+(?:[.,]\d+)?)\s*['′]\s*)?(?:(\d+(?:[.,]\d+)?)\s*(?:"|″|''))?\s*([NSEW])/gi)];
+  if (dms.length === 2) {
+    const v = m => { const n = x => parseFloat((x || '0').replace(',', '.')); const d = n(m[1]) + n(m[2]) / 60 + n(m[3]) / 3600; return /[SW]/i.test(m[4]) ? -d : d; };
+    const [a, b] = dms; const latFirst = /[NS]/i.test(a[4]);
+    return { lat: v(latFirst ? a : b), lng: v(latFirst ? b : a), both: true };
+  }
+  const nums = t.match(/-?\d+(?:[.,]\d+)?/g) || [];
+  const f = x => parseFloat(x.replace(',', '.'));
+  if (nums.length === 2) return { lat: f(nums[0]), lng: f(nums[1]), both: true };
+  if (nums.length === 1) return { one: f(nums[0]) };
+  return null;
+}
+document.addEventListener('paste', e => {
+  const inp = e.target; if (!inp.classList || !inp.classList.contains('coord')) return;
+  const c = readCoords((e.clipboardData || window.clipboardData).getData('text')); if (!c) return;
+  e.preventDefault();
+  const box = inp.closest('.w-two') || inp.closest('section') || document;
+  const put = (el, v) => { if (!el || isNaN(v)) return; el.value = String(+v.toFixed(6)); el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); };
+  if (c.both) {
+    if (Math.abs(c.lat) > 90 || Math.abs(c.lng) > 180) return;
+    put($('[data-coord="lat"]', box), c.lat); put($('[data-coord="lng"]', box), c.lng);
+    const h = $('#wLocHint'); if (h && box.closest('#welcome')) { h.textContent = 'Both numbers filled in from what you pasted.'; h.className = 'w-hint ok'; }
+  } else put(inp, c.one);
+});
 
 /* ---------------- screens left on for days ---------------- */
 /* Keep the display awake while Miqaat is showing (the desktop app does this itself). */
@@ -1821,7 +1850,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211144702';
+const BUILD = '20261211145821';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
