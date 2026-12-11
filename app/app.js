@@ -509,15 +509,22 @@ const PRESETS = [
    In settings, tapping the middle card (or "Use this design") applies it. In the welcome card the middle card is the choice. */
 let pf = null, pfW = null;
 function presetIndex() { return PRESETS.findIndex(p => p.theme === S.display.theme && p.clock === S.display.clock && p.table === (S.display.table || 'rows')); }
+/* The previews show the screen in the language chosen for it. Other languages' previews are fetched when needed; offline it falls back to English. */
+const presetLang = () => (S.display.lang && S.display.lang !== 'en' && LANGS[S.display.lang]) ? S.display.lang : '';
+const presetSrc = id => `presets/${presetLang() ? presetLang() + '/' : ''}${id}.webp`;
 function makeFlow(root, pick) {
   const stage = $('.pf-stage', root), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  stage.innerHTML = PRESETS.map((p, i) => `<div class="pf-card" data-i="${i}" role="option" aria-label="${esc(p.name)}, ${esc(p.sub)}"><img src="presets/${p.id}.webp" alt="" draggable="false" loading="lazy"></div>`).join('');
+  stage.innerHTML = PRESETS.map((p, i) => `<div class="pf-card" data-i="${i}" role="option" aria-label="${esc(p.name)}, ${esc(p.sub)}"><img src="${presetSrc(p.id)}" alt="" draggable="false" loading="lazy"></div>`).join('');
   $('.pf-dots', root).innerHTML = PRESETS.map(() => '<i></i>').join('');
   const cards = $$('.pf-card', stage), n = PRESETS.length, useBtn = $('.pf-use', root);
+  let shownLang = presetLang();
+  cards.forEach((c, i) => { const im = $('img', c); im.onerror = () => { const en = `presets/${PRESETS[i].id}.webp`; if (!im.src.endsWith(en)) im.src = en; }; });
+  const langImgs = () => { if (shownLang === presetLang()) return; shownLang = presetLang(); cards.forEach((c, i) => { $('img', c).src = presetSrc(PRESETS[i].id); }); };
   const start = Math.max(0, presetIndex());
   const f = { pos: start, target: start, raf: 0 };
   const clamp = v => Math.max(0, Math.min(n - 1, v));
   const draw = () => {
+    langImgs();
     const cw = cards[0].offsetWidth, near = cw * .42, far = cw * .17;
     cards.forEach((c, i) => {
       const o = i - f.pos, a = Math.abs(o), sg = Math.sign(o), a1 = Math.min(a, 1), a2 = Math.max(a - 1, 0);
@@ -1772,7 +1779,7 @@ function welcome() {
   let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ }
   if (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box) return;
   $('#wName').value = ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
-  $('#wLang').value = S.display.lang || 'en'; $('#wLang').onchange = e => { S.display.lang = e.target.value; rowsSig = ''; dialSig = ''; render(); showTicker(false); };
+  $('#wLang').value = S.display.lang || 'en'; $('#wLang').onchange = e => { S.display.lang = e.target.value; rowsSig = ''; dialSig = ''; render(); showTicker(false); if (pfW) pfW.draw(); };
   $('#wMethod').innerHTML = $('[data-bind="calc.method"]').innerHTML; $('#wMethod').value = S.calc.method;
   $('#wMadhab').innerHTML = $('[data-bind="calc.madhab"]').innerHTML; $('#wMadhab').value = S.calc.madhab;
   const hint = (el, t, cls) => { el.textContent = t; el.className = 'w-hint' + (cls ? ' ' + cls : ''); };
@@ -1814,7 +1821,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211142850';
+const BUILD = '20261211144702';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
