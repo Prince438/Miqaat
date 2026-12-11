@@ -1800,6 +1800,12 @@ function cardify() {
 
 function wire() {
   cardify(); lnWire();
+  $('#sFeedback').addEventListener('click', ev => {
+    if (!navigator.onLine) { ev.preventDefault(); const n = $('#sFbOff'); n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); return; }
+    const q = new URLSearchParams({ from: 'app', lang: S.display.lang || 'en', v: typeof BUILD !== 'undefined' ? BUILD : '' });
+    if ((S.masjid.name || '').trim() && S.masjid.name.trim() !== 'Masjid') q.set('masjid', S.masjid.name.trim());
+    ev.currentTarget.href = '../feedback/?' + q;
+  });
   $('#settings').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) $(`#sTabs [data-tab="${b.dataset.sub}"]`).click(); });
   /* Maghrib: one switch between following sunset and fixed times */
   $('#timeRows').addEventListener('change', e => {
@@ -2085,7 +2091,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211164504';
+const BUILD = '20261211170459';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

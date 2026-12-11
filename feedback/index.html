@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send feedback · Miqaat</title>
+<meta name="description" content="Tell us what works in the Miqaat beta and what to improve.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../app/icons/icon-192.png">
+<style>
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(../app/fonts/el-messiri-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(../app/fonts/el-messiri-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(../app/fonts/amiri-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{display:grid;place-items:center;min-height:100vh;padding:28px 18px;font:16px/1.55 "Segoe UI",Tahoma,sans-serif;color:#f8f1df;
+  background:radial-gradient(120% 80% at 50% 0%,#0f4d3b 0%,#062a20 55%,#031a14 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23e2b75e' stroke-width='1.2'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E")}
+.card{position:relative;width:min(600px,100%);padding:34px 36px 30px;border-radius:22px;
+  background:radial-gradient(120% 90% at 50% 0%,#15634a 0%,#073326 60%,#04261e 100%);
+  box-shadow:inset 0 0 0 1px rgba(226,183,94,.55),inset 0 0 0 7px rgba(4,38,30,.6),inset 0 0 0 8px rgba(226,183,94,.2),0 40px 90px rgba(0,0,0,.6)}
+.mark{display:block;width:46px;height:46px;margin:0 auto 8px}
+.ar{margin:0;text-align:center;font:600 20px Messiri,serif;color:#e2b75e}
+h1{margin:2px 0 0;text-align:center;font:600 32px/1.2 Messiri,serif;color:#fbeabb}
+.lead{margin:8px auto 22px;max-width:32em;text-align:center;color:#bcd0c4}
+label{display:block;margin:0 0 16px;font-size:14.5px;color:#cfe0d6}
+label b{display:block;margin-bottom:6px;font:600 17px Messiri,serif;color:#f2d58c}
+label small{color:#8fab9d}
+input,textarea{display:block;width:100%;margin-top:4px;padding:11px 13px;font:inherit;font-size:16px;color:#1f2623;background:#fffdf6;border:1px solid #c79a3f;border-radius:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+textarea{min-height:150px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f2d58c;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px}
+.send{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 18px Messiri,serif;color:#2b1d05;border:0;border-radius:999px;padding:12px 30px;cursor:pointer;
+  background:linear-gradient(180deg,#fbeabb 0%,#f2d58c 22%,#c79a3f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #7d5917,0 12px 22px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s}
+.send:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 1px 0 #7d5917,0 4px 10px rgba(0,0,0,.4)}
+.send:disabled{opacity:.7;cursor:wait}
+.back{color:#bcd0c4;font-size:15px}
+.note{margin:16px 0 0;font-size:13.5px;color:#8fab9d}
+.status{margin:14px 0 0;padding:11px 14px;border-radius:10px;font-size:15px}
+.status[hidden]{display:none}
+.status.bad{color:#ffd9cc;background:rgba(160,50,30,.35);box-shadow:inset 0 0 0 1px rgba(243,185,165,.45)}
+.done{text-align:center}
+.done[hidden],form[hidden]{display:none}
+.done h2{margin:6px 0 6px;font:600 28px Messiri,serif;color:#fbeabb}
+.done p{color:#bcd0c4;margin:0 0 22px}
+@media (max-width:520px){.card{padding:26px 20px 22px}h1{font-size:27px}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.send{transition:none}}
+</style>
+</head>
+<body>
+<main class="card">
+  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeabb"/><stop offset="1" stop-color="#c79a3f"/></linearGradient></defs><g fill="none" stroke="url(#g)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg>
+  <p class="ar" lang="ar">شاركنا رأيك</p>
+  <h1>Send feedback</h1>
+  <p class="lead">Tell us what works on your masjid's screen and what to improve. You don't need to give your email.</p>
+
+  <form id="f" novalidate>
+    <label><b>Your feedback</b><textarea id="message" name="message" required maxlength="5000" placeholder="What's working well, what's confusing, and what would you like Miqaat to do?"></textarea></label>
+    <div class="two">
+      <label>Masjid name <small>(optional)</small><input id="masjid" name="masjid" maxlength="120" autocomplete="organization"></label>
+      <label>Your email <small>(optional, for a reply)</small><input id="email" name="email" type="email" maxlength="200" autocomplete="email"></label>
+    </div>
+    <div class="trap" aria-hidden="true"><label>Leave this empty<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div class="row">
+      <button class="send" id="send" type="submit">Send feedback</button>
+      <a class="back" id="back1" href="../">Back to Miqaat</a>
+    </div>
+    <p class="status bad" id="status" role="alert" hidden></p>
+    <p class="note">Your feedback goes straight to the Miqaat team. If you leave your email, it's only used to reply to you.</p>
+  </form>
+
+  <div class="done" id="done" hidden>
+    <h2>Jazakallahu khairan</h2>
+    <p>Your feedback has been sent. Thank you for helping make Miqaat better.</p>
+    <a class="send" id="back2" href="../">Back to Miqaat</a>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  var q = new URLSearchParams(location.search), fromApp = q.get('from') === 'app', opened = Date.now();
+  var back = fromApp ? '../app/' : '../';
+  ['back1', 'back2'].forEach(function (id) { var a = document.getElementById(id); a.href = back; a.textContent = fromApp ? 'Back to the screen' : 'Back to Miqaat'; });
+  if (q.get('masjid')) document.getElementById('masjid').value = q.get('masjid').slice(0, 120);
+
+  var f = document.getElementById('f'), status = document.getElementById('status'), btn = document.getElementById('send');
+  var say = function (t) { status.textContent = t; status.hidden = !t; };
+
+  f.addEventListener('submit', function (e) {
+    e.preventDefault(); say('');
+    var message = document.getElementById('message').value.trim();
+    if (message.length < 3) { say('Please write your feedback before sending.'); document.getElementById('message').focus(); return; }
+    if (!navigator.onLine) { say("This device is offline, so the feedback can't be sent yet. Your message is still here: press Send again once the internet is back."); return; }
+    btn.disabled = true; btn.textContent = 'Sending...';
+    fetch('../api/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: message,
+        masjid: document.getElementById('masjid').value,
+        email: document.getElementById('email').value,
+        website: document.getElementById('website').value,
+        took: Date.now() - opened,
+        from: fromApp ? 'app settings' : 'website',
+        lang: q.get('lang') || '', build: q.get('v') || ''
+      })
+    }).then(function (r) { return r.json().catch(function () { return { ok: false }; }).then(function (j) { return { r: r, j: j }; }); })
+      .then(function (x) {
+        if (x.r.ok && x.j.ok) { f.hidden = true; document.getElementById('done').hidden = false; document.getElementById('back2').focus(); return; }
+        say(x.j.error || 'It could not be sent just now. Please try again in a few minutes.');
+      })
+      .catch(function () { say("It couldn't be sent. Check the internet connection, then press Send again. Your message is still here."); })
+      .then(function () { btn.disabled = false; btn.textContent = 'Send feedback'; });
+  });
+})();
+</script>
+</body>
+</html>
