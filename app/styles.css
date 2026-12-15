@@ -1215,3 +1215,10 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
   .s-fbk{margin-top:auto;padding:10px 12px;gap:11px;border-top:1px solid rgba(184,137,58,.3);border-radius:0 0 10px 10px;color:#6b5a3a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
 }
 @media (max-height:520px),(max-width:640px){.s-fbk{flex:none;white-space:nowrap;padding:12px 13px}}
+
+/* settings in Arabic and Urdu read right to left; times and numbers stay left to right */
+#settings[dir="rtl"] input[type="time"],#settings[dir="rtl"] input[type="number"],#settings[dir="rtl"] input[type="date"],#settings[dir="rtl"] .coord,#settings[dir="rtl"] #mGrid input{direction:ltr}
+#settings[dir="rtl"] .jz-chev{transform:none}
+#settings[dir="rtl"] .jz.open .jz-chev{transform:rotate(180deg)}
+#settings[dir="rtl"] .s-head .s-brand{direction:ltr}
+#settings[lang="ur"]{font-family:"Segoe UI","Noto Nastaliq Urdu","Miqaat Urdu",Tahoma,sans-serif}

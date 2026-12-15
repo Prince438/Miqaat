@@ -1147,6 +1147,7 @@ function applyLang() {
   ['#rows', '.thead', '#sunBox', '#jumuahBox', '#nextLabel', '#banner', '#alert', '#jpBody', '#nkBody', '#turn', '#dial'].forEach(q => { const n = $(q); if (n) n.setAttribute('lang', code); });
   const t = $('#turn'); if (t) { t.dir = L.dir || 'ltr'; setText($('.turn-made', t), tn.made); setText($('h2', t), tn.title); setText($('.turn-how', t), tn.how); setText($('.turn-note', t), tn.note); }
   janazahShown = ''; nikahShown = '';
+  settingsLang();
 }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function showTicker(advance) {
@@ -1331,7 +1332,7 @@ function jzState(card) {
   else { cls = 'ok'; txt = specialActive(key, clock()).includes(e) ? 'Saved. Showing on the screen.' : 'Saved.'; }
   st.className = 'jz-state ' + cls; st.textContent = txt;
   const v = draftView(e), dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v.date || '');
-  const day = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  const day = dm ? new Date(+dm[1], +dm[2] - 1, +dm[3]).toLocaleDateString(sLoc(), { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const title = key === 'nikah' ? ((v.groom || '').trim() ? v.groom.trim() + ((v.bride || '').trim() ? ' and ' + v.bride.trim() : '') : 'New nikah notice') : ((v.name || '').trim() || 'New janazah notice');
   setText(card.querySelector('.jz-title'), title);
   setText(card.querySelector('.jz-sub'), [day, (v.time || '').trim(), (v.place || '').trim()].filter(Boolean).join(' · ') || 'No date or time yet');
@@ -1509,11 +1510,11 @@ function settingsLive() { langNote();
     $(`[data-a="${p.k}.time"]`).hidden = am !== 'fixed'; $(`[data-a="${p.k}.offset"]`).hidden = am !== 'offset';
     const card = $(`.tcard[data-k="${p.k}"]`), bad = [];
     const tt = S.source === 'timetable' && S.timetable && S.timetable[mdKey(clock())];
-    if (info.adhaan[p.k] && info.begins[p.k] && info.adhaan[p.k] < info.begins[p.k]) bad.push('the adhaan is before the salaah time begins (' + fmt(info.begins[p.k]) + ')');
-    if (info.jamaat[p.k] && info.adhaan[p.k] && info.jamaat[p.k] < info.adhaan[p.k]) bad.push('the salaah is before the adhaan');
+    if (info.adhaan[p.k] && info.begins[p.k] && info.adhaan[p.k] < info.begins[p.k]) bad.push(tw('the adhaan is before the salaah time begins') + ' (' + fmt(info.begins[p.k]) + ')');
+    if (info.jamaat[p.k] && info.adhaan[p.k] && info.jamaat[p.k] < info.adhaan[p.k]) bad.push(tw('the salaah is before the adhaan'));
     card.querySelector('.tc-today').textContent = 'Today: adhaan ' + fmt(info.adhaan[p.k]) + ', salaah ' + fmt(info.jamaat[p.k]) + (tt && (tt['a_' + p.k] || tt['j_' + p.k]) ? ' (from timetable)' : '');
     card.classList.toggle('bad', bad.length > 0);
-    card.dataset.warn = bad.length ? 'Check: ' + bad.join(', and ') + '.' : '';
+    card.dataset.warn = bad.length ? tw('Check:') + ' ' + bad.join(' ' + tw('and') + ' ') + '.' : '';
   }
   $('#todayPreview').innerHTML = ['fajr', 'sunrise', 'zuhr', 'asr', 'maghrib', 'isha'].map(k => `<div>${k[0].toUpperCase() + k.slice(1)}<b>${fmt(info.begins[k])}</b></div>`).join('');
 
@@ -1548,12 +1549,12 @@ function langNote() {
   const nd = l !== 'en' && l !== 'ar' && LG().nDua == null;
   const dr = $('#arDigitsRow'); if (dr) dr.hidden = !LG().digits;
   const skipped = (window.REMINDERS || []).filter(tooLong).map(r => r.ref);
-  box.innerHTML = 'The wording musallis see on the screen. Settings stay in English.' + (l === 'en' ? '' :
+  box.innerHTML = 'The wording musallis see on the screen. The settings follow this language too.' + (l === 'en' ? '' :
     `<br><b>Quran:</b> ${esc(src.quran || '')}.<br><b>Hadith:</b> ${esc(src.hadith || '')}.`
-    + (left.length ? `<br><b>Also shown in English</b>, as no verified ${nameEn} translation was found: ${left.map(esc).join('; ')}.` : '')
-    + (nd ? '<br>The meaning of the nikah dua is shown in English too.' : '')
-    + (skipped.length ? `<br><b>Left out on Malay screens</b> because Basmeih's translation of them is too long to read comfortably: ${skipped.map(esc).join('; ')}.` : '')
-    + '<br>Ask someone who reads ' + nameEn + ' well to check the screen before using it at the masjid.');
+    + (left.length ? `<br><b>Also shown in English</b><span>, as no verified translation was found:</span> ${left.map(esc).join('; ')}.` : '')
+    + (nd ? '<br><span>The meaning of the nikah dua is shown in English too.</span>' : '')
+    + (skipped.length ? `<br><b>Left out on Malay screens</b><span> because Basmeih's translation of them is too long to read comfortably:</span> ${skipped.map(esc).join('; ')}.` : '')
+    + '<br><span>Ask someone who reads this language well to check the screen before using it at the masjid.</span>');
 }
 
 /* ---------------- month grid ---------------- */
@@ -1592,16 +1593,16 @@ function monthGrid(full) {
   if (!mView) { const n = clock(); mView = { y: n.getFullYear(), m: n.getMonth() }; }
   const days = new Date(mView.y, mView.m + 1, 0).getDate(), table = $('#mGrid');
   if (full) {
-    $('#mTitle').textContent = MONTH_NAMES[mView.m] + ' ' + mView.y;
+    $('#mTitle').textContent = strLang === 'en' ? MONTH_NAMES[mView.m] + ' ' + mView.y : new Date(mView.y, mView.m, 1).toLocaleDateString(sLoc(), { month: 'long', year: 'numeric' });
     $('#mLock').checked = !!lockOf(mView.y + '-' + pad(mView.m + 1));
-    $('#mLockLabel').textContent = 'The dashboard follows this table for all of ' + MONTH_NAMES[mView.m] + ' ' + mView.y;
+    $('#mLockLabel').textContent = 'The dashboard follows this table for all of ' + $('#mTitle').textContent;
     const groups = []; MCOLS.forEach(([, g]) => { const last = groups[groups.length - 1]; if (last && last[0] === g) last[1]++; else groups.push([g, 1]); });
     let html = '<thead><tr><th rowspan="2">Day</th>' + groups.map(([g, n]) => `<th colspan="${n}" class="g">${g === 'Sun' ? '' : g}</th>`).join('') + '</tr><tr>'
       + MCOLS.map(([, , l]) => `<th>${l}</th>`).join('') + '</tr></thead><tbody>';
     html += '<tr class="fill"><td>Every day</td>' + MCOLS.map(([k]) => `<td><input data-fill="${k}" inputmode="numeric" aria-label="Set ${k} for every day"></td>`).join('') + '</tr>';
     for (let d = 1; d <= days; d++) {
       const day = new Date(mView.y, mView.m, d, 12), fri = day.getDay() === 5;
-      html += `<tr data-d="${dayKey(day)}"${fri ? ' class="fri"' : ''}><td>${day.toLocaleDateString('en-GB', { weekday: 'short' })} ${d}${fri ? '<small>Jumu\'ah</small>' : ''}</td>`
+      html += `<tr data-d="${dayKey(day)}"${fri ? ' class="fri"' : ''}><td>${day.toLocaleDateString(sLoc(), { weekday: 'short' })} ${d}${fri ? '<small>Jumu\'ah</small>' : ''}</td>`
         + MCOLS.map(([k]) => `<td><input data-m="${k}" inputmode="numeric" aria-label="${k} on ${dayKey(day)}"></td>`).join('') + '</tr>';
     }
     table.innerHTML = html + '</tbody>';
@@ -1678,7 +1679,7 @@ function clockForm() {
 function clockLive() {
   if ($('#settings').hidden) return;
   const now = clock();
-  setText($('#clockNow'), now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()));
+  setText($('#clockNow'), now.toLocaleDateString(sLoc(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds()));
   setText($('#clockSource'), S.ownClock && S.ownClock.on ? 'Your own date and time' : 'This computer\'s clock');
 }
 function wireClock() {
@@ -1706,7 +1707,7 @@ function wireClock() {
 /* ---------------- Hijri date ---------------- */
 function hijriForm() {
   const now = clock(), st = { today: dayInfo(now) }, h = hijriParts(now, st);
-  setText($('#hijriNow'), h ? h.d + ' ' + HIJRI_MONTHS[h.m - 1] + ' ' + h.y : '–');
+  setText($('#hijriNow'), h ? h.d + ' ' + ((strLang !== 'en' && LANGS[strLang].hijri) || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y : '–');
   const adj = +S.hijri.adjust || 0;
   const fol = S.hijri.follow || 'local', online = !!FEEDS[fol];
   if ($('#hjFollow')) $('#hjFollow').value = fol;
@@ -1799,7 +1800,7 @@ function cardify() {
 }
 
 function wire() {
-  cardify(); lnWire();
+  cardify(); lnWire(); watchSettings();
   $('#sFeedback').addEventListener('click', ev => {
     if (!navigator.onLine) { ev.preventDefault(); const n = $('#sFbOff'); n.hidden = false; setTimeout(() => { n.hidden = true; }, 9000); return; }
     const q = new URLSearchParams({ from: 'app', lang: S.display.lang || 'en', v: typeof BUILD !== 'undefined' ? BUILD : '' });
@@ -2079,6 +2080,71 @@ document.addEventListener('paste', e => {
   } else put(inp, c.one);
 });
 
+
+/* ---------------- settings in the screen's language ----------------
+   Each language's wording lives in i18n/<code>.js (English phrase -> translation). The panel's text is swapped in place,
+   including text the app writes later, so the settings code itself stays in English. */
+let STR = null, strLang = 'en', strBusy = 0;
+const ORIG_T = new WeakMap(), ORIG_A = new WeakMap();
+const sLoc = () => strLang === 'en' ? 'en-GB' : (LANGS[strLang] && LANGS[strLang].locale) || 'en-GB';
+function settingsLang() {
+  const l = LANGS[S.display.lang] && S.display.lang !== 'en' ? S.display.lang : 'en';
+  const done = () => { strLang = STR ? l : 'en'; const st = $('#settings'); if (st) { st.dir = strLang !== 'en' && LANGS[strLang].dir === 'rtl' ? 'rtl' : 'ltr'; st.setAttribute('lang', strLang); } refreshSettingsDates(); try { janazahForm(); nikahForm(); hijriForm(); settingsLive(); } catch (e) { /* settings not built yet */ } trSettings(); };
+  if (l === 'en') { STR = null; return done(); }
+  if (window['S_TR_' + l]) { STR = window['S_TR_' + l]; return done(); }
+  const sc = document.createElement('script'); sc.src = 'i18n/' + l + '.js';
+  sc.onload = () => { if ((LANGS[S.display.lang] ? S.display.lang : 'en') !== l) return; STR = window['S_TR_' + l] || null; done(); };
+  sc.onerror = () => { STR = null; done(); };
+  document.head.append(sc);
+}
+const tw = s => (STR && STR[s]) || s;
+function trPattern(k) {
+  const comma = LANGS[strLang].dir === 'rtl' ? '، ' : (strLang === 'ja' ? '、' : ', ');
+  let m;
+  if ((m = /^Today: adhaan (\S+), salaah (\S+)( \(from timetable\))?$/.exec(k)) && STR['Today: adhaan'])
+    return STR['Today: adhaan'] + ' ' + m[1] + comma + STR['salaah'] + ' ' + m[2] + (m[3] ? ' ' + STR['(from timetable)'] : '');
+  if ((m = /^(Mondays|Tuesdays|Wednesdays|Thursdays|Fridays|Saturdays|Sundays|Every day) at (\d{1,2}:\d{2})$/.exec(k)) && STR[m[1]])
+    return STR[m[1]] + ' ' + (LANGS[strLang].at || '') + ' ' + m[2];
+  if ((m = /^The dashboard follows this table for all of (.+)$/.exec(k)) && STR['The dashboard follows this table for all of'])
+    return STR['The dashboard follows this table for all of'] + ' ' + m[1];
+  return null;
+}
+function trText(en) {
+  const key = en.replace(/\s+/g, ' ').trim(); if (!key || !STR) return en;
+  let t = STR[key] || trPattern(key);
+  if (!t && key.endsWith('.') && STR[key.slice(0, -1)]) t = STR[key.slice(0, -1)] + (LANGS[strLang].dir === 'rtl' || strLang !== 'ja' ? '.' : '。');
+  return t ? en.replace(en.trim(), t) : en;
+}
+function trSettings() {
+  const root = $('#settings'); if (!root) return;
+  strBusy++;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) {
+    if (n.parentElement && n.parentElement.closest('textarea,script,style,.jz-title,.notr')) continue;
+    const cur = n.nodeValue, st = ORIG_T.get(n), en = st && cur === st[1] ? st[0] : cur, out = trText(en);
+    if (out !== cur) n.nodeValue = out;
+    ORIG_T.set(n, [en, out]);
+  }
+  root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(el => {
+    let rec = ORIG_A.get(el); if (!rec) ORIG_A.set(el, rec = {});
+    ['placeholder', 'title', 'aria-label'].forEach(a => {
+      const cur = el.getAttribute(a); if (cur == null) return;
+      const st = rec[a], en = st && cur === st[1] ? st[0] : cur, out = trText(en);
+      if (out !== cur) el.setAttribute(a, out);
+      rec[a] = [en, out];
+    });
+  });
+  strBusy--;
+}
+let trQueued = false;
+function watchSettings() {
+  const root = $('#settings'); if (!root) return;
+  new MutationObserver(() => { if (strBusy || trQueued || strLang === 'en' && !STR) return; trQueued = true; queueMicrotask(() => { trQueued = false; trSettings(); }); })
+    .observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'aria-label'] });
+}
+// dates written in settings follow its language
+function refreshSettingsDates() { try { if ($('#mGrid') && mView) monthGrid(true); } catch (e) { /* not drawn yet */ } }
+
 /* ---------------- screens left on for days ---------------- */
 /* Keep the display awake while Miqaat is showing (the desktop app does this itself). */
 if (!isDesktop) {
@@ -2091,7 +2157,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261211181913';
+const BUILD = '20261215105117';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
