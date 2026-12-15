@@ -1,0 +1,19 @@
+{
+  "name": "miqaat",
+  "version": "1.0.0",
+  "description": "Miqaat: salaah times for the masjid screen",
+  "private": true,
+  "scripts": {
+    "test": "echo \"No tests configured\" && exit 0"
+  },
+  "keywords": [
+    "masjid",
+    "prayer-times",
+    "salaah"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^1.0.0"
+  }
+}

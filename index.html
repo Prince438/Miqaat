@@ -15,6 +15,10 @@
 /* Miqaat installed as an app from the old address opens here; send it straight to the dashboard. In a browser tab this page always shows. */
 try { if (matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) location.replace('app/'); } catch (e) {}
 </script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <style>
 @font-face{font-family:Messiri;font-weight:400;font-display:swap;src:url(app/fonts/el-messiri-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Messiri;font-weight:500;font-display:swap;src:url(app/fonts/el-messiri-latin-500-normal.woff2) format('woff2')}
