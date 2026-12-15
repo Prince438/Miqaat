@@ -1212,9 +1212,15 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 .s-offline{margin:14px 0 0;padding:10px 14px;border-radius:10px;font-size:14px;color:#7a2e1c;background:#fbe4dc;box-shadow:inset 0 0 0 1px #eab4a5}
 .s-offline[hidden]{display:none}
 @media (min-width:641px) and (min-height:521px){
-  .s-fbk{margin-top:auto;padding:10px 12px;gap:11px;border-top:1px solid rgba(184,137,58,.3);border-radius:0 0 10px 10px;color:#6b5a3a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .s-fbk{margin:auto 8px 10px;justify-content:center}
 }
-@media (max-height:520px),(max-width:640px){.s-fbk{flex:none;white-space:nowrap;padding:12px 13px}}
+@media (max-height:520px),(max-width:640px){.s-fbk{flex:none;white-space:nowrap;padding:9px 14px;margin:4px 6px}}
+.s-fbk,.s-fbk:hover{color:#fbeabb;font-weight:600;padding:11px 14px;gap:9px;border-radius:12px;
+  background:linear-gradient(180deg,#1f6b55,#0f4436);
+  box-shadow:inset 0 0 0 1.5px #c9a04f,inset 0 1px 0 rgba(255,255,255,.25),0 3px 8px rgba(15,68,54,.35);text-shadow:0 1px 1px rgba(0,0,0,.35)}
+.s-fbk:hover{background:linear-gradient(180deg,#257a61,#135040);box-shadow:inset 0 0 0 1.5px #e2b75e,inset 0 1px 0 rgba(255,255,255,.3),0 5px 12px rgba(15,68,54,.45)}
+.s-fbk:focus-visible{outline:2px solid #c9a04f;outline-offset:2px}
+.s-fbk svg{stroke:#e2b75e}
 
 /* settings in Arabic and Urdu read right to left; times and numbers stay left to right */
 #settings[dir="rtl"] input[type="time"],#settings[dir="rtl"] input[type="number"],#settings[dir="rtl"] input[type="date"],#settings[dir="rtl"] .coord,#settings[dir="rtl"] #mGrid input{direction:ltr}
