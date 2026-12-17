@@ -66,9 +66,6 @@
         "repo": "Miqaat",
         "releaseType": "release"
       }
-    ],
-    "releaseInfo": {
-      "releaseNotesFile": "release-notes.md"
-    }
+    ]
   }
 }
