@@ -9,8 +9,8 @@ The desktop app wraps the same dashboard as the website (`../app`) so it runs fu
 - Optional phone remote: a phone on the same Wi-Fi opens `http://<pc-address>:8787/` and changes settings after entering the 6-digit PIN shown on the PC.
 
 ## Silent install (for IT or many PCs)
-- Current user: `Miqaat-Beta-Setup-1.0.0.exe /S`
-- All users (needs admin): `Miqaat-Beta-Setup-1.0.0.exe /S /allusers`
+- Current user: `Miqaat-Setup-Beta-1.0.0.exe /S`
+- All users (needs admin): `Miqaat-Setup-Beta-1.0.0.exe /S /allusers`
 - Choose the folder: add `/D=C:\Miqaat` as the last option.
 - Uninstall silently: `"%LOCALAPPDATA%\Programs\Miqaat\Uninstall Miqaat.exe" /S`
 

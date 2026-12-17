@@ -30,7 +30,7 @@
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }],
       "icon": "build/icon.png",
-      "artifactName": "Miqaat-Beta-Setup-${version}.${ext}"
+      "artifactName": "Miqaat-Setup-Beta-${version}.${ext}"
     },
     "nsis": {
       "oneClick": false,
