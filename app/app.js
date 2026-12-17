@@ -1296,7 +1296,7 @@ function fillForm() {
   });
   $('#timeRows').innerHTML = PRAYERS.map(p => `<div class="tcard" data-k="${p.k}">
     <div class="tc-head"><strong>${p.en}</strong><span class="tc-today"></span></div>${p.k === 'maghrib' ? `
-    <label class="check tc-sun"><input type="checkbox" id="mgAuto"><span>Change with sunset each day<small>The adhaan moves with sunset through the year, and the salaah follows a few minutes later. Turn it off to set fixed times instead.</small></span></label>` : ''}
+    <label class="check tc-sun"><input type="checkbox" id="mgAuto"><span>Change with sunset each day<small>The adhaan moves with sunset through the year, and the salaah follows a few minutes later. This works without internet. Turn it off to set fixed times instead.</small></span></label>` : ''}
     <div class="tc-line"><span class="tc-lab">Adhaan</span>
       <select data-a="${p.k}.mode" aria-label="${p.en} adhaan"><option value="auto">When the salaah time begins</option><option value="offset">Minutes after the time begins</option><option value="fixed">Fixed time</option></select>
       <input type="time" data-a="${p.k}.time" aria-label="${p.en} adhaan time"><input type="number" min="0" max="120" data-a="${p.k}.offset" aria-label="${p.en} adhaan minutes after the time begins"></div>
@@ -2157,7 +2157,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217113041';
+const BUILD = '20261217175412';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
