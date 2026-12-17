@@ -2266,12 +2266,19 @@ if (isDesktop && shell.updates) {
   shell.version().then(v => { $('#updVer').textContent = v; });
 
   const drawScreens = list => {
-    const sel = $('#prefScreen'); sel.textContent = '';
-    list.forEach(d => { const o = el('option', '', 'Screen ' + d.n + ', ' + d.width + ' × ' + d.height + (d.primary ? ' (' + tw('main screen') + ')' : '')); o.value = d.id; o.selected = d.chosen; sel.append(o); });
+    const box = $('#prefScreens'); box.textContent = '';
+    list.forEach(d => {
+      const l = el('label', 'check scr'), i = el('input'); i.type = 'checkbox'; i.value = d.id; i.checked = d.chosen;
+      l.append(i, document.createTextNode(tw('Screen') + ' ' + d.n + ', ' + d.width + ' × ' + d.height + (d.primary ? ' (' + tw('main screen') + ')' : '')));
+      box.append(l);
+    });
     $('#screenRow').hidden = list.length < 2;
   };
-  $('#prefScreen').onchange = e => shell.setScreen(+e.target.value).then(drawScreens);
-
+  $('#prefScreens').onchange = e => {
+    const ids = $$('#prefScreens input:checked').map(i => +i.value);
+    if (!ids.length) { e.target.checked = true; return; }
+    shell.setScreen(ids).then(drawScreens);
+  };
   const drawRemote = r => {
     $('#prefRemote').checked = !!r.on;
     const has = r.running && r.urls.length;
@@ -2291,6 +2298,13 @@ if (isDesktop && shell.updates) {
     showUpd();
   };
 }
+
+/* Several screens at once: when another Miqaat window changes the settings, show them here too. */
+addEventListener('storage', e => {
+  if (e.key !== KEY || remotePush) return;
+  S = load(); rowsSig = ''; dialSig = ''; render(); showTicker(false);
+  if (!$('#settings').hidden) fillForm();
+});
 
 /* ---------------- phone remote: this page opened from a phone on the masjid Wi-Fi ---------------- */
 if (!isDesktop && new URLSearchParams(location.search).get('remote') && location.port === '8787') {
@@ -2344,7 +2358,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217210740';
+const BUILD = '20261217211501';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

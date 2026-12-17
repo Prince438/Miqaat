@@ -1284,3 +1284,6 @@ html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:
 .s-tabs .s-quit[hidden]{display:none}
 @media (min-width:641px) and (min-height:521px){ .s-tabs .s-fbk{margin-bottom:8px} }
 @media (max-height:520px),(max-width:640px){ .s-tabs .s-quit{flex:none;white-space:nowrap;margin:4px 6px;padding:9px 14px} }
+.s-lab{margin:12px 0 6px;font-size:14.5px;color:#4a524d}
+.scr-list{display:grid;gap:6px;margin-bottom:6px}
+.scr-list .scr{margin:0;padding:10px 12px;border-radius:10px;background:#fffdf7;box-shadow:inset 0 0 0 1px #e1d3b0}

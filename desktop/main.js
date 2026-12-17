@@ -7,15 +7,14 @@ const { pathToFileURL } = require('url');
 
 const APP_DIR = path.join(__dirname, 'app');
 const PREFS_FILE = () => path.join(app.getPath('userData'), 'prefs.json');
-const DEFAULT_PREFS = { startFullscreen: true, autostart: true, displayId: null, autoCheck: true, remote: { on: false, pin: '' } };
+const DEFAULT_PREFS = { startFullscreen: true, autostart: true, displayIds: null, autoCheck: true, remote: { on: false, pin: '' } };
 
-let win = null;
 let prefs = null;
 let quitting = false;
 
 /* ---------------- one copy only ---------------- */
 if (!app.requestSingleInstanceLock()) { app.quit(); }
-app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });
+app.on('second-instance', () => { const w = mainWin(); if (w) { if (w.isMinimized()) w.restore(); w.show(); w.focus(); } });
 
 /* ---------------- preferences kept on this computer ---------------- */
 function loadPrefs() {
@@ -42,58 +41,69 @@ function serveFiles() {
   });
 }
 
-/* ---------------- choosing the screen ---------------- */
-function targetDisplay() {
-  const all = screen.getAllDisplays();
-  return all.find(d => d.id === prefs.displayId) || screen.getPrimaryDisplay();
-}
-function placeOnDisplay(full) {
-  if (!win) return;
-  const d = targetDisplay();
-  const wasFull = win.isFullScreen();
-  if (wasFull) win.setFullScreen(false);
-  const b = d.workArea;
-  win.setBounds({ x: b.x + Math.round(b.width * 0.1), y: b.y + Math.round(b.height * 0.1), width: Math.round(b.width * 0.8), height: Math.round(b.height * 0.8) });
-  if (full === undefined ? wasFull : full) setTimeout(() => { win.setBounds(d.bounds); win.setFullScreen(true); }, 150);
+/* ---------------- screens: Miqaat can show on one or several at once ---------------- */
+// One window per chosen screen. They share the same settings; the first one is the main window.
+const wins = new Map(); // display id -> window
+// MIQAAT_TEST_SCREENS=2 splits one test screen into two, to try several screens without the hardware.
+const allDisplays = () => {
+  if (process.env.MIQAAT_TEST_SCREENS !== '2') return screen.getAllDisplays();
+  const d = screen.getPrimaryDisplay(), w = Math.floor(d.bounds.width / 2), h = d.bounds.height;
+  const mk = (id, x) => ({ id, label: 'Test ' + id, scaleFactor: 1, size: { width: w, height: h }, bounds: { x, y: 0, width: w, height: h }, workArea: { x, y: 0, width: w, height: h } });
+  return [mk(1, 0), mk(2, w)];
+};
+const primaryDisplay = () => allDisplays()[0] && process.env.MIQAAT_TEST_SCREENS === '2' ? allDisplays()[0] : screen.getPrimaryDisplay();
+const mainWin = () => { for (const w of wins.values()) if (!w.isDestroyed()) return w; return null; };
+const allWins = () => [...wins.values()].filter(w => !w.isDestroyed());
+function chosenIds() {
+  const all = allDisplays().map(d => d.id);
+  let ids = Array.isArray(prefs.displayIds) ? prefs.displayIds : (prefs.displayId != null ? [prefs.displayId] : []);
+  ids = ids.filter(id => all.includes(id));
+  return ids.length ? ids : [primaryDisplay().id];
 }
 function displayList() {
-  const prim = screen.getPrimaryDisplay().id;
-  return screen.getAllDisplays().map((d, i) => ({
+  const prim = primaryDisplay().id, on = chosenIds();
+  return allDisplays().map((d, i) => ({
     id: d.id, n: i + 1, primary: d.id === prim, width: Math.round(d.size.width * d.scaleFactor), height: Math.round(d.size.height * d.scaleFactor),
-    label: d.label || '', chosen: d.id === targetDisplay().id,
+    label: d.label || '', chosen: on.includes(d.id),
   }));
 }
-
-/* ---------------- the window ---------------- */
-function createWindow() {
-  const d = targetDisplay(), b = d.workArea;
-  win = new BrowserWindow({
+const fullOn = (w, d) => { w.setBounds(d.bounds); w.setFullScreen(true); };
+function openOn(d) {
+  const b = d.workArea;
+  const w = new BrowserWindow({
     x: b.x + Math.round(b.width * 0.1), y: b.y + Math.round(b.height * 0.1), width: Math.round(b.width * 0.8), height: Math.round(b.height * 0.8),
     backgroundColor: '#0b1f1a', show: false, title: 'Miqaat', icon: path.join(APP_DIR, 'icons', 'icon-512.png'),
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
-  Menu.setApplicationMenu(null);
-  win.loadURL('miqaat://app/index.html');
-  win.once('ready-to-show', () => {
-    win.show();
-    if (prefs.startFullscreen) { win.setBounds(d.bounds); win.setFullScreen(true); }
-  });
+  wins.set(d.id, w);
+  w.loadURL('miqaat://app/index.html');
+  w.once('ready-to-show', () => { w.show(); if (prefs.startFullscreen || wins.size > 1) fullOn(w, d); });
   // Links to the website open in the normal browser, not inside the masjid screen.
-  win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) osShell.openExternal(url); return { action: 'deny' }; });
-  win.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('miqaat://')) { e.preventDefault(); if (/^https?:/.test(url)) osShell.openExternal(url); } });
-
+  w.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) osShell.openExternal(url); return { action: 'deny' }; });
+  w.webContents.on('will-navigate', (e, url) => { if (!url.startsWith('miqaat://')) { e.preventDefault(); if (/^https?:/.test(url)) osShell.openExternal(url); } });
   // Self-recovery: if the page crashes or freezes, bring it back.
-  win.webContents.on('render-process-gone', () => { if (!quitting) setTimeout(() => win && win.reload(), 2000); });
+  w.webContents.on('render-process-gone', () => { if (!quitting) setTimeout(() => { if (!w.isDestroyed()) w.reload(); }, 2000); });
   let hang = null;
-  win.on('unresponsive', () => { hang = setTimeout(() => win && win.webContents.forcefullyCrashRenderer(), 30000); });
-  win.on('responsive', () => { clearTimeout(hang); });
-  win.on('closed', () => { win = null; });
+  w.on('unresponsive', () => { hang = setTimeout(() => { if (!w.isDestroyed()) w.webContents.forcefullyCrashRenderer(); }, 30000); });
+  w.on('responsive', () => { clearTimeout(hang); });
+  w.on('closed', () => { if (wins.get(d.id) === w) wins.delete(d.id); });
+  return w;
 }
-
+// Open a window on every chosen screen, close windows on screens no longer chosen or unplugged.
+function syncWindows() {
+  const want = chosenIds(), byId = new Map(allDisplays().map(d => [d.id, d]));
+  for (const [id, w] of [...wins]) if (!want.includes(id) || !byId.has(id)) { wins.delete(id); if (!w.isDestroyed()) w.destroy(); }
+  for (const id of want) {
+    const d = byId.get(id), w = wins.get(id);
+    if (!w || w.isDestroyed()) openOn(d);
+    else if (w.isFullScreen()) { w.setFullScreen(false); setTimeout(() => fullOn(w, d), 150); }
+  }
+}
 // If a screen is unplugged or the TV turns off and on, put Miqaat back where it belongs.
 function watchScreens() {
-  const again = () => setTimeout(() => { if (win && win.isFullScreen()) placeOnDisplay(true); }, 1500);
+  let t = null;
+  const again = () => { clearTimeout(t); t = setTimeout(syncWindows, 1500); };
   screen.on('display-added', again);
   screen.on('display-removed', again);
 }
@@ -106,7 +116,7 @@ function updError(e) {
   if (/\b40[14]\b|No published versions|Unable to find latest version|Cannot find latest|latest\.yml/i.test(m)) return { state: 'none' };
   return { state: 'error', message: m.split('\n')[0].slice(0, 200) };
 }
-const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
+const send = (ch, data) => { allWins().forEach(w => w.webContents.send(ch, data)); };
 function setupUpdates() {
   if (!app.isPackaged) return;
   try { updater = require('electron-updater').autoUpdater; } catch (e) { return; }
@@ -143,17 +153,26 @@ function wireIpc() {
     if ('autostart' in (p || {})) applyAutostart();
     return prefs;
   });
-  ipcMain.on('win:fullscreen', () => {
-    if (!win) return;
-    if (win.isFullScreen()) win.setFullScreen(false);
-    else { win.setBounds(targetDisplay().bounds); win.setFullScreen(true); }
+  // Full screen applies to the window that asked, on its own screen.
+  const winOf = e => BrowserWindow.fromWebContents(e.sender);
+  const dispOf = w => screen.getDisplayMatching(w.getBounds());
+  ipcMain.on('win:fullscreen', e => {
+    const w = winOf(e); if (!w) return;
+    if (w.isFullScreen()) w.setFullScreen(false);
+    else { const id = [...wins].find(([, x]) => x === w); const d = (id && allDisplays().find(x => x.id === id[0])) || dispOf(w); fullOn(w, d); }
   });
-  ipcMain.on('win:leave', () => { if (win && win.isFullScreen()) win.setFullScreen(false); });
+  ipcMain.on('win:leave', e => { const w = winOf(e); if (w && w.isFullScreen()) w.setFullScreen(false); });
   ipcMain.on('app:quit', () => { quitting = true; app.quit(); });
   ipcMain.handle('app:version', () => app.getVersion());
 
   ipcMain.handle('screens:list', () => displayList());
-  ipcMain.handle('screens:set', (e, id) => { prefs.displayId = id; savePrefs(); placeOnDisplay(true); return displayList(); });
+  ipcMain.handle('screens:set', (e, ids) => {
+    ids = (Array.isArray(ids) ? ids : [ids]).map(Number).filter(n => !Number.isNaN(n));
+    if (!ids.length) return displayList();
+    prefs.displayIds = ids; delete prefs.displayId; savePrefs();
+    setTimeout(syncWindows, 50);
+    return displayList();
+  });
 
   ipcMain.on('upd:auto', () => autoCheck(30 * 60 * 1000));
   ipcMain.handle('upd:check', async () => {
@@ -178,12 +197,12 @@ app.whenReady().then(() => {
   if (!fs.existsSync(PREFS_FILE())) { savePrefs(); applyAutostart(); }
   serveFiles();
   wireIpc();
-  createWindow();
+  syncWindows();
   watchScreens();
   setupUpdates();
   // Keep the screen on and the PC awake while Miqaat is showing.
   powerSaveBlocker.start('prevent-display-sleep');
-  remote.start({ getWin: () => win, prefs: () => prefs, savePrefs, appDir: APP_DIR });
+  remote.start({ getWin: () => mainWin(), prefs: () => prefs, savePrefs, appDir: APP_DIR });
 });
 app.on('before-quit', () => { quitting = true; });
 app.on('window-all-closed', () => app.quit());

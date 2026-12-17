@@ -1,6 +1,4 @@
+- Show Miqaat on more than one screen at the same time, for example the main hall TV and a screen in the wudu area. Choose the screens under Settings, Display.
+- Close Miqaat is now a red button under Send feedback in settings.
 - New welcome step: fill in your masjid's own adhaan and salaah times straight away, or leave them for later.
-- Settings, Backup now has "Show the welcome steps" to go through the welcome card again with your current settings.
-- Updates have their own page in settings, with a red dot when a new version is out.
-- Miqaat checks for updates shortly after opening and when settings are opened.
-- Updates download in one go and show an Installing step.
-- The phone remote shows the masjid Wi-Fi address first.
+- Settings, Backup has "Show the welcome steps" to go through the welcome card again with your current settings.

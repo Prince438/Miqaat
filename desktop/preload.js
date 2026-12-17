@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('shell', {
   quit: () => ipcRenderer.send('app:quit'),
   version: () => ipcRenderer.invoke('app:version'),
   screens: () => ipcRenderer.invoke('screens:list'),
-  setScreen: id => ipcRenderer.invoke('screens:set', id),
+  setScreen: ids => ipcRenderer.invoke('screens:set', ids),
   updates: {
     check: () => ipcRenderer.invoke('upd:check'),
     auto: () => ipcRenderer.send('upd:auto'),
