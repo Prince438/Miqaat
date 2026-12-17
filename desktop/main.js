@@ -104,7 +104,7 @@ let updater = null;
 function updError(e) {
   const m = String((e && e.message) || e);
   if (/\b40[14]\b|No published versions|Unable to find latest version|Cannot find latest|latest\.yml/i.test(m)) return { state: 'none' };
-  return { state: 'error', message: m.split('\n')[0] };
+  return { state: 'error', message: m.split('\n')[0].slice(0, 200) };
 }
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 function setupUpdates() {
@@ -112,6 +112,10 @@ function setupUpdates() {
   try { updater = require('electron-updater').autoUpdater; } catch (e) { return; }
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = false;
+  // Keep a short record of what the updater did, for fixing problems.
+  const logFile = path.join(app.getPath('userData'), 'updates.log');
+  const log = (lvl, m) => { try { fs.appendFileSync(logFile, new Date().toISOString() + ' ' + lvl + ' ' + m + '\n'); } catch (e) { /* ignore */ } };
+  updater.logger = { info: m => log('info', m), warn: m => log('warn', m), error: m => log('error', m), debug: () => {} };
   updater.on('checking-for-update', () => send('upd', { state: 'checking' }));
   updater.on('update-available', i => send('upd', { state: 'available', version: i.version, notes: typeof i.releaseNotes === 'string' ? i.releaseNotes.replace(/<[^>]+>/g, '').trim() : '' }));
   updater.on('update-not-available', () => send('upd', { state: 'none' }));

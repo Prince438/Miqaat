@@ -2184,11 +2184,16 @@ if (isDesktop && shell.updates) {
     else if (st === 'available') msg([el('span', '', 'A new version is ready to download:'), document.createTextNode(' '), vb(upd.version)].concat(upd.notes ? [el('br'), el('span', 'notr', upd.notes.slice(0, 400))] : []));
     else if (st === 'downloading') { const bar = el('span', 'upd-bar'); const i = el('i'); i.style.width = (upd.percent || 0) + '%'; bar.append(i); msg([el('span', '', 'Downloading the update...'), document.createTextNode(' ' + (upd.percent || 0) + '%'), bar]); }
     else if (st === 'ready') msg(['The update is ready. Miqaat will close for a moment and open again with the new version.'], 'good');
-    else if (st === 'error') msg(["Couldn't check for updates. Check that this computer is connected to the internet, then try again."], 'err');
+    else if (st === 'error') msg([upd.during === 'download' ? "The update couldn't be downloaded or installed. Check that this computer is connected to the internet, then try again." : "Couldn't check for updates. Check that this computer is connected to the internet, then try again."].concat(upd.message ? [el('br'), el('small', 'notr upd-detail', upd.message)] : []), 'err');
     else if (st === 'dev') msg(['Updates work in the installed app.']);
     else msg(null);
   };
-  shell.updates.on(d => { upd = Object.assign({}, d.state === 'downloading' || d.state === 'ready' ? upd : {}, d); showUpd(); });
+  shell.updates.on(d => {
+    const during = upd.state === 'downloading' ? 'download' : '';
+    upd = Object.assign({}, d.state === 'downloading' || d.state === 'ready' ? upd : {}, d);
+    if (d.state === 'error' && during) upd.during = during;
+    showUpd();
+  });
   $('#updCheck').onclick = () => { upd = { state: 'checking' }; showUpd(); shell.updates.check(); };
   const goUpd = () => { if (upd.state === 'ready') shell.updates.install(); else if (upd.state === 'available') { upd.state = 'downloading'; upd.percent = 0; showUpd(); shell.updates.download(); } };
   $('#updGo').onclick = goUpd;
@@ -2277,7 +2282,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217194410';
+const BUILD = '20261217195220';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
