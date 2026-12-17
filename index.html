@@ -502,11 +502,22 @@ footer .brand{justify-content:center;margin-bottom:10px}
 })();
 </script>
 <script>
-/* Point the Windows button straight at the newest installer. */
-fetch('https://api.github.com/repos/Prince438/Miqaat/releases/latest').then(r => r.ok ? r.json() : null).then(j => {
-  const a = j && (j.assets || []).find(x => /\.exe$/i.test(x.name));
-  if (a) document.getElementById('dlWin').href = a.browser_download_url;
-}).catch(() => {});
+/* The Windows button always gets the newest installer: it asks GitHub at the moment of the click,
+   so a page left open for days never hands out an old version. */
+(() => {
+  const btn = document.getElementById('dlWin'), page = 'https://github.com/Prince438/Miqaat/releases/latest';
+  const newest = () => fetch('https://api.github.com/repos/Prince438/Miqaat/releases/latest', { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { const a = j && (j.assets || []).find(x => /\.exe$/i.test(x.name)); return a ? a.browser_download_url : null; });
+  btn.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    let done = false;
+    const go = url => { if (done) return; done = true; location.href = url || page; };
+    setTimeout(() => go(page), 5000);
+    newest().then(go, () => go(page));
+  });
+})();
 </script>
 </body>
 </html>
