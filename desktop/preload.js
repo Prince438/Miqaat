@@ -1,0 +1,25 @@
+// The small set of things the dashboard may ask the Windows app to do.
+const { contextBridge, ipcRenderer } = require('electron');
+
+contextBridge.exposeInMainWorld('shell', {
+  toggleFullscreen: () => ipcRenderer.send('win:fullscreen'),
+  leaveFullscreen: () => ipcRenderer.send('win:leave'),
+  getPrefs: () => ipcRenderer.invoke('prefs:get'),
+  setPrefs: p => ipcRenderer.invoke('prefs:set', p),
+  quit: () => ipcRenderer.send('app:quit'),
+  version: () => ipcRenderer.invoke('app:version'),
+  screens: () => ipcRenderer.invoke('screens:list'),
+  setScreen: id => ipcRenderer.invoke('screens:set', id),
+  updates: {
+    check: () => ipcRenderer.invoke('upd:check'),
+    download: () => ipcRenderer.invoke('upd:download'),
+    install: () => ipcRenderer.send('upd:install'),
+    on: cb => ipcRenderer.on('upd', (e, d) => cb(d)),
+  },
+  remote: {
+    info: () => ipcRenderer.invoke('remote:info'),
+    set: on => ipcRenderer.invoke('remote:set', on),
+    newPin: () => ipcRenderer.invoke('remote:newpin'),
+    onSettings: cb => ipcRenderer.on('remote:settings', (e, s) => cb(s)),
+  },
+});

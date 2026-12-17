@@ -151,6 +151,8 @@
   </nav>
 
   <div class="s-body">
+    <div class="s-upd desk" id="updBanner" role="status" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span><b>A new version of Miqaat is available.</b> <span class="upd-v" id="updBannerV"></span></span><button type="button" class="btn primary" id="updBannerGo">See update</button></div>
+    <div class="s-remote" id="remoteBar" hidden><span id="remoteState">Connected to the masjid screen</span></div>
     <div class="s-nudge" id="sNudge" role="alert" hidden><span>You have a notice that isn't saved, so it won't show on the screen. Save it, or press Close again to leave it unsaved.</span><button type="button" class="btn" id="sNudgeGo">Show me</button></div>
     <p class="s-offline" id="sFbOff" role="alert" hidden>This screen is offline, so feedback can't be sent from here right now. Try again once the internet is back, or use another device.</p>
     <p class="smode-note">Showing the everyday settings. Choose Advanced settings at the top to see everything.</p>
@@ -419,11 +421,37 @@
       <h3>This computer</h3>
       <label class="check desk"><input type="checkbox" id="prefFull">Open in full screen</label>
       <label class="check desk"><input type="checkbox" id="prefAuto">Start automatically when Windows starts</label>
+      <label class="desk" id="screenRow">Show Miqaat on<select id="prefScreen"></select></label>
+      <p class="hint desk">The screen stays on and the computer won't go to sleep while Miqaat is open. If Miqaat ever closes by accident, it opens again by itself.</p>
       <div class="rowbtns">
         <button class="btn" id="btnFull">Switch full screen (F11)</button>
         <button class="btn desk" id="btnQuit">Close Miqaat</button>
       </div>
       <p class="hint">Keys: F11 full screen, S settings, Esc close settings or leave full screen.</p>
+      <h3 class="desk" id="updTitle">Updates</h3>
+      <div class="desk" id="updBox">
+        <p class="hint">Version <b class="notr" id="updVer">–</b></p>
+        <label class="check"><input type="checkbox" id="prefUpd">Tell me when a new version is out (needs internet)</label>
+        <div class="rowbtns"><button type="button" class="btn" id="updCheck">Check for updates</button><button type="button" class="btn primary" id="updGo" hidden>Download update</button></div>
+        <p class="upd-msg" id="updMsg" aria-live="polite" hidden></p>
+        <p class="hint">Updates never install by themselves. Miqaat restarts after an update and keeps all your settings.</p>
+      </div>
+      <h3 class="desk">Phone remote</h3>
+      <div class="desk" id="remoteBox">
+        <label class="check"><input type="checkbox" id="prefRemote">Let a phone on this Wi-Fi change the settings</label>
+        <div class="rm-on" id="remoteOn" hidden>
+          <img id="rmQr" alt="" width="132" height="132">
+          <div>
+            <p class="hint">On a phone connected to the same Wi-Fi, scan the code or open:</p>
+            <p class="rm-url notr" id="rmUrl"></p>
+            <p class="hint">PIN</p>
+            <p class="rm-pin notr" id="rmPin"></p>
+            <div class="rowbtns"><button type="button" class="btn" id="rmNewPin">New PIN</button></div>
+          </div>
+        </div>
+        <p class="hint" id="rmNoNet" hidden>This computer isn't on a network right now. Connect it to the masjid Wi-Fi or cable to use the phone remote.</p>
+        <p class="hint">Only people who know the PIN can change anything. Make a new PIN to lock out phones that used the old one.</p>
+      </div>
     </section>
 
     <section data-pane="messages" hidden>

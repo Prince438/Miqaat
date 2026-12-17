@@ -1,0 +1,49 @@
+{
+  "name": "miqaat",
+  "productName": "Miqaat",
+  "version": "1.0.0",
+  "description": "Salaah time dashboard for masjid screens",
+  "author": "Prince",
+  "homepage": "https://miqaat-teal.vercel.app",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "node copy-app.js && electron .",
+    "dist": "node copy-app.js && electron-builder --win --x64",
+    "release": "node copy-app.js && electron-builder --win --x64 --publish always"
+  },
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.miqaat.desktop",
+    "productName": "Miqaat",
+    "copyright": "Miqaat",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "remote.js", "app/**/*", "!app/presets/**/*.webp.tmp"],
+    "asar": true,
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.png",
+      "artifactName": "Miqaat-Setup-${version}.${ext}",
+      "publisherName": "Miqaat"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Miqaat",
+      "uninstallDisplayName": "Miqaat",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [{ "provider": "github", "owner": "Prince438", "repo": "Miqaat", "releaseType": "release" }]
+  }
+}

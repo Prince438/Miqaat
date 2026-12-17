@@ -59,7 +59,8 @@ function load() {
 }
 let S = load();
 let rev = 0;
-function save() { rev++; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep running with in-memory settings */ } }
+let remotePush = null;
+function save() { rev++; if (remotePush) { remotePush(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep running with in-memory settings */ } }
 const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
 
@@ -1272,6 +1273,7 @@ function readFile(input, cb) {
 
 /* ---------------- settings panel ---------------- */
 const isDesktop = !!window.shell;
+let deskRefresh = null;
 /* In the desktop app the Miqaat mark opens the website in the browser. */
 if (isDesktop) { const b = document.getElementById('sBrand'); if (b) { b.href = 'https://miqaat-teal.vercel.app/'; b.target = '_blank'; b.rel = 'noopener'; } }
 /* On a phone the turn-sideways message shows a phone turning; elsewhere a plain frame. */
@@ -1756,7 +1758,7 @@ function applyMode() {
   if (simple && cur && cur.classList.contains('adv')) $('[data-tab="masjid"]').click();
 }
 
-function openSettings() { fillForm(); $('#settings').hidden = false; shell.getPrefs().then(p => { $('#prefFull').checked = !!(p && p.startFullscreen); $('#prefAuto').checked = !!(p && p.autostart); }); $('#sClose').focus(); }
+function openSettings() { fillForm(); $('#settings').hidden = false; if (deskRefresh) deskRefresh(); shell.getPrefs().then(p => { $('#prefFull').checked = !!(p && p.startFullscreen); $('#prefAuto').checked = !!(p && p.autostart); }); $('#sClose').focus(); }
 function closeSettings() { $('#settings').hidden = true; }
 
 /* Settings layout: a title for each page, and each group of settings in its own card. */
@@ -1997,7 +1999,7 @@ if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownlo
 /* On a website, keep a copy of every file so the dashboard still opens and runs with no internet. */
 welcome();
 feedFetch(false);
-if (!isDesktop && canDownload() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+if (!isDesktop && !/[?&]remote=/.test(location.search) && canDownload() && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) { /* not available here */ }
 }
 
@@ -2018,7 +2020,7 @@ function methodFor(lat, lng) {
 }
 function welcome() {
   const box = $('#welcome'), q = new URLSearchParams(location.search);
-  let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ }
+  let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ } if (remotePush || /[?&]remote=/.test(location.search)) saved = true;
   if (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box) return;
   $('#wName').value = ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
   $('#wLang').value = S.display.lang || 'en'; $('#wLang').onchange = e => { S.display.lang = e.target.value; rowsSig = ''; dialSig = ''; render(); showTicker(false); if (pfW) pfW.draw(); };
@@ -2157,6 +2159,111 @@ function watchSettings() {
 // dates written in settings follow its language
 function refreshSettingsDates() { try { if ($('#mGrid') && mView) monthGrid(true); } catch (e) { /* not drawn yet */ } }
 
+
+/* ---------------- Windows app: screen, updates, phone remote ---------------- */
+if (isDesktop && shell.updates) {
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const msg = (parts, kind) => {
+    const m = $('#updMsg'); m.hidden = !parts; m.className = 'upd-msg' + (kind ? ' ' + kind : ''); m.textContent = '';
+    (parts || []).forEach(p => m.append(typeof p === 'string' ? document.createTextNode(p) : p));
+  };
+  const vb = v => el('b', 'notr', v);
+  let upd = { state: 'idle' };
+  const showUpd = () => {
+    const st = upd.state, go = $('#updGo'), ban = $('#updBanner');
+    ban.hidden = !(st === 'available' || st === 'ready' || st === 'downloading');
+    $('#updBannerV').textContent = ''; if (upd.version) $('#updBannerV').append(document.createTextNode(tw('Version') + ' '), vb(upd.version));
+    $('#updBannerGo').textContent = st === 'ready' ? 'Restart and update' : 'See update';
+    go.hidden = !(st === 'available' || st === 'ready');
+    go.textContent = st === 'ready' ? 'Restart and update' : 'Download update';
+    $('#updCheck').disabled = st === 'checking' || st === 'downloading';
+    if (st === 'checking') msg(['Checking for updates...']);
+    else if (st === 'none') msg(['You have the latest version.'], 'good');
+    else if (st === 'available') msg([el('span', '', 'A new version is ready to download:'), document.createTextNode(' '), vb(upd.version)].concat(upd.notes ? [el('br'), el('span', 'notr', upd.notes.slice(0, 400))] : []));
+    else if (st === 'downloading') { const bar = el('span', 'upd-bar'); const i = el('i'); i.style.width = (upd.percent || 0) + '%'; bar.append(i); msg([el('span', '', 'Downloading the update...'), document.createTextNode(' ' + (upd.percent || 0) + '%'), bar]); }
+    else if (st === 'ready') msg(['The update is ready. Miqaat will close for a moment and open again with the new version.'], 'good');
+    else if (st === 'error') msg(["Couldn't check for updates. Check that this computer is connected to the internet, then try again."], 'err');
+    else if (st === 'dev') msg(['Updates work in the installed app.']);
+    else msg(null);
+  };
+  shell.updates.on(d => { upd = Object.assign({}, d.state === 'downloading' || d.state === 'ready' ? upd : {}, d); showUpd(); });
+  $('#updCheck').onclick = () => { upd = { state: 'checking' }; showUpd(); shell.updates.check(); };
+  const goUpd = () => { if (upd.state === 'ready') shell.updates.install(); else if (upd.state === 'available') { upd.state = 'downloading'; upd.percent = 0; showUpd(); shell.updates.download(); } };
+  $('#updGo').onclick = goUpd;
+  $('#updBannerGo').onclick = () => {
+    if (upd.state === 'ready') return shell.updates.install();
+    const t = $('#sTabs [data-tab="display"]'); if (t) t.click();
+    setTimeout(() => { const h = $('#updTitle'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+  };
+  $('#prefUpd').onchange = e => shell.setPrefs({ autoCheck: e.target.checked });
+  shell.version().then(v => { $('#updVer').textContent = v; });
+
+  const drawScreens = list => {
+    const sel = $('#prefScreen'); sel.textContent = '';
+    list.forEach(d => { const o = el('option', '', 'Screen ' + d.n + ', ' + d.width + ' × ' + d.height + (d.primary ? ' (' + tw('main screen') + ')' : '')); o.value = d.id; o.selected = d.chosen; sel.append(o); });
+    $('#screenRow').hidden = list.length < 2;
+  };
+  $('#prefScreen').onchange = e => shell.setScreen(+e.target.value).then(drawScreens);
+
+  const drawRemote = r => {
+    $('#prefRemote').checked = !!r.on;
+    const has = r.running && r.urls.length;
+    $('#remoteOn').hidden = !(r.on && has); $('#rmNoNet').hidden = !(r.on && !has);
+    $('#rmUrl').textContent = r.urls[0] || ''; $('#rmPin').textContent = (r.pin || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
+    if (r.qr) $('#rmQr').src = r.qr;
+  };
+  $('#prefRemote').onchange = e => shell.remote.set(e.target.checked).then(drawRemote);
+  $('#rmNewPin').onclick = () => shell.remote.newPin().then(drawRemote);
+  shell.remote.onSettings(o => { S = merge(DEFAULTS, o); changed(); if (!$('#settings').hidden) fillForm(); });
+
+  deskRefresh = () => {
+    shell.getPrefs().then(p => { $('#prefUpd').checked = p.autoCheck !== false; });
+    shell.screens().then(drawScreens);
+    shell.remote.info().then(drawRemote);
+    showUpd();
+  };
+}
+
+/* ---------------- phone remote: this page opened from a phone on the masjid Wi-Fi ---------------- */
+if (!isDesktop && new URLSearchParams(location.search).get('remote') && location.port === '8787') {
+  document.documentElement.classList.add('remote');
+  let token = sessionStorage.getItem('miqaat.remote') || '', timer = 0, busy = false, again = false;
+  const bar = (t, bad) => { const b = $('#remoteBar'); b.hidden = false; b.classList.toggle('bad', !!bad); $('#remoteState').textContent = t; };
+  const api = (p, o = {}) => fetch('/api/' + p, Object.assign({ cache: 'no-store' }, o, { headers: Object.assign({ 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, o.headers || {}) }));
+  const push = async () => {
+    if (busy) { again = true; return; }
+    busy = true; bar('Sending to the masjid screen...');
+    try { const r = await api('settings', { method: 'PUT', body: JSON.stringify(S) }); if (r.status === 401) { login(); throw 0; } if (!r.ok) throw 0; bar('Saved on the masjid screen'); }
+    catch (e) { bar("Couldn't reach the masjid screen. Check that this phone is on the masjid Wi-Fi.", true); }
+    busy = false; if (again) { again = false; push(); }
+  };
+  const start = async () => {
+    const r = await api('settings');
+    if (r.status === 401) return login();
+    const j = await r.json();
+    remotePush = () => { clearTimeout(timer); timer = setTimeout(push, 500); };
+    S = merge(DEFAULTS, j.settings || {}); rowsSig = ''; dialSig = ''; render(); openSettings();
+    bar('Connected to the masjid screen');
+  };
+  const login = () => {
+    if ($('#rmLogin')) return;
+    const w = document.createElement('div'); w.id = 'rmLogin';
+    w.innerHTML = '<form><h2>Miqaat phone remote</h2><p>Type the PIN shown on the masjid computer, under Settings, Display, Phone remote.</p><input inputmode="numeric" autocomplete="one-time-code" maxlength="7" aria-label="PIN" required><button class="btn primary">Connect</button><p class="err" aria-live="polite"></p></form>';
+    document.body.append(w);
+    const f = $('form', w), inp = $('input', w), err = $('.err', w);
+    inp.focus();
+    f.onsubmit = async e => {
+      e.preventDefault(); err.textContent = '';
+      try {
+        const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: inp.value.replace(/\D/g, '') }) });
+        if (r.status === 429) { err.textContent = 'Too many tries. Wait a minute, then try again.'; return; }
+        if (!r.ok) { err.textContent = "That PIN isn't right. Check the masjid computer and try again."; inp.select(); return; }
+        token = (await r.json()).token; sessionStorage.setItem('miqaat.remote', token); w.remove(); start();
+      } catch (x) { err.textContent = "Couldn't reach the masjid screen. Check that this phone is on the masjid Wi-Fi."; }
+    };
+  };
+  if (token) start().catch(login); else login();
+}
 /* ---------------- screens left on for days ---------------- */
 /* Keep the display awake while Miqaat is showing (the desktop app does this itself). */
 if (!isDesktop) {
@@ -2169,7 +2276,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217175809';
+const BUILD = '20261217181825';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
