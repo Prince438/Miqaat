@@ -1262,3 +1262,4 @@ body[data-lang="ur"] .row .en{line-height:1.3;font-size:3.9rem}
 html.remote #turn{display:none!important}
 html.remote body>*:not(#turn){visibility:visible!important}
 html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:none;z-index:50}
+.btn,.s-tabs button,.smode button{-webkit-user-select:none;user-select:none}

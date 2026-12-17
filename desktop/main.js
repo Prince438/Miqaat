@@ -100,6 +100,12 @@ function watchScreens() {
 
 /* ---------------- updates: only when the masjid chooses ---------------- */
 let updater = null;
+// No release published yet (or none readable) is not a fault: tell them they're up to date.
+function updError(e) {
+  const m = String((e && e.message) || e);
+  if (/\b40[14]\b|No published versions|Unable to find latest version|Cannot find latest|latest\.yml/i.test(m)) return { state: 'none' };
+  return { state: 'error', message: m.split('\n')[0] };
+}
 const send = (ch, data) => { if (win && !win.isDestroyed()) win.webContents.send(ch, data); };
 function setupUpdates() {
   if (!app.isPackaged) return;
@@ -111,7 +117,7 @@ function setupUpdates() {
   updater.on('update-not-available', () => send('upd', { state: 'none' }));
   updater.on('download-progress', p => send('upd', { state: 'downloading', percent: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', i => send('upd', { state: 'ready', version: i.version }));
-  updater.on('error', e => send('upd', { state: 'error', message: String((e && e.message) || e).split('\n')[0] }));
+  updater.on('error', e => send('upd', updError(e)));
   const auto = () => { if (prefs.autoCheck) updater.checkForUpdates().catch(() => {}); };
   setTimeout(auto, 60 * 1000);
   setInterval(auto, 6 * 60 * 60 * 1000);
@@ -140,7 +146,7 @@ function wireIpc() {
 
   ipcMain.handle('upd:check', async () => {
     if (!updater) { send('upd', { state: app.isPackaged ? 'error' : 'dev', message: 'Updates work in the installed app.' }); return; }
-    try { await updater.checkForUpdates(); } catch (e) { send('upd', { state: 'error', message: String(e.message || e).split('\n')[0] }); }
+    try { await updater.checkForUpdates(); } catch (e) { send('upd', updError(e)); }
   });
   ipcMain.handle('upd:download', async () => { if (updater) { try { await updater.downloadUpdate(); } catch (e) { send('upd', { state: 'error', message: String(e.message || e).split('\n')[0] }); } } });
   ipcMain.on('upd:install', () => { if (updater) { quitting = true; updater.quitAndInstall(true, true); } });
