@@ -1296,10 +1296,11 @@ function fillForm() {
   });
   $('#timeRows').innerHTML = PRAYERS.map(p => `<div class="tcard" data-k="${p.k}">
     <div class="tc-head"><strong>${p.en}</strong><span class="tc-today"></span></div>${p.k === 'maghrib' ? `
-    <label class="check tc-sun"><input type="checkbox" id="mgAuto"><span>Change with sunset each day<small>The adhaan moves with sunset through the year, and the salaah follows a few minutes later. This works without internet. Turn it off to set fixed times instead.</small></span></label>` : ''}
+    <label class="check tc-sun"><input type="checkbox" id="mgAuto"><span>Change with sunset each day<small>The adhaan moves with sunset through the year, and the salaah follows a few minutes later. This works without internet. Turn it off to set fixed times instead.</small></span></label>
+    <div class="tc-line tc-mgtoday" id="mgTodayRow"><span class="tc-lab">Today</span><span class="tc-fixed">Your masjid's adhaan time today. It then moves with sunset from there.</span><input type="time" id="mgToday" aria-label="Maghrib adhaan today"></div>` : ''}
     <div class="tc-line"><span class="tc-lab">Adhaan</span>
       <select data-a="${p.k}.mode" aria-label="${p.en} adhaan"><option value="auto">When the salaah time begins</option><option value="offset">Minutes after the time begins</option><option value="fixed">Fixed time</option></select>
-      <input type="time" data-a="${p.k}.time" aria-label="${p.en} adhaan time"><input type="number" min="0" max="120" data-a="${p.k}.offset" aria-label="${p.en} adhaan minutes after the time begins"></div>
+      <input type="time" data-a="${p.k}.time" aria-label="${p.en} adhaan time"><input type="number" min="${p.k === 'maghrib' ? -60 : 0}" max="120" data-a="${p.k}.offset" aria-label="${p.en} adhaan minutes after the time begins"></div>
     <div class="tc-line"><span class="tc-lab">Salaah</span>
       <select data-j="${p.k}.mode" aria-label="${p.en} salaah"><option value="offset">Minutes after the adhaan</option><option value="fixed">Fixed time</option></select>
       <input type="time" data-j="${p.k}.time" aria-label="${p.en} salaah time"><input type="number" min="0" max="120" data-j="${p.k}.offset" aria-label="${p.en} salaah minutes after the adhaan"></div>
@@ -1504,6 +1505,7 @@ function settingsLive() { langNote();
   $$('#animPick button').forEach(b => b.classList.toggle('on', b.dataset.animV === (S.display.noticeAnim || 'slide')));
   const info = dayInfo(clock());
   if ($('#mgAuto')) $('#mgAuto').checked = S.adhaan.maghrib.mode !== 'fixed' && S.jamaat.maghrib.mode !== 'fixed';
+  if ($('#mgToday')) { const on = $('#mgAuto').checked, d = info.adhaan.maghrib; $('#mgTodayRow').hidden = !on; $('#mgToday').value = d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : ''; }
   for (const p of PRAYERS) {
     const fixed = S.jamaat[p.k].mode === 'fixed', am = (S.adhaan[p.k] || {}).mode || 'auto';
     $(`[data-j="${p.k}.time"]`).hidden = !fixed; $(`[data-j="${p.k}.offset"]`).hidden = fixed;
@@ -1810,6 +1812,16 @@ function wire() {
   $('#settings').addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (b) $(`#sTabs [data-tab="${b.dataset.sub}"]`).click(); });
   /* Maghrib: one switch between following sunset and fixed times */
   $('#timeRows').addEventListener('change', e => {
+    if (e.target.id === 'mgToday') {
+      /* The masjid's own Maghrib time today becomes a gap from sunset that carries on every day. */
+      const m = /^(\d{1,2}):(\d{2})/.exec(e.target.value), b = dayInfo(clock()).begins.maghrib;
+      if (!m || !b) return;
+      const t = new Date(b); t.setHours(+m[1], +m[2], 0, 0);
+      const bm = new Date(b); bm.setSeconds(0, 0);
+      const gap = Math.round((t - bm) / 60000), a = S.adhaan.maghrib;
+      if (gap === 0) a.mode = 'auto'; else { a.mode = 'offset'; a.offset = gap; }
+      changed(); fillForm(); return;
+    }
     if (e.target.id !== 'mgAuto') return;
     const a = S.adhaan.maghrib, j = S.jamaat.maghrib;
     if (e.target.checked) { a.mode = 'auto'; j.mode = 'offset'; if (!(+j.offset > 0)) j.offset = 5; }
@@ -2157,7 +2169,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217175412';
+const BUILD = '20261217175809';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
