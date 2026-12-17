@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Download · Miqaat</title>
+<meta name="description" content="Download Miqaat for Windows, or use it in any browser.">
+<link rel="icon" href="../app/icons/icon-192.png">
+<style>
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(../app/fonts/el-messiri-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Messiri;font-weight:600;font-display:swap;src:url(../app/fonts/el-messiri-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Amiri;font-weight:400;font-display:swap;src:url(../app/fonts/amiri-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{display:grid;place-items:center;min-height:100vh;padding:28px 18px;font:16px/1.55 "Segoe UI",Tahoma,sans-serif;color:#f8f1df;
+  background:radial-gradient(120% 80% at 50% 0%,#0f4d3b 0%,#062a20 55%,#031a14 100%)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg fill='none' stroke='%23e2b75e' stroke-width='1.2'%3E%3Crect x='18' y='18' width='28' height='28'/%3E%3Crect x='18' y='18' width='28' height='28' transform='rotate(45 32 32)'/%3E%3C/g%3E%3C/svg%3E")}
+.card{position:relative;width:min(720px,100%);padding:34px 36px 30px;border-radius:22px;
+  background:radial-gradient(120% 90% at 50% 0%,#15634a 0%,#073326 60%,#04261e 100%);
+  box-shadow:inset 0 0 0 1px rgba(226,183,94,.55),inset 0 0 0 7px rgba(4,38,30,.6),inset 0 0 0 8px rgba(226,183,94,.2),0 40px 90px rgba(0,0,0,.6)}
+.mark{display:block;width:46px;height:46px;margin:0 auto 8px}
+.ar{margin:0;text-align:center;font:600 20px Messiri,serif;color:#e2b75e}
+h1{margin:2px 0 0;text-align:center;font:600 32px/1.2 Messiri,serif;color:#fbeabb}
+.lead{margin:8px auto 22px;max-width:32em;text-align:center;color:#bcd0c4}
+label{display:block;margin:0 0 16px;font-size:14.5px;color:#cfe0d6}
+label b{display:block;margin-bottom:6px;font:600 17px Messiri,serif;color:#f2d58c}
+label small{color:#8fab9d}
+input,textarea{display:block;width:100%;margin-top:4px;padding:11px 13px;font:inherit;font-size:16px;color:#1f2623;background:#fffdf6;border:1px solid #c79a3f;border-radius:10px;box-shadow:inset 0 1px 3px rgba(0,0,0,.15)}
+textarea{min-height:150px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #f2d58c;outline-offset:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.opt{margin:4px 0 6px;padding:0;border:0}
+.opt legend{padding:0;margin-bottom:8px;font:600 17px Messiri,serif;color:#f2d58c}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:6px}
+.send{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 18px Messiri,serif;color:#2b1d05;border:0;border-radius:999px;padding:12px 30px;cursor:pointer;
+  background:linear-gradient(180deg,#fbeabb 0%,#f2d58c 22%,#c79a3f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #7d5917,0 12px 22px rgba(0,0,0,.45);transition:transform .12s,box-shadow .12s}
+.send:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 1px 0 #7d5917,0 4px 10px rgba(0,0,0,.4)}
+.send:disabled{opacity:.7;cursor:wait}
+.back{color:#bcd0c4;font-size:15px}
+.note{margin:16px 0 0;font-size:13.5px;color:#8fab9d}
+.status{margin:14px 0 0;padding:11px 14px;border-radius:10px;font-size:15px}
+.status[hidden]{display:none}
+.status.bad{color:#ffd9cc;background:rgba(160,50,30,.35);box-shadow:inset 0 0 0 1px rgba(243,185,165,.45)}
+.done{text-align:center}
+.done[hidden],form[hidden]{display:none}
+.done h2{margin:6px 0 6px;font:600 28px Messiri,serif;color:#fbeabb}
+.done p{color:#bcd0c4;margin:0 0 22px}
+@media (max-width:520px){.card{padding:26px 20px 22px}h1{font-size:27px}.two{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.send{transition:none}}
+.card h2{margin:0 0 6px;font:600 23px Messiri,serif;color:#f2d58c}
+.card p,.card li{color:#dbe7df}
+.card a{color:#f2d58c}
+.box{margin:18px 0 0;padding:20px 22px;border-radius:16px;background:rgba(3,26,20,.45);box-shadow:inset 0 0 0 1px rgba(226,183,94,.35)}
+.box.main{background:linear-gradient(180deg,rgba(21,99,74,.55),rgba(4,38,30,.6));box-shadow:inset 0 0 0 1.5px rgba(226,183,94,.7)}
+.meta{margin:2px 0 14px;font-size:14.5px;color:#9fbcae}
+.meta b{color:#f2d58c;font-weight:600}
+.go{display:inline-flex;align-items:center;gap:10px;font:600 19px Messiri,serif;color:#2b1d05;text-decoration:none;border-radius:999px;padding:12px 26px;
+  background:linear-gradient(180deg,#fbeabb 0%,#f2d58c 22%,#c79a3f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 5px 0 #7d5917,0 12px 22px rgba(0,0,0,.45)}
+.go:active{transform:translateY(4px);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 1px 0 #7d5917,0 4px 10px rgba(0,0,0,.4)}
+.go svg{width:20px;height:20px}
+.card .go{color:#2b1d05}
+.alt{display:inline-block;margin-inline-start:14px;font-size:15px}
+ol.steps{margin:14px 0 0;padding-inline-start:1.3em}
+ol.steps li{margin:4px 0}
+.small{font-size:14px;color:#9fbcae}
+code{font:13.5px ui-monospace,Consolas,monospace;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:5px;color:#fbeabb}
+details{margin-top:12px}
+summary{cursor:pointer;color:#f2d58c;font-weight:600}
+.rel{margin:10px 0 0;padding:0;list-style:none}
+.rel li{padding:10px 0;border-top:1px solid rgba(226,183,94,.2)}
+.rel li:first-child{border-top:0}
+.rel b{color:#fbeabb}
+.rel .d{color:#9fbcae;font-size:14px;margin-inline-start:8px}
+.rel .n{white-space:pre-line;font-size:14.5px;margin-top:4px;color:#cfe0d6}
+.foot{margin-top:22px;text-align:center;font-size:14px;color:#9fbcae}
+.back{display:block;margin-top:14px;text-align:center}
+</style>
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main class="card">
+<h1>Download Miqaat</h1>
+<p class="lead">Free for every masjid. Use the Windows app on the masjid PC, or open Miqaat in any browser.</p>
+
+<section class="box main">
+  <h2>Windows app</h2>
+  <p class="meta" id="winMeta">Windows 10 and 11, 64-bit. Runs offline and starts with the PC.</p>
+  <a class="go" id="dlWin" href="https://github.com/Prince438/Miqaat/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 20h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Download for Windows</a>
+  <ol class="steps">
+    <li>Open the file you downloaded.</li>
+    <li>If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. This goes away once Miqaat's signing is approved.</li>
+    <li>Follow the steps. Miqaat opens full screen, and settings are under the gear or the <b>S</b> key.</li>
+  </ol>
+  <p class="small">Already installed? Miqaat tells you when a new version is out, under Settings, Updates. Nothing installs unless you choose to.</p>
+  <details>
+    <summary>Installing on many PCs</summary>
+    <p class="small">For IT people: install silently with <code>/S</code> for the current user, or <code>/S /allusers</code> for everyone on the PC (needs admin). Add <code>/D=C:\Miqaat</code> at the end to choose the folder.</p>
+  </details>
+</section>
+
+<section class="box">
+  <h2>In your browser</h2>
+  <p>Works on any computer, TV box, tablet or phone with a modern browser, including Mac, Linux, Android and Chromebook. It keeps working without internet once it's open.</p>
+  <a class="go" href="../app/">Open Miqaat</a>
+  <p class="small">To keep it like an app, open it in Chrome or Edge and choose <b>Install Miqaat</b> from the address bar or the menu. A Mac version of the desktop app will come later, insha'Allah.</p>
+</section>
+
+<section class="box">
+  <h2>What's new</h2>
+  <ul class="rel" id="rel"><li class="small">Loading the list of versions...</li></ul>
+  <p class="small"><a href="https://github.com/Prince438/Miqaat/releases">All versions on GitHub</a></p>
+</section>
+
+<p class="foot">Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.<br>Miqaat is open source under the GPL-3.0 licence. <a href="https://github.com/Prince438/Miqaat">Source code</a> &middot; <a href="../privacy/">Privacy</a></p>
+<a class="back" href="../">Back to Miqaat</a>
+</main>
+<script>
+(() => {
+  const API = 'https://api.github.com/repos/Prince438/Miqaat/releases', page = 'https://github.com/Prince438/Miqaat/releases/latest';
+  const exe = j => (j.assets || []).find(x => /\.exe$/i.test(x.name));
+  const mb = n => Math.round(n / 1048576) + ' MB';
+  const date = s => new Date(s).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  /* Show the newest version and the list of what changed. */
+  fetch(API + '?per_page=10', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).then(list => {
+    list = list.filter(r => !r.draft && exe(r));
+    const ul = document.getElementById('rel'); ul.textContent = '';
+    if (!list.length) { ul.innerHTML = '<li class="small">No versions yet.</li>'; return; }
+    const top = list[0], a = exe(top), meta = document.getElementById('winMeta');
+    meta.innerHTML = 'Version <b></b>, <span></span>. Windows 10 and 11, 64-bit. Runs offline and starts with the PC.';
+    meta.querySelector('b').textContent = top.tag_name.replace(/^v/, '');
+    meta.querySelector('span').textContent = mb(a.size);
+    list.forEach(r => {
+      const li = document.createElement('li');
+      li.innerHTML = '<b></b><span class="d"></span><div class="n"></div>';
+      li.querySelector('b').textContent = 'Version ' + r.tag_name.replace(/^v/, '');
+      li.querySelector('.d').textContent = date(r.published_at);
+      li.querySelector('.n').textContent = (r.body || '').trim() || 'Improvements and fixes.';
+      ul.append(li);
+    });
+  }).catch(() => { document.getElementById('rel').innerHTML = '<li class="small">The list of versions could not be loaded right now.</li>'; });
+  /* The button asks for the newest installer at the moment of the click. */
+  document.getElementById('dlWin').addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    let done = false; const go = u => { if (!done) { done = true; location.href = u || page; } };
+    setTimeout(() => go(page), 5000);
+    fetch(API + '/latest', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => go(j && exe(j) ? exe(j).browser_download_url : page), () => go(page));
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+- Updates now have their own page in settings, with a red dot when a new version is out.
+- Miqaat checks for updates shortly after opening and when settings are opened.
+- Updates download in one go and show an Installing step.
+- The phone remote shows the masjid Wi-Fi address first.

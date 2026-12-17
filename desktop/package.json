@@ -24,11 +24,27 @@
     "appId": "app.miqaat.desktop",
     "productName": "Miqaat",
     "copyright": "Miqaat",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "preload.js", "remote.js", "app/**/*", "!app/presets/**/*.webp.tmp"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "remote.js",
+      "app/**/*",
+      "!app/presets/**/*.webp.tmp"
+    ],
     "asar": true,
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.png",
       "artifactName": "Miqaat-Setup-Beta-${version}.${ext}"
     },
@@ -43,6 +59,16 @@
       "uninstallDisplayName": "Miqaat",
       "deleteAppDataOnUninstall": false
     },
-    "publish": [{ "provider": "github", "owner": "Prince438", "repo": "Miqaat", "releaseType": "release" }]
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "Prince438",
+        "repo": "Miqaat",
+        "releaseType": "release"
+      }
+    ],
+    "releaseInfo": {
+      "releaseNotesFile": "release-notes.md"
+    }
   }
 }
