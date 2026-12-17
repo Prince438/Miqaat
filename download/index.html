@@ -76,6 +76,18 @@ summary{cursor:pointer;color:#f2d58c;font-weight:600}
 .rel .n{white-space:pre-line;font-size:14.5px;margin-top:4px;color:#cfe0d6}
 .foot{margin-top:22px;text-align:center;font-size:14px;color:#9fbcae}
 .back{display:block;margin-top:14px;text-align:center}
+
+/* Not-on-Windows note for the download button */
+#winWarn{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(2,16,12,.72)}
+#winWarn[hidden]{display:none}
+#winWarn .ww{width:min(440px,100%);padding:26px 26px 22px;border-radius:18px;text-align:center;color:#f8f1df;font-family:"Segoe UI",Tahoma,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,#15634a 0%,#073326 60%,#04261e 100%);box-shadow:inset 0 0 0 1px rgba(226,183,94,.6),0 30px 70px rgba(0,0,0,.6)}
+#winWarn h2{margin:0 0 8px;font:600 24px/1.2 Messiri,serif;color:#fbeabb}
+#winWarn p{margin:0 0 18px;font-size:16px;line-height:1.5;color:#cfe0d6}
+#winWarn .wwgo{display:block;margin:0 auto 12px;padding:12px 22px;border-radius:999px;font:600 18px Messiri,serif;color:#2b1d05;text-decoration:none;
+  background:linear-gradient(180deg,#fbeabb 0%,#f2d58c 22%,#c79a3f 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.55),0 4px 0 #7d5917}
+#winWarn .wwrow{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:15px}
+#winWarn button{font:inherit;background:none;border:0;color:#f2d58c;text-decoration:underline;cursor:pointer;padding:4px}
 </style>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -117,6 +129,12 @@ summary{cursor:pointer;color:#f2d58c;font-weight:600}
 <p class="foot">Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.<br>Miqaat is open source under the GPL-3.0 licence. <a href="https://github.com/Prince438/Miqaat">Source code</a> &middot; <a href="../privacy/">Privacy</a></p>
 <a class="back" href="../">Back to Miqaat</a>
 </main>
+<div id="winWarn" role="dialog" aria-modal="true" aria-labelledby="wwT" hidden><div class="ww">
+  <h2 id="wwT">This download is for Windows</h2>
+  <p>It looks like you're on <b id="wwOs">another kind of device</b>. The Windows app won't install here, but Miqaat works in your browser on this device.</p>
+  <a class="wwgo" href="../app/">Open Miqaat in the browser</a>
+  <div class="wwrow"><button type="button" id="wwAny">Download the Windows app anyway</button><button type="button" id="wwNo">Cancel</button></div>
+</div></div>
 <script>
 (() => {
   const API = 'https://api.github.com/repos/Prince438/Miqaat/releases', page = 'https://github.com/Prince438/Miqaat/releases/latest';
@@ -142,12 +160,38 @@ summary{cursor:pointer;color:#f2d58c;font-weight:600}
     });
   }).catch(() => { document.getElementById('rel').innerHTML = '<li class="small">The list of versions could not be loaded right now.</li>'; });
   /* The button asks for the newest installer at the moment of the click. */
+
+  /* Not on Windows? Say so first, and offer the browser version, with the download still one click away. */
+  const osName = () => {
+    const ua = navigator.userAgent, p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    if (/Windows/i.test(p) || /Windows NT/i.test(ua)) return '';
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(p) && navigator.maxTouchPoints > 1)) return 'an iPhone or iPad';
+    if (/Android/i.test(ua)) return 'an Android device';
+    if (/CrOS/i.test(ua)) return 'a Chromebook';
+    if (/Mac/i.test(p) || /Macintosh/i.test(ua)) return 'a Mac';
+    if (/Linux/i.test(p) || /Linux/i.test(ua)) return 'Linux';
+    return 'another kind of device';
+  };
+  const warnFirst = then => {
+    const os = osName();
+    if (!os) return then();
+    const w = document.getElementById('winWarn');
+    document.getElementById('wwOs').textContent = os;
+    w.hidden = false; document.getElementById('wwAny').focus();
+    const close = () => { w.hidden = true; };
+    document.getElementById('wwAny').onclick = () => { close(); then(); };
+    document.getElementById('wwNo').onclick = close;
+    w.onclick = e => { if (e.target === w) close(); };
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+  };
   document.getElementById('dlWin').addEventListener('click', e => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    let done = false; const go = u => { if (!done) { done = true; location.href = u || page; } };
-    setTimeout(() => go(page), 5000);
-    fetch(API + '/latest', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => go(j && exe(j) ? exe(j).browser_download_url : page), () => go(page));
+    warnFirst(() => {
+      let done = false; const go = u => { if (!done) { done = true; location.href = u || page; } };
+      setTimeout(() => go(page), 5000);
+      fetch(API + '/latest', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => go(j && exe(j) ? exe(j).browser_download_url : page), () => go(page));
+    });
   });
 })();
 </script>
