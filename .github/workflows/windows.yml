@@ -1,12 +1,17 @@
 # Builds the Windows installer.
 # Push a tag like v1.0.0 to publish a release (the app's update check reads these releases).
-# Run it by hand from the Actions tab to get a test installer without publishing.
+# Or run it by hand from the Actions tab: tick Publish to release the version in desktop/package.json, or leave it off for a test installer.
 name: Windows app
 
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish as a release (uses the version in desktop/package.json)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -34,7 +39,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx electron-builder --win --x64 --publish ${{ startsWith(github.ref, 'refs/tags/v') && 'always' || 'never' }}
+        run: npx electron-builder --win --x64 --publish ${{ (startsWith(github.ref, 'refs/tags/v') || inputs.publish) && 'always' || 'never' }}
       - uses: actions/upload-artifact@v4
         with:
           name: Miqaat-Windows
