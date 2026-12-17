@@ -18,7 +18,7 @@
   <form class="w-card" id="wForm" autocomplete="off">
     <svg class="w-mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="wmg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeabb"/><stop offset="1" stop-color="#c79a3f"/></linearGradient></defs><g fill="none" stroke="url(#wmg)" stroke-width="2.2" stroke-linejoin="round"><rect x="8" y="8" width="24" height="24" rx="1"/><rect x="8" y="8" width="24" height="24" rx="1" transform="rotate(45 20 20)"/><circle cx="20" cy="20" r="4.5"/></g></svg>
     <h2 id="wTitle">Welcome to Miqaat</h2>
-    <p class="w-lead">Four quick things and your masjid's screen is ready. You can change any of them later in settings.</p>
+    <p class="w-lead">Five quick things and your masjid's screen is ready. You can change any of them later in settings.</p>
     <label class="w-f w-lang"><span>Language on the screen</span><select id="wLang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option><option value="ja">日本語 (Japanese)</option></select></label>
     <label class="w-f"><span>1. Masjid name</span><input type="text" id="wName" placeholder="For example, Masjid an-Noor" maxlength="60"></label>
     <div class="w-f"><span>2. Where is the masjid?</span>
@@ -30,7 +30,20 @@
       <div class="w-two"><label>Method<select id="wMethod"></select></label><label>Asr<select id="wMadhab"></select></label></div>
       <p class="w-hint" id="wMethodHint">Use the method your masjid or local ulama follow. Jamaat times, Jumu'ah and notices are set in settings afterwards.</p>
     </div>
-    <div class="w-f"><span>4. Choose a design</span>
+    <div class="w-f"><span>4. Salaah times</span>
+      <select id="wTimesMode" aria-label="Salaah times"><option value="later">Use worked-out times for now, set the masjid's times later</option><option value="now">Fill in the masjid's adhaan and salaah times now</option></select>
+      <div class="w-times" id="wTimes" hidden>
+        <div class="w-trow w-thead"><span></span><span>Adhaan</span><span>Salaah</span></div>
+        <div class="w-trow" data-k="fajr"><b>Fajr</b><input type="time" data-w="a" aria-label="Fajr adhaan"><input type="time" data-w="j" aria-label="Fajr salaah"></div>
+        <div class="w-trow" data-k="zuhr"><b>Zuhr</b><input type="time" data-w="a" aria-label="Zuhr adhaan"><input type="time" data-w="j" aria-label="Zuhr salaah"></div>
+        <div class="w-trow" data-k="asr"><b>Asr</b><input type="time" data-w="a" aria-label="Asr adhaan"><input type="time" data-w="j" aria-label="Asr salaah"></div>
+        <div class="w-trow" data-k="maghrib"><b>Maghrib<small>Moves with sunset each day</small></b><input type="time" data-w="a" aria-label="Maghrib adhaan today"><input type="time" data-w="j" aria-label="Maghrib salaah today"></div>
+        <div class="w-trow" data-k="isha"><b>Isha</b><input type="time" data-w="a" aria-label="Isha adhaan"><input type="time" data-w="j" aria-label="Isha salaah"></div>
+        <div class="w-trow" data-k="jumuah"><b>Jumu'ah</b><input type="time" data-w="a" aria-label="Jumu'ah adhaan"><input type="time" data-w="j" aria-label="Jumu'ah salaah"></div>
+      </div>
+      <p class="w-hint" id="wTimesHint">You start with times worked out for today at the masjid's location. Set the masjid's own times any time in Settings, Salaah times.</p>
+    </div>
+    <div class="w-f"><span>5. Choose a design</span>
       <div class="pf-box" id="pfWelcome">
         <div class="pflow" tabindex="0" role="listbox" aria-label="Design presets">
           <div class="pf-stage"></div>

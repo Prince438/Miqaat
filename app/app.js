@@ -2052,13 +2052,69 @@ function welcome() {
     });
   };
   $('#wSkip').onclick = () => { seedFixed(); save(); close(); };
+  /* Step 4: fill in the masjid's own times now, starting from the worked-out times. */
+  const hmOf = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
+  const mins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
+  const formLoc = () => {
+    const lat = parseFloat($('#wLat').value.replace(',', '.')), lng = parseFloat($('#wLng').value.replace(',', '.'));
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) S.loc = { lat, lng };
+    S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value;
+  };
+  let wTouched = false;
+  const fillTimes = () => {
+    if (wTouched) return;
+    formLoc(); seedFixed();
+    let info = null; try { info = dayInfo(clock()); } catch (e) { /* use the stored times */ }
+    $$('#wTimes .w-trow[data-k]').forEach(r => {
+      const k = r.dataset.k, a = $('[data-w="a"]', r), j = $('[data-w="j"]', r);
+      if (k === 'jumuah') { a.value = S.jumuah.adhaan; j.value = S.jumuah.salaah; }
+      else if (k === 'maghrib') { a.value = hmOf(info && info.adhaan.maghrib); j.value = hmOf(info && info.jamaat.maghrib); }
+      else { a.value = S.adhaan[k].time; j.value = S.jamaat[k].time; }
+    });
+  };
+  const timesMode = () => {
+    const now = $('#wTimesMode').value === 'now';
+    $('#wTimes').hidden = !now;
+    hint($('#wTimesHint'), now ? "Change any time to match the masjid's timetable. Maghrib keeps the same gap from sunset every day, so it moves with the seasons by itself." : "You start with times worked out for today at the masjid's location. Set the masjid's own times any time in Settings, Salaah times.");
+    if (now) fillTimes();
+  };
+  $('#wTimesMode').value = 'later'; timesMode();
+  $('#wTimesMode').onchange = timesMode;
+  $('#wTimes').addEventListener('input', () => { wTouched = true; });
+  /* Moving the Maghrib adhaan moves its salaah by the same amount, keeping the gap. */
+  { const ma = $('.w-trow[data-k="maghrib"] [data-w="a"]'), mj = $('.w-trow[data-k="maghrib"] [data-w="j"]');
+    let prev = null;
+    ma.addEventListener('focus', () => { prev = mins(ma.value); });
+    ma.addEventListener('change', () => {
+      const now = mins(ma.value), j = mins(mj.value);
+      if (prev != null && now != null && j != null) { const t = (j + now - prev + 1440) % 1440; mj.value = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
+      prev = now;
+    });
+  }
+  ['#wLat', '#wLng', '#wMethod', '#wMadhab'].forEach(q => $(q).addEventListener('change', () => { if (!$('#wTimes').hidden) fillTimes(); }));
+  const applyTimes = () => {
+    if ($('#wTimesMode').value !== 'now') return;
+    let sunset = null; try { sunset = calculate(clock()).maghrib; } catch (e) { /* keep sunset mode as it is */ }
+    $$('#wTimes .w-trow[data-k]').forEach(r => {
+      const k = r.dataset.k, a = $('[data-w="a"]', r).value, j = $('[data-w="j"]', r).value;
+      if (k === 'jumuah') { if (a) S.jumuah.adhaan = a; if (j) S.jumuah.salaah = j; return; }
+      if (k === 'maghrib') {
+        const am = mins(a), jm = mins(j);
+        if (am != null && sunset) { const sm = sunset.getHours() * 60 + sunset.getMinutes(), gap = am - sm; S.adhaan.maghrib = gap ? { mode: 'offset', time: a, offset: gap } : { mode: 'auto', time: a, offset: 0 }; }
+        if (am != null && jm != null) S.jamaat.maghrib = { mode: 'offset', time: j, offset: Math.max(0, jm - am) };
+        return;
+      }
+      if (a) S.adhaan[k] = { mode: 'fixed', time: a, offset: 0 };
+      if (j) S.jamaat[k] = { mode: 'fixed', time: j, offset: S.jamaat[k].offset || 0 };
+    });
+  };
   $('#wForm').onsubmit = e => {
     e.preventDefault();
     const lat = parseFloat($('#wLat').value.replace(',', '.')), lng = parseFloat($('#wLng').value.replace(',', '.'));
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { hint($('#wLocHint'), 'Those numbers don\'t look right. Latitude is between -90 and 90, longitude between -180 and 180.', 'bad'); return; }
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
-    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; seedFixed();
+    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; seedFixed(); applyTimes();
     if (pfW) { const p = PRESETS[pfW.index()]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); }
     close(); changed();
   };
@@ -2285,7 +2341,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217200216';
+const BUILD = '20261217203359';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
