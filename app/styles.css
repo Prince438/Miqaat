@@ -1264,3 +1264,4 @@ html.remote body>*:not(#turn){visibility:visible!important}
 html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:none;z-index:50}
 .btn,.s-tabs button,.smode button{-webkit-user-select:none;user-select:none}
 .tab-dot{width:9px;height:9px;border-radius:50%;background:#c9452f;box-shadow:0 0 0 2px #fffdf7;margin-inline-start:auto;flex:none}
+.rm-more{direction:ltr;unicode-bidi:isolate;white-space:pre-wrap}

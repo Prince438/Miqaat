@@ -2210,7 +2210,7 @@ if (isDesktop && shell.updates) {
     $('#prefRemote').checked = !!r.on;
     const has = r.running && r.urls.length;
     $('#remoteOn').hidden = !(r.on && has); $('#rmNoNet').hidden = !(r.on && !has);
-    $('#rmUrl').textContent = r.urls[0] || ''; $('#rmPin').textContent = (r.pin || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
+    $('#rmUrl').textContent = r.urls[0] || ''; $('#rmMore').hidden = r.urls.length < 2; $('#rmMoreUrls').textContent = r.urls.slice(1, 4).join('   '); $('#rmPin').textContent = (r.pin || '').replace(/^(\d{3})(\d{3})$/, '$1 $2');
     if (r.qr) $('#rmQr').src = r.qr;
   };
   $('#prefRemote').onchange = e => shell.remote.set(e.target.checked).then(drawRemote);
@@ -2277,7 +2277,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217194011';
+const BUILD = '20261217194410';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

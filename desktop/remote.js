@@ -15,11 +15,15 @@ const fails = new Map();
 
 const newPin = () => String(crypto.randomInt(0, 1000000)).padStart(6, '0');
 function addresses() {
-  const out = [];
-  for (const list of Object.values(os.networkInterfaces())) for (const a of list || []) {
-    if (a.family === 'IPv4' && !a.internal && !/^169\.254\./.test(a.address)) out.push(`http://${a.address}:${PORT}/`);
+  // Prefer the masjid Wi-Fi or cable address (192.168.x, 10.x, 172.16-31.x) over VPN adapters such as Tailscale (100.64-127.x).
+  const rank = ip => /^192\.168\./.test(ip) ? 0 : /^10\./.test(ip) ? 1 : /^172\.(1[6-9]|2\d|3[01])\./.test(ip) ? 2 : /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(ip) ? 9 : 5;
+  const ips = [];
+  for (const [name, list] of Object.entries(os.networkInterfaces())) for (const a of list || []) {
+    if (a.family !== 'IPv4' || a.internal || /^169\.254\./.test(a.address)) continue;
+    const vpn = /tailscale|zerotier|vpn|virtual|vmware|hyper-v|vethernet|wsl|docker|loopback/i.test(name);
+    ips.push({ ip: a.address, r: rank(a.address) + (vpn ? 10 : 0) });
   }
-  return out;
+  return ips.sort((x, y) => x.r - y.r).map(x => `http://${x.ip}:${PORT}/`);
 }
 async function info() {
   const p = ctx.prefs().remote, urls = server ? addresses() : [];
