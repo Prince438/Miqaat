@@ -1,4 +1,1 @@
-- Show Miqaat on more than one screen at the same time, for example the main hall TV and a screen in the wudu area. Choose the screens under Settings, Display.
-- Close Miqaat is now a red button under Send feedback in settings.
-- New welcome step: fill in your masjid's own adhaan and salaah times straight away, or leave them for later.
-- Settings, Backup has "Show the welcome steps" to go through the welcome card again with your current settings.
+- The settings menu no longer shows a sideways scroll bar under Close Miqaat.
