@@ -1928,6 +1928,7 @@ function wire() {
     catch (err) { setText($('#bkStatus'), 'That file is not a Miqaat settings file.'); }
   });
   let resetArmed = 0;
+  $('#bkWelcome').onclick = () => { closeSettings(); welcome(true); };
   $('#bkReset').onclick = e => {
     if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = 'Click again to reset everything'; setTimeout(() => { e.target.textContent = 'Reset all settings'; }, 4000); return; }
     S = merge(DEFAULTS, {}); changed(); fillForm(); e.target.textContent = 'Reset all settings'; setText($('#bkStatus'), 'All settings reset.');
@@ -2019,11 +2020,11 @@ function methodFor(lat, lng) {
   if (inBox(35, 72, -25, 45)) return 'MoonsightingCommittee';
   return 'Karachi';
 }
-function welcome() {
+function welcome(again) {
   const box = $('#welcome'), q = new URLSearchParams(location.search);
   let saved = true; try { saved = localStorage.getItem(KEY) !== null; } catch (e) { /* no storage: don't ask */ } if (remotePush || /[?&]remote=/.test(location.search)) saved = true;
-  if (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box) return;
-  $('#wName').value = ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
+  if (!again && (saved || q.has('now') || q.has('panel') || q.has('nowelcome') || !box)) return;
+  $('#wName').value = again ? (S.masjid.name || '') : ''; $('#wLat').value = S.loc.lat; $('#wLng').value = S.loc.lng;
   $('#wLang').value = S.display.lang || 'en'; $('#wLang').onchange = e => { S.display.lang = e.target.value; rowsSig = ''; dialSig = ''; render(); showTicker(false); if (pfW) pfW.draw(); };
   $('#wMethod').innerHTML = $('[data-bind="calc.method"]').innerHTML; $('#wMethod').value = S.calc.method;
   $('#wMadhab').innerHTML = $('[data-bind="calc.madhab"]').innerHTML; $('#wMadhab').value = S.calc.madhab;
@@ -2051,7 +2052,7 @@ function welcome() {
       S.adhaan[k].time = hm(ad); S.jamaat[k].time = hm(sal);
     });
   };
-  $('#wSkip').onclick = () => { seedFixed(); save(); close(); };
+  $('#wSkip').onclick = () => { if (!again) { seedFixed(); save(); } close(); };
   /* Step 4: fill in the masjid's own times now, starting from the worked-out times. */
   const hmOf = d => d ? String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') : '';
   const mins = t => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? +m[1] * 60 + +m[2] : null; };
@@ -2063,14 +2064,16 @@ function welcome() {
   let wTouched = false;
   const fillTimes = () => {
     if (wTouched) return;
-    formLoc(); seedFixed();
+    const keep = again ? JSON.stringify({ a: S.adhaan, j: S.jamaat, loc: S.loc, calc: S.calc }) : null;
+    formLoc(); if (!again) seedFixed();
     let info = null; try { info = dayInfo(clock()); } catch (e) { /* use the stored times */ }
     $$('#wTimes .w-trow[data-k]').forEach(r => {
       const k = r.dataset.k, a = $('[data-w="a"]', r), j = $('[data-w="j"]', r);
       if (k === 'jumuah') { a.value = S.jumuah.adhaan; j.value = S.jumuah.salaah; }
       else if (k === 'maghrib') { a.value = hmOf(info && info.adhaan.maghrib); j.value = hmOf(info && info.jamaat.maghrib); }
-      else { a.value = S.adhaan[k].time; j.value = S.jamaat[k].time; }
+      else { a.value = hmOf(info && info.adhaan[k]) || S.adhaan[k].time; j.value = hmOf(info && info.jamaat[k]) || S.jamaat[k].time; }
     });
+    if (keep) { const o = JSON.parse(keep); S.adhaan = o.a; S.jamaat = o.j; S.loc = o.loc; S.calc = o.calc; }
   };
   const timesMode = () => {
     const now = $('#wTimesMode').value === 'now';
@@ -2080,18 +2083,18 @@ function welcome() {
   };
   $('#wTimesMode').value = 'later'; timesMode();
   $('#wTimesMode').onchange = timesMode;
-  $('#wTimes').addEventListener('input', () => { wTouched = true; });
+  $('#wTimes').oninput = () => { wTouched = true; };
   /* Moving the Maghrib adhaan moves its salaah by the same amount, keeping the gap. */
   { const ma = $('.w-trow[data-k="maghrib"] [data-w="a"]'), mj = $('.w-trow[data-k="maghrib"] [data-w="j"]');
     let prev = null;
-    ma.addEventListener('focus', () => { prev = mins(ma.value); });
-    ma.addEventListener('change', () => {
+    ma.onfocus = () => { prev = mins(ma.value); };
+    ma.onchange = () => {
       const now = mins(ma.value), j = mins(mj.value);
       if (prev != null && now != null && j != null) { const t = (j + now - prev + 1440) % 1440; mj.value = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); }
       prev = now;
-    });
+    };
   }
-  ['#wLat', '#wLng', '#wMethod', '#wMadhab'].forEach(q => $(q).addEventListener('change', () => { if (!$('#wTimes').hidden) fillTimes(); }));
+  ['#wLat', '#wLng', '#wMethod', '#wMadhab'].forEach(q => { $(q).onchange = () => { if (!$('#wTimes').hidden) fillTimes(); }; });
   const applyTimes = () => {
     if ($('#wTimesMode').value !== 'now') return;
     let sunset = null; try { sunset = calculate(clock()).maghrib; } catch (e) { /* keep sunset mode as it is */ }
@@ -2114,7 +2117,7 @@ function welcome() {
     if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) { hint($('#wLocHint'), 'Those numbers don\'t look right. Latitude is between -90 and 90, longitude between -180 and 180.', 'bad'); return; }
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
-    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; seedFixed(); applyTimes();
+    S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; if (!again) seedFixed(); applyTimes();
     if (pfW) { const p = PRESETS[pfW.index()]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); }
     close(); changed();
   };
@@ -2341,7 +2344,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217203359';
+const BUILD = '20261217203804';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
