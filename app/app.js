@@ -2172,17 +2172,18 @@ if (isDesktop && shell.updates) {
   let upd = { state: 'idle' };
   const showUpd = () => {
     const st = upd.state, go = $('#updGo'), ban = $('#updBanner');
-    ban.hidden = !(st === 'available' || st === 'ready' || st === 'downloading');
+    ban.hidden = !(st === 'available' || st === 'ready' || st === 'downloading' || st === 'installing');
     $('#updDot').hidden = ban.hidden;
     $('#updBannerV').textContent = ''; if (upd.version) $('#updBannerV').append(document.createTextNode(tw('Version') + ' '), vb(upd.version));
     $('#updBannerGo').textContent = st === 'ready' ? 'Restart and update' : 'See update';
     go.hidden = !(st === 'available' || st === 'ready');
     go.textContent = st === 'ready' ? 'Restart and update' : 'Download update';
-    $('#updCheck').disabled = st === 'checking' || st === 'downloading';
+    $('#updCheck').disabled = st === 'checking' || st === 'downloading' || st === 'installing';
     if (st === 'checking') msg(['Checking for updates...']);
     else if (st === 'none') msg(['You have the latest version.'], 'good');
     else if (st === 'available') msg([el('span', '', 'A new version is ready to download:'), document.createTextNode(' '), vb(upd.version)].concat(upd.notes ? [el('br'), el('span', 'notr', upd.notes.slice(0, 400))] : []));
     else if (st === 'downloading') { const bar = el('span', 'upd-bar'); const i = el('i'); i.style.width = (upd.percent || 0) + '%'; bar.append(i); msg([el('span', '', 'Downloading the update...'), document.createTextNode(' ' + (upd.percent || 0) + '%'), bar]); }
+    else if (st === 'installing') msg(['Installing the update. Miqaat will open again in a moment.'], 'good');
     else if (st === 'ready') msg(['The update is ready. Miqaat will close for a moment and open again with the new version.'], 'good');
     else if (st === 'error') msg([upd.during === 'download' ? "The update couldn't be downloaded or installed. Check that this computer is connected to the internet, then try again." : "Couldn't check for updates. Check that this computer is connected to the internet, then try again."].concat(upd.message ? [el('br'), el('small', 'notr upd-detail', upd.message)] : []), 'err');
     else if (st === 'dev') msg(['Updates work in the installed app.']);
@@ -2195,10 +2196,11 @@ if (isDesktop && shell.updates) {
     showUpd();
   });
   $('#updCheck').onclick = () => { upd = { state: 'checking' }; showUpd(); shell.updates.check(); };
-  const goUpd = () => { if (upd.state === 'ready') shell.updates.install(); else if (upd.state === 'available') { upd.state = 'downloading'; upd.percent = 0; showUpd(); shell.updates.download(); } };
+  const install = () => { upd.state = 'installing'; showUpd(); shell.updates.install(); };
+  const goUpd = () => { if (upd.state === 'ready') install(); else if (upd.state === 'available') { upd.state = 'downloading'; upd.percent = 0; showUpd(); shell.updates.download(); } };
   $('#updGo').onclick = goUpd;
   $('#updBannerGo').onclick = () => {
-    if (upd.state === 'ready') return shell.updates.install();
+    if (upd.state === 'ready') return install();
     const t = $('#sTabs [data-tab="updates"]'); if (t) t.click();
   };
   $('#prefUpd').onchange = e => shell.setPrefs({ autoCheck: e.target.checked });
@@ -2282,7 +2284,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217195220';
+const BUILD = '20261217195428';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

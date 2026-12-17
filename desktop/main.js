@@ -112,6 +112,8 @@ function setupUpdates() {
   try { updater = require('electron-updater').autoUpdater; } catch (e) { return; }
   updater.autoDownload = false;
   updater.autoInstallOnAppQuit = false;
+  // One clean download pass with one progress bar (no partial download first, then a full one).
+  updater.disableDifferentialDownload = true;
   // Keep a short record of what the updater did, for fixing problems.
   const logFile = path.join(app.getPath('userData'), 'updates.log');
   const log = (lvl, m) => { try { fs.appendFileSync(logFile, new Date().toISOString() + ' ' + lvl + ' ' + m + '\n'); } catch (e) { /* ignore */ } };
@@ -153,7 +155,7 @@ function wireIpc() {
     try { await updater.checkForUpdates(); } catch (e) { send('upd', updError(e)); }
   });
   ipcMain.handle('upd:download', async () => { if (updater) { try { await updater.downloadUpdate(); } catch (e) { send('upd', { state: 'error', message: String(e.message || e).split('\n')[0] }); } } });
-  ipcMain.on('upd:install', () => { if (updater) { quitting = true; updater.quitAndInstall(true, true); } });
+  ipcMain.on('upd:install', () => { if (updater) { quitting = true; setTimeout(() => updater.quitAndInstall(true, true), 1200); } });
 
   remote.wire(ipcMain);
 }
