@@ -1772,6 +1772,7 @@ const PANE_INFO = {
   janazah: ['Notifications', 'Janazah notices for the screen.'],
   nikah: ['Notifications', 'Nikah announcements for the screen.'],
   backup: ['Backup', 'Copy your settings to another computer, or start again.'],
+  updates: ['Updates', 'Check for new versions of Miqaat for Windows and install them when it suits you.'],
 };
 const NOTIFY_SUBS = ['messages', 'jamaat', 'janazah', 'nikah'];
 const SUB_NAMES = { messages: 'Announcements', jamaat: 'Jamaat alerts', janazah: 'Janazah', nikah: 'Nikah' };
@@ -2172,6 +2173,7 @@ if (isDesktop && shell.updates) {
   const showUpd = () => {
     const st = upd.state, go = $('#updGo'), ban = $('#updBanner');
     ban.hidden = !(st === 'available' || st === 'ready' || st === 'downloading');
+    $('#updDot').hidden = ban.hidden;
     $('#updBannerV').textContent = ''; if (upd.version) $('#updBannerV').append(document.createTextNode(tw('Version') + ' '), vb(upd.version));
     $('#updBannerGo').textContent = st === 'ready' ? 'Restart and update' : 'See update';
     go.hidden = !(st === 'available' || st === 'ready');
@@ -2192,8 +2194,7 @@ if (isDesktop && shell.updates) {
   $('#updGo').onclick = goUpd;
   $('#updBannerGo').onclick = () => {
     if (upd.state === 'ready') return shell.updates.install();
-    const t = $('#sTabs [data-tab="display"]'); if (t) t.click();
-    setTimeout(() => { const h = $('#updTitle'); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    const t = $('#sTabs [data-tab="updates"]'); if (t) t.click();
   };
   $('#prefUpd').onchange = e => shell.setPrefs({ autoCheck: e.target.checked });
   shell.version().then(v => { $('#updVer').textContent = v; });
@@ -2276,7 +2277,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217183759';
+const BUILD = '20261217194011';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
