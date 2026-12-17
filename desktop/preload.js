@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld('shell', {
   setScreen: id => ipcRenderer.invoke('screens:set', id),
   updates: {
     check: () => ipcRenderer.invoke('upd:check'),
+    auto: () => ipcRenderer.send('upd:auto'),
     download: () => ipcRenderer.invoke('upd:download'),
     install: () => ipcRenderer.send('upd:install'),
     on: cb => ipcRenderer.on('upd', (e, d) => cb(d)),

@@ -2226,6 +2226,7 @@ if (isDesktop && shell.updates) {
 
   deskRefresh = () => {
     shell.getPrefs().then(p => { $('#prefUpd').checked = p.autoCheck !== false; });
+    if (shell.updates.auto && upd.state !== 'downloading' && upd.state !== 'ready' && upd.state !== 'installing') shell.updates.auto();
     shell.screens().then(drawScreens);
     shell.remote.info().then(drawRemote);
     showUpd();
@@ -2284,7 +2285,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261217195428';
+const BUILD = '20261217200216';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

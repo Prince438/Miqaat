@@ -99,7 +99,7 @@ function watchScreens() {
 }
 
 /* ---------------- updates: only when the masjid chooses ---------------- */
-let updater = null;
+let updater = null, lastCheck = 0, autoCheck = () => {};
 // No release published yet (or none readable) is not a fault: tell them they're up to date.
 function updError(e) {
   const m = String((e && e.message) || e);
@@ -124,9 +124,14 @@ function setupUpdates() {
   updater.on('download-progress', p => send('upd', { state: 'downloading', percent: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', i => send('upd', { state: 'ready', version: i.version }));
   updater.on('error', e => send('upd', updError(e)));
-  const auto = () => { if (prefs.autoCheck) updater.checkForUpdates().catch(() => {}); };
-  setTimeout(auto, 60 * 1000);
-  setInterval(auto, 6 * 60 * 60 * 1000);
+  // Check shortly after opening, every 3 hours, and when settings are opened if the last check was over 30 minutes ago.
+  autoCheck = (minGap = 0) => {
+    if (!prefs.autoCheck || Date.now() - lastCheck < minGap) return;
+    lastCheck = Date.now();
+    updater.checkForUpdates().catch(() => {});
+  };
+  setTimeout(() => autoCheck(), 15 * 1000);
+  setInterval(() => autoCheck(), 3 * 60 * 60 * 1000);
 }
 
 /* ---------------- talking to the dashboard ---------------- */
@@ -150,7 +155,9 @@ function wireIpc() {
   ipcMain.handle('screens:list', () => displayList());
   ipcMain.handle('screens:set', (e, id) => { prefs.displayId = id; savePrefs(); placeOnDisplay(true); return displayList(); });
 
+  ipcMain.on('upd:auto', () => autoCheck(30 * 60 * 1000));
   ipcMain.handle('upd:check', async () => {
+    lastCheck = Date.now();
     if (!updater) { send('upd', { state: app.isPackaged ? 'error' : 'dev', message: 'Updates work in the installed app.' }); return; }
     try { await updater.checkForUpdates(); } catch (e) { send('upd', updError(e)); }
   });
