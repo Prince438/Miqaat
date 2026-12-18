@@ -39,7 +39,7 @@ const DEFAULTS = {
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
-  newMonth: { on: true, days: 3, after: 10, off: null, custom: null }, // off and custom are keyed by month, so they are kept whole
+  newMonth: { show: false, days: 3, after: 10, off: null, custom: null }, // off and custom are keyed by month, so they are kept whole
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -928,7 +928,7 @@ function monthPageList(h) {
 const monthDur = h => monthPageList(h).reduce((t, p) => t + p.s, 0) * 1000;
 function monthEvent(st, now) {
   if (Date.now() < mpPreviewUntil) return { id: 'preview' + mpPreviewUntil, preview: true };
-  const N = S.newMonth; if (!N || !N.on || !window.HIJRI_INFO) return null;
+  const N = S.newMonth; if (!N || !N.show || !window.HIJRI_INFO) return null;
   const h = hijriParts(now, st); if (!h || h.d > Math.max(1, +N.days || 3)) return null;
   const dur = monthDur(h), after = Math.max(0, +N.after || 0) * 60000;
   for (const p of PRAYERS) {
@@ -2524,7 +2524,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218140047';
+const BUILD = '20261218140352';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
