@@ -1,9 +1,9 @@
 // Keeps a copy of the dashboard so it opens and runs offline. The version changes with every build so updates arrive.
-const CACHE = 'miqaat-app-20261218112416';
+const CACHE = 'miqaat-app-20261218114925';
 const FILES = [
   "./",
   "app.js",
-  "content.js",
+  "content.js","newmonth.js",
   "fonts/amiri-latin-400-italic.woff2",
   "fonts/amiri-latin-400-normal.woff2",
   "fonts/amiri-quran-arabic-400-normal.woff2",

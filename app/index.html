@@ -117,6 +117,7 @@
   </footer>
 </div>
 
+<aside id="monthPanel" aria-live="polite" aria-hidden="true" dir="ltr" lang="en"><div class="mp-sky" aria-hidden="true"></div><div class="mp-pages" id="mpPages"></div><div class="mp-dots" id="mpDots"></div></aside>
 <aside id="janazahPanel" aria-live="polite" aria-hidden="true">
   <div class="jp-body" id="jpBody"></div>
 </aside>
@@ -159,6 +160,7 @@
     <button class="sub" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Messages</span></button>
     <button class="sub" data-tab="janazah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>Janazah</span></button>
     <button class="sub" data-tab="nikah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3l2 2-2 2-2-2z"/></svg><span>Nikah</span></button>
+    <button class="sub" data-tab="newmonth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a8 8 0 1 0 4 12.8 6.5 6.5 0 1 1-4-12.8z"/></svg><span>New month</span></button>
     <button class="desk" data-tab="updates"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14.3 4.9M4 12a8 8 0 0 1 14.3-4.9"/><path d="M18.5 3v4.2h-4.2M5.5 21v-4.2h4.2"/></svg><span>Updates</span><i class="tab-dot" id="updDot" hidden></i></button>
     <button class="adv" data-tab="backup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Backup</span></button>
     <a class="s-fbk" id="sFeedback" href="../feedback/?from=app" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg><span>Send feedback</span></a>
@@ -510,6 +512,16 @@
       <p class="hint adv">These regular sliding notices wait for any notice that has a set time, so they never cause an overlap.</p>
     </section>
 
+    <section data-pane="newmonth" hidden>
+      <h3>New Islamic month</h3>
+      <p class="hint">On the first days of each Islamic month, a page fills half the screen after each salaah while the dashboard stays beside it. It shows the month's name, the dua for the new moon, what the month is known for, events from its history and days to look forward to.</p>
+      <label class="check"><input type="checkbox" data-bind="newMonth.on">Show the new month pages</label>
+      <div class="two"><label>Show on the first days of the month<input type="number" min="1" max="10" data-bind="newMonth.days"></label>
+      <label>Minutes after each jamaat<input type="number" min="0" max="60" data-bind="newMonth.after"></label></div>
+      <div class="rowbtns"><button type="button" class="btn" id="nmPreview">Preview on the screen</button></div>
+      <p class="hint">The pages use authentic sources, named on each page. They are in English for now.</p>
+    </section>
+
     <section class="desk" data-pane="updates" hidden>
       <h3 id="updTitle">Miqaat for Windows</h3>
       <div id="updBox">
@@ -540,6 +552,7 @@
 <script src="vendor/adhan.umd.min.js"></script>
 <script src="lang.js"></script>
 <script src="content.js"></script>
+<script src="newmonth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

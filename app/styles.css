@@ -1312,3 +1312,78 @@ html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:
 @media (min-width:641px) and (min-height:521px){ .s-tabs .s-dl{width:auto;align-self:stretch;box-sizing:border-box} }
 @media (max-height:520px),(max-width:640px){ .s-tabs .s-dl{flex:none;white-space:nowrap;margin:4px 6px;padding:9px 14px} }
 .s-tabs .s-dl{white-space:nowrap;padding:10px 10px;gap:8px}
+
+/* ---------- new Islamic month pages (half the screen) ---------- */
+body.side-half #stage{transform:translate(51vw,26vh) scale(.48)}
+body.portrait.side-half #stage{transform:translate(25vw,50vh) scale(.5)}
+body.side-half #gear{right:14px}
+#monthPanel{position:fixed;top:0;left:0;bottom:0;width:50vw;z-index:15;overflow:hidden;color:#f4ecd8;
+  background:radial-gradient(120% 80% at 50% 0%,#17405a 0%,#0c2438 45%,#07172a 100%);
+  box-shadow:2.4rem 0 6rem rgba(0,0,0,.5);transform:translateX(-104%);transition:transform 1.4s cubic-bezier(.65,0,.25,1)}
+#monthPanel.in{transform:none}
+body.portrait #monthPanel{bottom:auto;width:auto;right:0;height:50vh;transform:translateY(-104%)}
+body.portrait #monthPanel.in{transform:none}
+#monthPanel::before{content:"";position:absolute;inset:2.4rem;border:.15rem solid rgba(226,183,94,.55);border-radius:.6rem;pointer-events:none;z-index:2}
+#monthPanel::after{content:"";position:absolute;inset:3.2rem;border:.08rem solid rgba(226,183,94,.25);border-radius:.4rem;pointer-events:none;z-index:2}
+.mp-sky{position:absolute;inset:0;opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 12% 18%,#fff8,transparent),radial-gradient(1px 1px at 28% 62%,#fff6,transparent),radial-gradient(1.5px 1.5px at 46% 26%,#fff7,transparent),
+  radial-gradient(1px 1px at 64% 78%,#fff5,transparent),radial-gradient(1.5px 1.5px at 82% 34%,#fff8,transparent),radial-gradient(1px 1px at 90% 70%,#fff6,transparent),radial-gradient(1px 1px at 8% 86%,#fff5,transparent),radial-gradient(1.5px 1.5px at 56% 8%,#fff6,transparent);
+  animation:mpTwinkle 6s ease-in-out infinite alternate}
+@keyframes mpTwinkle{from{opacity:.45}to{opacity:.85}}
+.mp-pages{position:absolute;inset:6rem 7rem 9rem;z-index:3}
+.mp-page{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+.mp-page.on{opacity:1;visibility:visible;transition:opacity .9s ease .5s,visibility 0s}
+.mp-page.gone{transform:translateY(-1.5rem);transition:opacity .7s ease,transform .7s ease,visibility 0s .7s}
+.mp-a{opacity:0;transform:translateY(1.6rem)}
+.mp-page.on .mp-a{animation:mpUp 1s cubic-bezier(.2,.8,.2,1) forwards}
+.mp-page.on .mp-a:nth-child(1){animation-delay:.6s}.mp-page.on .mp-a:nth-child(2){animation-delay:1.1s}.mp-page.on .mp-a:nth-child(3){animation-delay:1.6s}
+.mp-page.on .mp-a:nth-child(4){animation-delay:2.1s}.mp-page.on .mp-a:nth-child(5){animation-delay:2.6s}.mp-page.on .mp-a:nth-child(6){animation-delay:3.1s}
+.mp-page.on .mp-list .mp-a:nth-child(1){animation-delay:1.3s}.mp-page.on .mp-list .mp-a:nth-child(2){animation-delay:2.3s}.mp-page.on .mp-list .mp-a:nth-child(3){animation-delay:3.3s}.mp-page.on .mp-list .mp-a:nth-child(4){animation-delay:4.3s}
+@keyframes mpUp{to{opacity:1;transform:none}}
+.mp-page.intro{align-items:center;text-align:center}
+.mp-kicker{font-size:2.4rem;letter-spacing:.06em;color:#e2b75e}
+.mp-moon{width:16rem;height:16rem;margin:2.2rem 0 1rem}
+.mp-moon svg{width:100%;height:100%;animation:mpGlow 5s ease-in-out infinite alternate}
+@keyframes mpGlow{from{filter:drop-shadow(0 0 .6rem #f2d58c88)}to{filter:drop-shadow(0 0 2.2rem #f2d58ccc)}}
+.mp-ar{font-family:"Amiri Quran","Amiri",serif;font-size:11rem;line-height:1.5;color:#fbeabb}
+.mp-name{font-family:"El Messiri",serif;font-size:5rem;font-weight:600;color:#fff6df;margin-top:-.6rem}
+.mp-mean{font-family:"Amiri",serif;font-style:italic;font-size:2.9rem;color:#cfdbe6;margin-top:1rem}
+.mp-title{font-family:"El Messiri",serif;font-size:4.2rem;font-weight:600;color:#f2d58c;margin-bottom:3rem;line-height:1.2}
+.mp-page.dua{align-items:center;text-align:center}
+.mp-dua{font-family:"Amiri Quran","Amiri",serif;font-size:5.2rem;line-height:2;color:#fbeabb}
+.mp-tr{font-family:"Amiri",serif;font-style:italic;font-size:2.7rem;line-height:1.45;color:#e9dcbc;margin-top:2.4rem;max-width:70rem}
+.mp-en{font-size:3rem;line-height:1.45;color:#fff6df;margin-top:2rem;max-width:70rem}
+.mp-src{font-size:1.9rem;color:#9fb4c6;margin-top:.8rem;font-style:normal}
+.mp-p{font-size:3.3rem;line-height:1.5;color:#f4ecd8;margin:0 0 3rem;max-width:80rem}
+.mp-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2.6rem}
+.mp-list li{padding-inline-start:2.4rem;border-inline-start:.35rem solid #c9a04f}
+.mp-list b{display:block;font-family:"El Messiri",serif;font-size:2.8rem;font-weight:600;color:#f2d58c;margin-bottom:.4rem}
+.mp-list span{display:block;font-size:2.8rem;line-height:1.45;color:#f4ecd8}
+.mp-dots{position:absolute;left:0;right:0;bottom:5rem;z-index:3;display:flex;justify-content:center;gap:1.2rem}
+.mp-dots i{width:6rem;height:.5rem;border-radius:.3rem;background:rgba(255,255,255,.18);overflow:hidden;position:relative}
+.mp-dots i::after{content:"";position:absolute;inset:0;width:0;background:#e2b75e}
+.mp-dots i.done::after{width:100%}
+.mp-dots i.on::after{animation:mpBar var(--t,15s) linear forwards}
+@keyframes mpBar{to{width:100%}}
+body.portrait .mp-pages{inset:5rem 6rem 8rem}
+@media (prefers-reduced-motion:reduce){
+  #monthPanel{transition:none}
+  .mp-a{opacity:1;transform:none}
+  .mp-page.on .mp-a{animation:none}
+  .mp-sky,.mp-moon svg{animation:none}
+}
+.mp-src{display:block}
+.mp-p .mp-src{margin-top:1rem}
+.mp-list .mp-src{font-size:1.8rem}
+.saw{font-family:"Amiri",serif;font-size:1.05em;line-height:1}
+.mp-ar{line-height:1.25;margin:1rem 0 2.4rem}
+.saw{font-family:"Amiri Quran",serif;font-size:1.1em}
+.mp-list span.saw{display:inline}
+.mp-ar{font-family:"El Messiri",serif;font-weight:600;font-size:10rem;line-height:1.35;margin:.5rem 0 1.6rem}
+.mp-title{margin-bottom:2.2rem}
+.mp-list{gap:1.9rem}
+.mp-list b{font-size:2.5rem;margin-bottom:.2rem}
+.mp-list span{font-size:2.5rem;line-height:1.4}
+.mp-list .mp-src{font-size:1.7rem;margin-top:.4rem}
+.mp-p{font-size:3rem;margin-bottom:2.4rem}
+.saw{line-height:0;vertical-align:-.04em}

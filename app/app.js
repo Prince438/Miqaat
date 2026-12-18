@@ -39,6 +39,7 @@ const DEFAULTS = {
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
+  newMonth: { on: true, days: 3, after: 10 },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -851,6 +852,10 @@ function showBanner(st, now) {
   const box = $('#banner'), N = S.notify, dur = Math.max(10, +N.seconds || 45) * 1000;
   // of the notices due now, the one that started first stays up
   let e = eventsForDay(now).filter(x => x.kind !== 'alert' && now >= x.at && now < x.end).sort((x, y) => x.at - y.at)[0];
+  // the new Islamic month pages come before the regular janazah and nikah rotation, after anything with a set time
+  const mo = !e && $('#alert').hidden ? monthEvent(st, now) : null;
+  monthPanel(mo, st, now);
+  if (mo) { nikahPanel(null, now); janazahPanel(null, now); box.classList.remove('in'); holdTicker(false); return; }
   if (!e) { // nothing with a set time is due: a regular janazah or nikah slide-in may take the gap
     for (const key of Object.keys(SPECIAL)) {
       const list = specialActive(key, now), every = +N[SPECIAL[key].every] || 0;
@@ -892,6 +897,65 @@ function holdTicker(on) {
   if (on) { tkLeft = Math.max(0, tkDue - Date.now()); clearTimeout(tkTimer); }
   else { clearTimeout(tkTimer); const ms = Math.max(6000, tkLeft); tkDue = Date.now() + ms; tkTimer = setTimeout(() => showTicker(true), ms); }
 }
+/* ---------------- new Islamic month pages ---------------- */
+let mpShown = '', mpTimer = 0, mpPreviewUntil = 0;
+function monthPageList(h) {
+  const M = (window.HIJRI_INFO || [])[h.m - 1]; if (!M) return [];
+  const name = HIJRI_MONTHS[h.m - 1], D = window.NEW_MOON_DUA || {}, src = s => s ? `<span class="mp-src">${esc(s)}</span>` : '';
+  const tx = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
+  const item = x => `<li class="mp-a"><b>${esc(x.when)}</b><span>${tx(x.t)}</span>${src(x.src)}</li>`;
+  const pages = [];
+  pages.push({ s: 10, cls: 'intro', html: `<div class="mp-kicker mp-a">A new Islamic month begins</div>
+    <div class="mp-moon mp-a" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="mpGlow"><stop offset="0" stop-color="#fbeabb" stop-opacity=".55"/><stop offset="1" stop-color="#fbeabb" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#mpGlow)"/><path d="M60 18a33 33 0 1 0 0 64 27 27 0 1 1 0-64z" fill="#f2d58c"/></svg></div>
+    <div class="mp-ar mp-a" lang="ar" dir="rtl">${esc(M.ar)}</div>
+    <div class="mp-name mp-a">${esc(name)} ${dg(String(h.y))}</div>
+    <div class="mp-mean mp-a">${esc(M.meaning)}</div>` });
+  pages.push({ s: 18, cls: 'dua', html: `<div class="mp-title mp-a">Dua on seeing the new moon</div>
+    <div class="mp-dua mp-a" lang="ar" dir="rtl">${esc(D.ar || '')}</div>
+    <div class="mp-tr mp-a">${esc(D.tr || '')}</div>
+    <div class="mp-en mp-a">${esc(D.en || '')}</div><div class="mp-src mp-a">${esc(D.src || '')}</div>` });
+  pages.push({ s: 16, cls: 'about', html: `<div class="mp-title mp-a">About ${esc(name)}</div>
+    ${M.about.map(x => `<p class="mp-p mp-a">${tx(x.t)}${src(x.src)}</p>`).join('')}` });
+  if (M.events.length) pages.push({ s: 16, cls: 'list', html: `<div class="mp-title mp-a">In the month of ${esc(name)}</div><ul class="mp-list">${M.events.map(item).join('')}</ul>` });
+  const dates = M.dates.length > 1 ? M.dates : M.dates.concat(window.EVERY_MONTH || []);
+  pages.push({ s: 18, cls: 'list', html: `<div class="mp-title mp-a">${M.dates.length ? 'Days to look forward to' : 'Sunnah fasts this month'}</div><ul class="mp-list">${dates.map(item).join('')}</ul>` });
+  return pages;
+}
+const monthDur = h => monthPageList(h).reduce((t, p) => t + p.s, 0) * 1000;
+function monthEvent(st, now) {
+  if (Date.now() < mpPreviewUntil) return { id: 'preview' + mpPreviewUntil, preview: true };
+  const N = S.newMonth; if (!N || !N.on || !window.HIJRI_INFO) return null;
+  const h = hijriParts(now, st); if (!h || h.d > Math.max(1, +N.days || 3)) return null;
+  const dur = monthDur(h), after = Math.max(0, +N.after || 0) * 60000;
+  for (const p of PRAYERS) {
+    const j = st.today.jamaat[p.k]; if (!j) continue;
+    const s = j.getTime() + after;
+    if (now >= s && now < s + dur) return { id: dayKey(now) + p.k, start: s };
+  }
+  return null;
+}
+function monthPanel(ev, st, now) {
+  const box = $('#monthPanel'), on = !!ev;
+  document.body.classList.toggle('side-half', on);
+  box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) { if (mpShown) { mpShown = ''; clearTimeout(mpTimer); } return; }
+  if (mpShown === ev.id) return; mpShown = ev.id;
+  const h = hijriParts(now, st); if (!h) return;
+  const pages = monthPageList(h), wrap = $('#mpPages'), dots = $('#mpDots');
+  wrap.innerHTML = pages.map((p, i) => `<section class="mp-page ${p.cls}" data-i="${i}">${p.html}</section>`).join('');
+  dots.innerHTML = pages.map(() => '<i></i>').join('');
+  // join partway if the pages already started (a restart or a late open), so every screen shows the same page
+  let elapsed = ev.start ? Math.max(0, (now - ev.start) / 1000) : 0, i = 0;
+  while (i < pages.length - 1 && elapsed >= pages[i].s) { elapsed -= pages[i].s; i++; }
+  const show = (k, left) => {
+    $$('.mp-page', wrap).forEach((el, n) => { el.classList.toggle('on', n === k); el.classList.toggle('gone', n < k); });
+    $$('i', dots).forEach((d, n) => { d.classList.toggle('on', n === k); d.classList.toggle('done', n < k); d.style.setProperty('--t', pages[k].s + 's'); });
+    clearTimeout(mpTimer);
+    if (k < pages.length - 1) mpTimer = setTimeout(() => show(k + 1), (left || pages[k].s) * 1000);
+  };
+  requestAnimationFrame(() => show(i, pages[i].s - elapsed));
+}
+
 /* ---------------- nikah panel ---------------- */
 const nikahDur = () => Math.max(10, +S.notify.nikahSeconds || 60) * 1000;
 const panelDur = key => key === 'nikah' ? nikahDur() : key === 'janazah' ? Math.max(10, +S.notify.janazahSeconds || 60) * 1000 : 0;
@@ -1771,11 +1835,12 @@ const PANE_INFO = {
   messages: ['Notifications', 'Sliding notices, announcements, and the ayaat and ahadith along the bottom.'],
   janazah: ['Notifications', 'Janazah notices for the screen.'],
   nikah: ['Notifications', 'Nikah announcements for the screen.'],
+  newmonth: ['Notifications', 'Pages about the new Islamic month, shown after each salaah.'],
   backup: ['Backup', 'Copy your settings to another computer, or start again.'],
   updates: ['Updates', 'Check for new versions of Miqaat for Windows and install them when it suits you.'],
 };
-const NOTIFY_SUBS = ['messages', 'jamaat', 'janazah', 'nikah'];
-const SUB_NAMES = { messages: 'Announcements', jamaat: 'Jamaat alerts', janazah: 'Janazah', nikah: 'Nikah' };
+const NOTIFY_SUBS = ['messages', 'jamaat', 'janazah', 'nikah', 'newmonth'];
+const SUB_NAMES = { messages: 'Announcements', jamaat: 'Jamaat alerts', janazah: 'Janazah', nikah: 'Nikah', newmonth: 'New month' };
 let lastSub = 'messages';
 const H_ICONS = {"Location": "<path d=\"M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z\"/><circle cx=\"12\" cy=\"10\" r=\"2.5\"/>","Date and time": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M12 13v3l2 1\"/>","Hijri date": "<path d=\"M15.5 4.5a8 8 0 1 0 4 11.5 6.5 6.5 0 0 1-4-11.5z\"/><path d=\"M18 5l.6 1.4L20 7l-1.4.6L18 9l-.6-1.4L16 7l1.4-.6z\"/>","Where beginning times come from": "<path d=\"M3 18h18M7 18a5 5 0 0 1 10 0M12 5v3M5.3 9.3l2 2M18.7 9.3l-2 2\"/>","Calculation": "<path d=\"M4 20h16M4 20L15 7M9.5 20a6 6 0 0 0-2-4.4\"/><circle cx=\"15\" cy=\"7\" r=\"1.5\"/>","Masjid timetable": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"1.5\"/><path d=\"M4 10h16M4 15h16M10 5v15\"/>","Adhaan and salaah times": "<path d=\"M12 2.5l2 3v2.5h-4V5.5z\"/><path d=\"M9.5 8h5v13h-5zM7.5 21h9M11 12h2\"/>","Jumu'ah": "<path d=\"M5 20v-6a7 7 0 0 1 14 0v6zM12 3.5V7M3 20h18M10 20v-3a2 2 0 0 1 4 0v3\"/>","When each salaah time begins today": "<circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"/>","When jamaat starts": "<circle cx=\"8\" cy=\"8\" r=\"2.5\"/><circle cx=\"16\" cy=\"8\" r=\"2.5\"/><path d=\"M3.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5M11.5 19c0-3 2-5 4.5-5s4.5 2 4.5 5\"/>","Presets": "<rect x=\"3\" y=\"8\" width=\"13\" height=\"11\" rx=\"1.5\"/><path d=\"M7 5h12a2 2 0 0 1 2 2v9\"/>","Theme": "<path d=\"M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8s-.9-1.4-.9-2.3.9-1.4 1.8-1.4h2.2a4 4 0 0 0 3.9-4C21 6.6 17 3 12 3z\"/><circle cx=\"7.5\" cy=\"11\" r=\"1\"/><circle cx=\"10\" cy=\"7\" r=\"1\"/><circle cx=\"15\" cy=\"7.5\" r=\"1\"/>","Clock style": "<circle cx=\"12\" cy=\"12\" r=\"8\"/><path d=\"M12 7v5l3 2M12 4v1M12 19v1M4 12h1M19 12h1\"/>","Clock": "<circle cx=\"12\" cy=\"13.5\" r=\"7\"/><path d=\"M12 13.5V10M10 3h4M12 3v3.5M18.5 6.5l1.5-1.5\"/>","Salaah times panel": "<rect x=\"3.5\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/><rect x=\"9.75\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/><rect x=\"16\" y=\"5\" width=\"4.5\" height=\"14\" rx=\"1\"/>","Backing behind text": "<rect x=\"7\" y=\"7\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M4 16V6a2 2 0 0 1 2-2h10\"/>","Reminder panel": "<path d=\"M6 6h12a2 2 0 0 1 0 4H6a2 2 0 0 1 0-4zM6 10v6a2 2 0 0 0 2 2h10a2 2 0 0 0 0-4H8\"/>","Motion": "<path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6\"/>","Look": "<path d=\"M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>","This computer": "<rect x=\"3\" y=\"4\" width=\"18\" height=\"12\" rx=\"2\"/><path d=\"M9 20h6M12 16v4\"/>","Sliding notices": "<rect x=\"3\" y=\"15\" width=\"18\" height=\"5\" rx=\"2\"/><path d=\"M12 12V4M8 8l4-4 4 4\"/>","Your own timed notices": "<circle cx=\"12\" cy=\"13\" r=\"7.5\"/><path d=\"M12 9.5V13l2.5 1.5M4.5 4.5L2.5 6.5M19.5 4.5l2 2\"/>","Announcements": "<path d=\"M3.5 10v4h3.5l8 4.5v-13L7 10z\"/><path d=\"M18 9a3.5 3.5 0 0 1 0 6M7 14l1.2 5h2.3l-1-5\"/>","Reminders": "<path d=\"M3 5.5c3-1 6-.8 9 1.2 3-2 6-2.2 9-1.2V19c-3-1-6-.8-9 1.2-3-2-6-2.2-9-1.2z\"/><path d=\"M12 6.7v13.5\"/>","Janazah notices": "<path d=\"M12 2.5v2.5M8.5 5h7l-1 3h-5z\"/><path d=\"M7 8h10l-.8 8a4.2 4.2 0 0 1-8.4 0z\"/><path d=\"M12 11v4\"/>","Nikah notices": "<circle cx=\"9\" cy=\"14.5\" r=\"5\"/><circle cx=\"15\" cy=\"14.5\" r=\"5\"/><path d=\"M12 3l2 2-2 2-2-2z\"/>","Copy settings to another computer": "<rect x=\"2.5\" y=\"4\" width=\"9\" height=\"7\" rx=\"1.2\"/><rect x=\"12.5\" y=\"13\" width=\"9\" height=\"7\" rx=\"1.2\"/><path d=\"M15 6h3a1.5 1.5 0 0 1 1.5 1.5V10M17.5 8l2 2 2-2\"/>","Start again": "<path d=\"M4.5 12a7.5 7.5 0 1 0 2.2-5.3\"/><path d=\"M4.5 3.5v4h4\"/>"};
 function cardify() {
@@ -1902,6 +1967,12 @@ function wire() {
   $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
   const sumKey = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum')) { ev.preventDefault(); cardClick({ target: ev.target }); } };
   $('#jzList').onkeydown = sumKey; $('#nkList').onkeydown = sumKey;
+  $('#nmPreview').onclick = () => {
+    const st = { today: dayInfo(clock()) }, h = hijriParts(clock(), st);
+    const ms = h ? monthDur(h) : 60000;
+    mpPreviewUntil = Date.now() + ms; mpShown = ''; closeSettings(); render();
+    setTimeout(openSettings, ms + 1500);
+  };
   $('#testBanner').onclick = () => { bannerPreview = Date.now() + 9000; closeSettings(); render(); setTimeout(openSettings, 10500); };
   $('#testAlert').onclick = () => { previewUntil = Date.now() + 6000; closeSettings(); render(); setTimeout(openSettings, 6200); };
   $('#prefFull').onchange = e => shell.setPrefs({ startFullscreen: e.target.checked });
@@ -2361,7 +2432,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218112416';
+const BUILD = '20261218114925';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

@@ -1,1 +1,2 @@
-- Starting with Windows is now off by default. The welcome steps ask whether you want it on, and you can change it any time in Settings, Display.
+- New: on the first days of each Islamic month, a page about the month fills half the screen after each salaah, with the dua for the new moon, what the month is known for, events from its history and days to look forward to. Turn it off or preview it in Settings, Notifications, New month.
+- Starting with Windows is now off by default. The welcome steps ask whether you want it on.
