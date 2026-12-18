@@ -91,6 +91,9 @@ p{margin:0}
 .dlrow{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .dlrow .dlbtn{flex:0 1 340px}
 #dlMac{flex-direction:row-reverse;padding:14px 18px 14px 28px}
+.dlrow .dlbtn{flex:0 0 340px;max-width:100%;box-sizing:border-box;justify-content:flex-start}
+.dlrow .dlbtn .stxt{flex:1;min-width:0}
+.dlrow .dlbtn small{white-space:nowrap}
 .dlbtn{font-size:19px;padding:14px 28px 14px 18px;border-radius:16px;gap:14px;align-items:center;text-align:center}
 .dlbtn .sico{width:22px;height:22px;flex:none;padding:9px;border-radius:50%;box-sizing:content-box;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(226,183,94,.45)}
 .dlbtn .stxt{display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.15}
@@ -330,7 +333,7 @@ a:hover .dl-tray,a:focus-visible .dl-tray{animation-duration:1.1s}
     <p class="lead">Adhaan and jamaat times, Jumu'ah, notices, and nikah and janazah announcements on your masjid's TV or PC, all day, in ten languages. It keeps working without internet once it's open.</p>
     <div class="cta">
       <a class="btn huge" href="app/" target="_blank" rel="noopener"><span class="shine"></span>Open the Miqaat beta<small>Free. Runs in your browser.</small></a>
-      <div class="dl"><div class="dlrow"><a class="btn green dlbtn" id="dlWin" href="download/#windows"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" overflow="visible"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dl-arr" d="M12 3v12M7 10l5 5 5-5"/><path class="dl-tray" d="M4 20h16"/></g></svg><span class="stxt">Download for Windows<small>Windows 10 and 11. Runs offline, starts with the PC.</small></span></a><a class="btn green dlbtn" id="dlMac" href="download/#mac"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" overflow="visible"><g fill="#fff" transform="translate(12 12) scale(1.2) translate(-12 -12)"><circle cx="13.6" cy="6.2" r="1.75"/><path d="M9.6 10.1h4.6l-2.05 7.35c-.15.55.05.8.45.62.45-.2.95-.72 1.42-1.42l.78.46c-.85 1.45-2.1 2.69-3.62 2.69-1.38 0-1.98-.86-1.62-2.2l1.62-5.9H9.4z"/></g></svg><span class="stxt">Download for Mac?<small>Click for more info</small></span></a></div>
+      <div class="dl"><div class="dlrow"><a class="btn green dlbtn" id="dlWin" href="download/#windows"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" overflow="visible"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="dl-arr" d="M12 3v12M7 10l5 5 5-5"/><path class="dl-tray" d="M4 20h16"/></g></svg><span class="stxt">Download for Windows<small>Windows 10 and 11. Works offline.</small></span></a><a class="btn green dlbtn" id="dlMac" href="download/#mac"><svg class="sico" viewBox="0 0 24 24" aria-hidden="true" overflow="visible"><g fill="#fff" transform="translate(12 12) scale(1.2) translate(-12 -12)"><circle cx="13.6" cy="6.2" r="1.75"/><path d="M9.6 10.1h4.6l-2.05 7.35c-.15.55.05.8.45.62.45-.2.95-.72 1.42-1.42l.78.46c-.85 1.45-2.1 2.69-3.62 2.69-1.38 0-1.98-.86-1.62-2.2l1.62-5.9H9.4z"/></g></svg><span class="stxt">Download for Mac?<small>Click for more info</small></span></a></div>
       <p class="dlnote">If Windows says it protected your PC, choose <b>More info</b>, then <b>Run anyway</b>. This goes away once Miqaat's signing is approved.</p>
       <p class="dlnote">Free code signing provided by <a href="https://about.signpath.io" target="_blank" rel="noopener">SignPath.io</a>, certificate by <a href="https://signpath.org" target="_blank" rel="noopener">SignPath Foundation</a>. <a href="privacy/">Privacy</a></p></div>
     </div>
