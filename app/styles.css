@@ -594,8 +594,8 @@ body[data-table="pillars"] .row .ar,body[data-table="arches"] .row .ar{font-size
 body[data-table="pillars"] .row .t,body[data-table="arches"] .row .t{text-align:center}
 body[data-table="pillars"] .row .begins,body[data-table="arches"] .row .begins{margin-top:auto;font-size:3.4rem}
 body[data-table="pillars"] .row .jam,body[data-table="arches"] .row .jam{margin-top:1.8rem;font-size:4.6rem}
-body[data-table="pillars"] .row .begins::before,body[data-table="arches"] .row .begins::before{content:"Adhaan";display:block;font-size:1.7rem;font-weight:400;color:var(--muted);margin-bottom:.4rem}
-body[data-table="pillars"] .row .jam::before,body[data-table="arches"] .row .jam::before{content:"Jamaat";display:block;font-size:1.7rem;font-weight:400;color:var(--muted);margin-bottom:.4rem}
+body[data-table="pillars"] .row .begins::before,body[data-table="arches"] .row .begins::before{content:var(--l-adhaan,"Adhaan");display:block;font-size:1.7rem;font-weight:400;color:var(--muted);margin-bottom:.4rem}
+body[data-table="pillars"] .row .jam::before,body[data-table="arches"] .row .jam::before{content:var(--l-jamaat,"Jamaat");display:block;font-size:1.7rem;font-weight:400;color:var(--muted);margin-bottom:.4rem}
 body[data-table="pillars"] .row.now,body[data-table="arches"] .row.now{background:linear-gradient(180deg,var(--lift),var(--ground) 90%);border-color:var(--c)}
 body[data-table="pillars"] .row,body[data-table="arches"] .row{box-shadow:0 .8rem 2rem var(--shadow,rgba(0,0,0,.3))}
 body[data-table="pillars"] .row.now::before,body[data-table="arches"] .row.now::before{left:-.12rem;right:-.12rem;top:-.12rem;bottom:auto;width:auto;height:.7rem;border-radius:.6rem .6rem 0 0}

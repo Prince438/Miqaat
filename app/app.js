@@ -1276,6 +1276,7 @@ function applyLang() {
   const L = LG(), b = document.body, tn = L.turn || LANGS.en.turn;
   b.dataset.lang = code; b.classList.toggle('rtl', L.dir === 'rtl'); b.classList.toggle('no-arname', !!L.noArName);
   const th = $$('.thead span'); if (th.length > 2) { th[1].textContent = T('adhaan'); th[2].textContent = T('jamaat'); }
+  document.body.style.setProperty('--l-adhaan', JSON.stringify(T('adhaan'))); document.body.style.setProperty('--l-jamaat', JSON.stringify(T('jamaat')));
   ['#rows', '.thead', '#sunBox', '#jumuahBox', '#nextLabel', '#banner', '#alert', '#jpBody', '#nkBody', '#turn', '#dial'].forEach(q => { const n = $(q); if (n) n.setAttribute('lang', code); });
   const t = $('#turn'); if (t) { t.dir = L.dir || 'ltr'; setText($('.turn-made', t), tn.made); setText($('h2', t), tn.title); setText($('.turn-how', t), tn.how); setText($('.turn-note', t), tn.note); }
   janazahShown = ''; nikahShown = '';
@@ -2523,7 +2524,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218123218';
+const BUILD = '20261218140047';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
