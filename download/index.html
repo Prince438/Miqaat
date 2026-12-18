@@ -62,8 +62,8 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{
 .go svg{width:20px;height:20px}
 .card .go{color:#2b1d05}
 .alt{display:inline-block;margin-inline-start:14px;font-size:15px}
-ol.steps{margin:14px 0 0;padding-inline-start:1.3em}
-ol.steps li{margin:4px 0}
+ol.steps,ul.steps{margin:14px 0 0;padding-inline-start:1.3em}
+ol.steps li,ul.steps li{margin:4px 0}
 .small{font-size:14px;color:#9fbcae}
 code{font:13.5px ui-monospace,Consolas,monospace;background:rgba(0,0,0,.3);padding:2px 6px;border-radius:5px;color:#fbeabb}
 details{margin-top:12px}
@@ -104,7 +104,7 @@ a:hover .dl-tray,a:focus-visible .dl-tray{animation-duration:1.1s}
 <body>
 <main class="card">
 <h1>Download Miqaat</h1>
-<p class="lead">Free for every masjid. Use the Windows app on the masjid PC, or open Miqaat in any browser.</p>
+<p class="lead">Free for every masjid. Use the Windows app on the masjid PC, add it to the Dock on a Mac, or open it in any browser.</p>
 
 <section class="box main">
   <h2>Windows app</h2>
@@ -122,11 +122,24 @@ a:hover .dl-tray,a:focus-visible .dl-tray{animation-duration:1.1s}
   </details>
 </section>
 
+<section class="box" id="mac">
+  <h2>Mac</h2>
+  <p class="meta">The browser app, added to your Dock. No download needed.</p>
+  <ul class="steps">
+    <li><b>Safari</b> (macOS Sonoma or newer): open <a href="../app/">miqaat-teal.vercel.app/app</a>, then choose <b>File</b>, <b>Add to Dock</b>.</li>
+    <li><b>Chrome or Edge:</b> open the same link and click the install icon at the right of the address bar.</li>
+  </ul>
+  <p class="small">To start it with the Mac, right-click Miqaat in the Dock and choose <b>Options</b>, <b>Open at Login</b>.</p>
+  <p>It opens in its own window, works offline and updates itself.</p>
+  <p class="small"><b>Not on Mac yet:</b> the phone remote and showing Miqaat on several screens at once. These need the full app.</p>
+  <p class="small"><b>Why:</b> Macs block apps that Apple hasn't checked, and that check needs a paid Apple membership. A full Mac app is planned, insha'Allah.</p>
+</section>
+
 <section class="box">
   <h2>In your browser</h2>
-  <p>Works on any computer, TV box, tablet or phone with a modern browser, including Mac, Linux, Android and Chromebook. It keeps working without internet once it's open.</p>
+  <p>Works on any computer, TV box, tablet or phone with a modern browser, including Linux, Android and Chromebook. It keeps working without internet once it's open.</p>
   <a class="go" href="../app/">Open Miqaat</a>
-  <p class="small">To keep it like an app, open it in Chrome or Edge and choose <b>Install Miqaat</b> from the address bar or the menu. A Mac version of the desktop app will come later, insha'Allah.</p>
+  <p class="small">To keep it like an app, open it in Chrome or Edge and choose <b>Install Miqaat</b> from the address bar or the menu.</p>
 </section>
 
 <section class="box">
@@ -186,6 +199,11 @@ a:hover .dl-tray,a:focus-visible .dl-tray{animation-duration:1.1s}
     if (!os) return then();
     const w = document.getElementById('winWarn');
     document.getElementById('wwOs').textContent = os;
+    const go = w.querySelector('.wwgo'), mac = /Mac/.test(os);
+    if (!go.dataset.app) go.dataset.app = go.getAttribute('href');
+    go.textContent = mac ? 'Add Miqaat to your Dock' : 'Open Miqaat in the browser';
+    go.href = mac ? '#mac' : go.dataset.app;
+    if (mac) go.onclick = () => { w.hidden = true; };
     w.hidden = false; document.getElementById('wwAny').focus();
     const close = () => { w.hidden = true; };
     document.getElementById('wwAny').onclick = () => { close(); then(); };
