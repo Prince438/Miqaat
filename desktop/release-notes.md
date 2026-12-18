@@ -1,3 +1,3 @@
 - New: on the first days of each Islamic month, a page about the month fills half the screen after each salaah, with the dua for the new moon, what the month is known for, events from its history and days to look forward to. Turn it off or preview it in Settings, Notifications, New month.
-- Choose what shows each month: open a month under New month and untick anything you don't want on its pages.
+- Choose what shows each month: open a month under New month and untick anything you don't want on its pages, or preview any month on its own.
 - Starting with Windows is now off by default. The welcome steps ask whether you want it on.

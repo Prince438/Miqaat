@@ -898,7 +898,7 @@ function holdTicker(on) {
   else { clearTimeout(tkTimer); const ms = Math.max(6000, tkLeft); tkDue = Date.now() + ms; tkTimer = setTimeout(() => showTicker(true), ms); }
 }
 /* ---------------- new Islamic month pages ---------------- */
-let mpShown = '', mpTimer = 0, mpPreviewUntil = 0;
+let mpShown = '', mpTimer = 0, mpPreviewUntil = 0, mpPreviewMonth = 0;
 function monthPageList(h) {
   const M = (window.HIJRI_INFO || [])[h.m - 1]; if (!M) return [];
   const name = HIJRI_MONTHS[h.m - 1], D = window.NEW_MOON_DUA || {}, src = s => s ? `<span class="mp-src">${esc(s)}</span>` : '';
@@ -942,7 +942,8 @@ function monthPanel(ev, st, now) {
   box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
   if (!on) { if (mpShown) { mpShown = ''; clearTimeout(mpTimer); } return; }
   if (mpShown === ev.id) return; mpShown = ev.id;
-  const h = hijriParts(now, st); if (!h) return;
+  let h = hijriParts(now, st); if (!h) return;
+  if (ev.preview && mpPreviewMonth) h = Object.assign({}, h, { m: mpPreviewMonth, y: h.y + (mpPreviewMonth < h.m ? 1 : 0) });
   const pages = monthPageList(h), wrap = $('#mpPages'), dots = $('#mpDots');
   wrap.innerHTML = pages.map((p, i) => `<section class="mp-page ${p.cls}" data-i="${i}">${p.html}</section>`).join('');
   dots.innerHTML = pages.map(() => '<i></i>').join('');
@@ -972,7 +973,7 @@ function nmPicker() {
     const rows = (a, p) => a.map((x, k) => tick(m, p + k, (x.when ? '<b>' + esc(x.when) + '</b> ' : '') + tx(x.t), x.src)).join('');
     return `<details class="nm-month" data-m="${m}"${open.has(String(m)) ? ' open' : ''}><summary><span class="nm-name notr">${esc(HIJRI_MONTHS[i])}</span><span class="nm-ar notr" lang="ar" dir="rtl">${esc(M.ar)}</span><span class="jz-chip ${hid ? 'new' : 'ok'}">${hid ? 'Some hidden' : 'All shown'}</span><svg class="jz-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
       <div class="nm-body">${group('Dua page', tick(m, 'dua', 'Dua on seeing the new moon', D.src))}${group('About the month', rows(M.about, 'a'))}${group('History', rows(M.events, 'e'))}${group('Days to look forward to', rows(M.dates, 'd') + (M.dates.length > 1 ? '' : rows(W, 'w')))}
-      <div class="rowbtns"><button type="button" class="btn nm-all" data-m="${m}">Tick all</button><button type="button" class="btn nm-none" data-m="${m}">Untick all</button></div></div></details>`; }).join('');
+      <div class="rowbtns"><button type="button" class="btn primary nm-prev" data-m="${m}">Preview this month</button><button type="button" class="btn nm-all" data-m="${m}">Tick all</button><button type="button" class="btn nm-none" data-m="${m}">Untick all</button></div></div></details>`; }).join('');
 }
 function nmSet(m, ids) { S.newMonth.off = Object.assign({}, S.newMonth.off); if (ids.length) S.newMonth.off[m] = ids; else delete S.newMonth.off[m]; save(); nmPicker(); }
 
@@ -1990,14 +1991,15 @@ function wire() {
   nmPicker();
   $('#nmMonths').onchange = ev => { const c = ev.target.closest('input[data-m]'); if (!c) return; const m = c.dataset.m;
     nmSet(m, $$('input[data-m="' + m + '"]', $('#nmMonths')).filter(x => !x.checked).map(x => x.dataset.id)); };
-  $('#nmMonths').onclick = ev => { const b = ev.target.closest('.nm-all,.nm-none'); if (!b) return; const m = b.dataset.m;
+  $('#nmMonths').onclick = ev => { const b = ev.target.closest('.nm-all,.nm-none,.nm-prev'); if (!b) return; const m = b.dataset.m; if (b.classList.contains('nm-prev')) return nmRun(+m);
     nmSet(m, b.classList.contains('nm-all') ? [] : $$('input[data-m="' + m + '"]', $('#nmMonths')).map(x => x.dataset.id)); };
-  $('#nmPreview').onclick = () => {
-    const st = { today: dayInfo(clock()) }, h = hijriParts(clock(), st);
+  const nmRun = m => {
+    const st = { today: dayInfo(clock()) }, h0 = hijriParts(clock(), st), h = h0 && m ? Object.assign({}, h0, { m }) : h0;
     const ms = h ? monthDur(h) : 60000;
-    mpPreviewUntil = Date.now() + ms; mpShown = ''; closeSettings(); render();
-    setTimeout(openSettings, ms + 1500);
+    mpPreviewMonth = m || 0; mpPreviewUntil = Date.now() + ms; mpShown = ''; closeSettings(); render();
+    setTimeout(() => { mpPreviewMonth = 0; openSettings(); if (m) { $('[data-tab="newmonth"]').click(); const d = $('.nm-month[data-m="' + m + '"]'); if (d) { d.open = true; d.scrollIntoView({ block: 'center' }); } } }, ms + 1500);
   };
+  $('#nmPreview').onclick = () => nmRun(0);
   $('#testBanner').onclick = () => { bannerPreview = Date.now() + 9000; closeSettings(); render(); setTimeout(openSettings, 10500); };
   $('#testAlert').onclick = () => { previewUntil = Date.now() + 6000; closeSettings(); render(); setTimeout(openSettings, 6200); };
   $('#prefFull').onchange = e => shell.setPrefs({ startFullscreen: e.target.checked });
@@ -2457,7 +2459,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218120506';
+const BUILD = '20261218121150';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
