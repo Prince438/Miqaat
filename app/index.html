@@ -31,7 +31,7 @@
       <p class="w-hint" id="wMethodHint">Use the method your masjid or local ulama follow. Jamaat times, Jumu'ah and notices are set in settings afterwards.</p>
     </div>
     <div class="w-f"><span>4. Salaah times</span>
-      <select id="wTimesMode" aria-label="Salaah times"><option value="later">Use worked-out times for now, set the masjid's times later</option><option value="now">Fill in the masjid's adhaan and salaah times now</option></select>
+      <select id="wTimesMode" aria-label="Salaah times"><option value="later">Use calculated times for now, set the masjid's times later</option><option value="now">Fill in the masjid's adhaan and salaah times now</option></select>
       <div class="w-times" id="wTimes" hidden>
         <div class="w-trow w-thead"><span></span><span>Adhaan</span><span>Salaah</span></div>
         <div class="w-trow" data-k="fajr"><b>Fajr</b><input type="time" data-w="a" aria-label="Fajr adhaan"><input type="time" data-w="j" aria-label="Fajr salaah"></div>
@@ -173,7 +173,7 @@
     <p class="smode-note">Showing the everyday settings. Choose Advanced settings at the top to see all settings.</p>
     <section data-pane="masjid">
       <label>Language on the masjid screen<select data-bind="display.lang"><option value="en">English</option><option value="ar">العربية (Arabic)</option><option value="ur">اردو (Urdu)</option><option value="ms">Bahasa Melayu (Malay)</option><option value="id">Bahasa Indonesia (Indonesian)</option><option value="tr">Türkçe (Turkish)</option><option value="bn">বাংলা (Bengali)</option><option value="fr">Français (French)</option><option value="ru">Русский (Russian)</option><option value="ja">日本語 (Japanese)</option></select></label>
-      <label class="check" id="arDigitsRow" hidden><input type="checkbox" data-bind="display.arDigits">Show numbers in Arabic-Indic digits, like ٤:٠٧</label>
+      <label class="check" id="arDigitsRow" hidden><input type="checkbox" data-bind="display.arDigits">Show numbers in Eastern Arabic digits, like ٤:٠٧</label>
       <div class="hint" id="langNote"></div>
       <label>Masjid name<input type="text" data-bind="masjid.name"></label>
       <label>Name in Arabic (optional)<input type="text" dir="rtl" lang="ar" data-bind="masjid.nameAr"></label>
@@ -278,7 +278,7 @@
           <label>Fajr angle<input type="number" step="0.5" data-bind="calc.fajrAngle"></label>
           <label>Isha angle<input type="number" step="0.5" data-bind="calc.ishaAngle"></label>
         </div>
-        <h3 class="adv">Fine-tune in minutes</h3>
+        <h3 class="adv">Adjust in minutes</h3>
         <p class="hint adv">Add or subtract minutes so the times match your masjid's printed timetable.</p>
         <div class="six adv">
           <label>Fajr<input type="number" step="1" data-bind="calc.adjust.fajr"></label>
@@ -328,7 +328,7 @@
 
     <section data-pane="jamaat" hidden>
       <h3>When jamaat starts</h3>
-      <label class="check"><input type="checkbox" data-bind="alert.enabled">Show a full-screen notice</label>
+      <label class="check"><input type="checkbox" data-bind="alert.enabled">Show a full screen notice</label>
       <div class="two adv">
         <label>Keep it up for (minutes)<input type="number" min="1" max="30" data-bind="alert.minutes"></label>
         <label class="check"><input type="checkbox" data-bind="alert.chime">Play a soft chime</label>
@@ -339,7 +339,7 @@
 
     <section data-pane="display" hidden>
       <h3>Presets</h3>
-      <p class="hint">Ready-made designs. Swipe, scroll or use the arrows to look through them, then tap the one in the middle to use it. You can still change anything below afterwards, and more in Advanced settings.</p>
+      <p class="hint">Designs ready to use. Swipe, scroll or use the arrows to look through them, then tap the one in the middle to use it. You can still change anything below afterwards, and more in Advanced settings.</p>
       <div class="pf-box" id="pfSettings">
         <div class="pflow" tabindex="0" role="listbox" aria-label="Design presets">
           <div class="pf-stage"></div>
@@ -365,7 +365,7 @@
       </div>
       <h3>Clock style</h3>
       <div class="themes" id="clockPick">
-        <button data-clock-v="astrolabe">Astrolabe<small>24-hour dial with each salaah's time around the rim</small></button>
+        <button data-clock-v="astrolabe">Astrolabe<small>24 hour dial with each salaah's time around the rim</small></button>
         <button data-clock-v="analogue">Analogue<small>Classic clock face with hands</small></button>
         <button data-clock-v="digital">Digital<small>Large numbers above a band showing the whole day</small></button>
         <button data-clock-v="mihrab">Mihrab<small>The clock framed in an arch, with a lamp for each salaah</small></button>
@@ -374,7 +374,7 @@
         <button data-clock-v="countdown">Countdown ring<small>A ring that empties as the next jamaat comes closer</small></button>
       </div>
       <h3>Clock</h3>
-      <label class="check"><input type="checkbox" data-bind="display.h24">24-hour times</label>
+      <label class="check"><input type="checkbox" data-bind="display.h24">24 hour times</label>
       <label class="check"><input type="checkbox" data-bind="display.seconds">Show seconds</label>
       <h3>Salaah times panel</h3>
       <div class="themes" id="tablePick">
@@ -436,7 +436,7 @@
           <option value="bright">Bright</option>
         </select></label>
       <h3 class="adv">Motion</h3>
-      <p class="hint adv">How slide-in notices and announcements arrive.</p>
+      <p class="hint adv">How sliding notices and announcements arrive.</p>
       <div class="themes adv" id="animPick">
         <button data-anim-v="slide">Slide up</button>
         <button data-anim-v="fade">Fade</button>
@@ -448,7 +448,7 @@
       <label class="check adv"><input type="checkbox" data-bind="display.shimmer">Light shimmer across the wall pattern (uses more power on older computers)</label>
       <h3 class="adv">Look</h3>
       <label class="check adv"><input type="checkbox" data-bind="display.depth">Depth and 3D effects (turn off for a flat look, or on a slow computer)</label>
-      <label class="check adv"><input type="checkbox" data-bind="display.shift">Protect the TV from screen burn-in: every few minutes the picture moves a few pixels, too slowly to notice</label>
+      <label class="check adv"><input type="checkbox" data-bind="display.shift">Protect the TV from screen burn: every few minutes the picture moves a few pixels, too slowly to notice</label>
       <label class="check adv"><input type="checkbox" data-bind="display.nightDim">Dim the screen overnight, from an hour after Isha jamaat until half an hour before Fajr</label>
       <h3>This computer</h3>
       <label class="check desk"><input type="checkbox" id="prefFull">Open in full screen</label>
@@ -463,7 +463,7 @@
     </section>
 
     <section data-pane="messages" hidden>
-      <h3 class="adv">Slide-in notices</h3>
+      <h3 class="adv">Sliding notices</h3>
       <p class="hint adv">A band slides up from the bottom of the screen at these moments, then slides away.</p>
       <label class="check adv"><input type="checkbox" data-bind="notify.begins">When each salaah begins</label>
       <div class="two adv">
@@ -475,14 +475,14 @@
       <p class="hint adv">A message that slides in at a set time, every day or on one day of the week.</p>
       <div id="lnTimed" class="adv"></div>
       <p id="notifyConflicts" class="status adv"></p>
-      <div class="rowbtns adv"><button class="btn primary" data-ln-add="timed">Add a timed notice</button><button class="btn" id="testBanner">Preview a slide-in notice</button></div>
+      <div class="rowbtns adv"><button class="btn primary" data-ln-add="timed">Add a timed notice</button><button class="btn" id="testBanner">Preview a sliding notice</button></div>
       <h3>Announcements</h3>
       <p class="hint">Announcements take turns at the bottom of the screen.</p>
       <div id="lnNotices"></div>
       <div class="rowbtns"><button class="btn primary" data-ln-add="notices">Add an announcement</button></div>
       <h3>Reminders</h3>
-      <label class="check"><input type="checkbox" data-bind="reminders.builtin">Show the built-in ayaat and ahadith</label>
-      <p class="hint">Your own reminders take turns with the built-in ones.</p>
+      <label class="check"><input type="checkbox" data-bind="reminders.builtin">Show the included ayaat and ahadith</label>
+      <p class="hint">Your own reminders take turns with the included ones.</p>
       <div id="lnCustom"></div>
       <div class="rowbtns"><button class="btn primary" data-ln-add="custom">Add a reminder</button></div>
       <label class="adv">Change every (seconds)<input type="number" min="8" max="300" data-bind="reminders.seconds"></label>
@@ -495,7 +495,7 @@
       <div class="rowbtns"><button class="btn primary" id="jzAdd">Add a janazah notice</button></div>
       <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.janazahEvery"></label>
       <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.janazahSeconds"></label></div>
-      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
+      <p class="hint adv">These regular sliding notices wait for any notice that has a set time, so they never cause an overlap.</p>
     </section>
 
     <section data-pane="nikah" hidden>
@@ -505,7 +505,7 @@
       <div class="rowbtns"><button class="btn primary" id="nkAdd">Add a nikah notice</button></div>
       <div class="two adv"><label>Also show every so many minutes (0 for exact times only)<input type="number" min="0" max="60" data-bind="notify.nikahEvery"></label>
       <label>Card stays on screen (seconds)<input type="number" min="10" max="300" data-bind="notify.nikahSeconds"></label></div>
-      <p class="hint adv">These regular slide-ins wait for any notice that has a set time, so they never cause an overlap.</p>
+      <p class="hint adv">These regular sliding notices wait for any notice that has a set time, so they never cause an overlap.</p>
     </section>
 
     <section class="desk" data-pane="updates" hidden>

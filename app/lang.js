@@ -214,7 +214,7 @@ window.LANG_SOURCES = {
   ar: { quran: 'The Arabic Quran only (no translation)', hadith: 'The Arabic text of each hadith from Sahih al-Bukhari, Sahih Muslim and Jami at-Tirmidhi' },
   ms: { quran: 'Abdullah Muhammad Basmeih (Tafsir Pimpinan Ar-Rahman)', hadith: 'No verified Malay hadith translation was found, so hadith stay in English' },
   ur: { quran: 'Mufti Muhammad Taqi Usmani (Asan Tarjuma-e-Quran)', hadith: 'Published Urdu translations of Sahih al-Bukhari, Sahih Muslim and Jami at-Tirmidhi' },
-  fr: { quran: 'Muhammad Hamidullah', hadith: 'No verified French hadith translation was found (the French text available appears machine-translated), so hadith stay in English' },
+  fr: { quran: 'Muhammad Hamidullah', hadith: 'No verified French hadith translation was found (the French text available appears to be machine translated), so hadith stay in English' },
   ru: { quran: 'Elmir Kuliev', hadith: 'Sahih al-Bukhari translated by Abdullah Nirsha; Sahih Muslim from isnad.link' },
   id: { quran: 'Indonesian Ministry of Religious Affairs', hadith: 'Published Indonesian translations of Sahih al-Bukhari, Sahih Muslim and Sunan at-Tirmidzi' },
   tr: { quran: 'Diyanet (Turkish Directorate of Religious Affairs)', hadith: 'Published Turkish translations of Sahih al-Bukhari, Sahih Muslim (Ahmed Davudoğlu) and Sunan at-Tirmidhi' },
