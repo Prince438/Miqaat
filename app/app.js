@@ -1997,6 +1997,7 @@ window.__miqaat = { parseTimetable, templateCsv, dayInfo, status, get S() { retu
   close() { closeSettings(); } };
 
 patternTile(); fit(); wire();
+if (isDesktop || /[?&]remote=/.test(location.search)) $$('.web').forEach(e => { e.hidden = true; });
 if (!isDesktop) { $$('.desk').forEach(e => { e.hidden = true; }); if (!canDownload()) { $('#ttTemplate').textContent = 'Copy template'; $('#bkSave').textContent = 'Copy settings'; } }
 /* On a website, keep a copy of every file so the dashboard still opens and runs with no internet. */
 welcome();
@@ -2360,7 +2361,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218104250';
+const BUILD = '20261218112416';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
