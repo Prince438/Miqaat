@@ -23,8 +23,15 @@ function loadPrefs() {
   prefs.remote = Object.assign({ on: false, pin: '' }, prefs.remote || {});
 }
 function savePrefs() { try { fs.writeFileSync(PREFS_FILE(), JSON.stringify(prefs, null, 2)); } catch (e) { /* read-only profile: keep in memory */ } }
+// Exactly one "start with Windows" entry: clear any old or doubled entries, then add one if it's switched on.
 function applyAutostart() {
-  try { app.setLoginItemSettings({ openAtLogin: !!prefs.autostart, args: ['--autostart'] }); } catch (e) { /* not allowed on this PC */ }
+  try {
+    const items = (app.getLoginItemSettings({ args: ['--autostart'] }).launchItems) || [];
+    for (const it of items) app.setLoginItemSettings({ openAtLogin: false, name: it.name, path: it.path, args: it.args });
+    app.setLoginItemSettings({ openAtLogin: false });
+    app.setLoginItemSettings({ openAtLogin: false, args: ['--autostart'] });
+    if (prefs.autostart) app.setLoginItemSettings({ openAtLogin: true, name: 'Miqaat', path: process.execPath, args: ['--autostart'] });
+  } catch (e) { /* not allowed on this PC */ }
 }
 
 /* ---------------- the dashboard files, served from inside the app ---------------- */
@@ -91,14 +98,21 @@ function openOn(d) {
   return w;
 }
 // Open a window on every chosen screen, close windows on screens no longer chosen or unplugged.
+let syncing = false;
 function syncWindows() {
-  const want = chosenIds(), byId = new Map(allDisplays().map(d => [d.id, d]));
-  for (const [id, w] of [...wins]) if (!want.includes(id) || !byId.has(id)) { wins.delete(id); if (!w.isDestroyed()) w.destroy(); }
-  for (const id of want) {
-    const d = byId.get(id), w = wins.get(id);
-    if (!w || w.isDestroyed()) openOn(d);
-    else if (w.isFullScreen()) { w.setFullScreen(false); setTimeout(() => fullOn(w, d), 150); }
-  }
+  const byId = new Map(allDisplays().map(d => [d.id, d]));
+  if (!byId.size) return; // no screen reported yet (the PC is still starting): try again when one appears
+  const want = chosenIds().filter(id => byId.has(id));
+  syncing = true;
+  try {
+    // Open the new windows first, then close the ones no longer wanted, so Miqaat never has zero windows and quits.
+    for (const id of want) {
+      const d = byId.get(id), w = wins.get(id);
+      if (!w || w.isDestroyed()) openOn(d);
+      else if (w.isFullScreen()) { w.setFullScreen(false); setTimeout(() => { if (!w.isDestroyed()) fullOn(w, d); }, 150); }
+    }
+    for (const [id, w] of [...wins]) if (!want.includes(id)) { wins.delete(id); if (!w.isDestroyed()) w.destroy(); }
+  } finally { setTimeout(() => { syncing = false; }, 500); }
 }
 // If a screen is unplugged or the TV turns off and on, put Miqaat back where it belongs.
 function watchScreens() {
@@ -194,10 +208,13 @@ process.on('uncaughtException', e => { try { fs.appendFileSync(path.join(app.get
 
 app.whenReady().then(() => {
   loadPrefs();
-  if (!fs.existsSync(PREFS_FILE())) { savePrefs(); applyAutostart(); }
+  if (!fs.existsSync(PREFS_FILE())) savePrefs();
+  applyAutostart();
   serveFiles();
   wireIpc();
-  syncWindows();
+  // Started with Windows: give the screens and TV a few seconds to wake up before opening.
+  const startedAtLogin = process.argv.includes('--autostart');
+  setTimeout(syncWindows, startedAtLogin ? 6000 : 0);
   watchScreens();
   setupUpdates();
   // Keep the screen on and the PC awake while Miqaat is showing.
@@ -205,4 +222,5 @@ app.whenReady().then(() => {
   remote.start({ getWin: () => mainWin(), prefs: () => prefs, savePrefs, appDir: APP_DIR });
 });
 app.on('before-quit', () => { quitting = true; });
-app.on('window-all-closed', () => app.quit());
+// Quit when someone closes Miqaat, but not while windows are being moved between screens.
+app.on('window-all-closed', () => { if (quitting || !syncing) app.quit(); });

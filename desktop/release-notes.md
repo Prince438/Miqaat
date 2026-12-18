@@ -1,4 +1,3 @@
-- Phone remote has moved to the General page in settings.
-- Glow strength is now called Border glow strength.
-- Clearer wording across settings, with no dashes or hyphenated words.
-- A missing time now shows as --:-- instead of a dash.
+- Fixed: Miqaat could close by itself when the PC starts, while the screens were still waking up.
+- Starting with Windows now waits a few seconds for the screens and TV before opening.
+- Cleans up doubled "start with Windows" entries so only one copy of Miqaat starts.
