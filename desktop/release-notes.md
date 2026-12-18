@@ -1,1 +1,2 @@
 - Phone remote has moved to Settings, General.
+- Glow strength is now called Border glow strength.
