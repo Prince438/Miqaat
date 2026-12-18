@@ -1,2 +1,4 @@
-- Phone remote has moved to Settings, General.
+- Phone remote has moved to the General page in settings.
 - Glow strength is now called Border glow strength.
+- Clearer wording across settings, with no dashes or hyphenated words.
+- A missing time now shows as --:-- instead of a dash.
