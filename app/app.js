@@ -2082,6 +2082,7 @@ function welcome(again) {
     if (now) fillTimes();
   };
   $('#wTimesMode').value = 'later'; timesMode();
+  if (isDesktop && shell.getPrefs) shell.getPrefs().then(p => { $('#wAuto').checked = again ? !!p.autostart : false; }); else $('#wAuto').checked = false;
   $('#wTimesMode').onchange = timesMode;
   $('#wTimes').oninput = () => { wTouched = true; };
   /* Moving the Maghrib adhaan moves its salaah by the same amount, keeping the gap. */
@@ -2118,6 +2119,7 @@ function welcome(again) {
     const name = $('#wName').value.trim();
     if (name) S.masjid.name = name;
     S.loc = { lat, lng }; S.calc.method = $('#wMethod').value; S.calc.madhab = $('#wMadhab').value; if (!again) seedFixed(); applyTimes();
+    if (isDesktop && shell.setPrefs) shell.setPrefs({ autostart: $('#wAuto').checked });
     if (pfW) { const p = PRESETS[pfW.index()]; Object.assign(S.display, { theme: p.theme, clock: p.clock, table: p.table }); }
     close(); changed();
   };
@@ -2358,7 +2360,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218055730';
+const BUILD = '20261218104250';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

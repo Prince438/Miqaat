@@ -7,7 +7,7 @@ const { pathToFileURL } = require('url');
 
 const APP_DIR = path.join(__dirname, 'app');
 const PREFS_FILE = () => path.join(app.getPath('userData'), 'prefs.json');
-const DEFAULT_PREFS = { startFullscreen: true, autostart: true, displayIds: null, autoCheck: true, remote: { on: false, pin: '' } };
+const DEFAULT_PREFS = { startFullscreen: true, autostart: false, displayIds: null, autoCheck: true, remote: { on: false, pin: '' } };
 
 let prefs = null;
 let quitting = false;

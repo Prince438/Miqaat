@@ -1,3 +1,1 @@
-- Fixed: Miqaat could close by itself when the PC starts, while the screens were still waking up.
-- Starting with Windows now waits a few seconds for the screens and TV before opening.
-- Cleans up doubled "start with Windows" entries so only one copy of Miqaat starts.
+- Starting with Windows is now off by default. The welcome steps ask whether you want it on, and you can change it any time in Settings, Display.

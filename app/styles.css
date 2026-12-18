@@ -1292,3 +1292,12 @@ html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:
   .s-tabs .s-quit{width:auto;align-self:stretch;margin:0 8px 12px;box-sizing:border-box}
   .s-tabs .s-fbk{box-sizing:border-box}
 }
+/* Welcome: start with Windows (Windows app only) */
+.w-auto{display:flex;gap:12px;align-items:flex-start;margin:6px 0 16px;padding:12px 14px;border-radius:12px;background:rgba(3,26,20,.35);box-shadow:inset 0 0 0 1px rgba(226,183,94,.3);cursor:pointer;color:#fbeabb;font-weight:600}
+.w-auto[hidden]{display:none}
+.w-auto input{width:20px;height:20px;margin-top:2px;accent-color:#c9a04f;flex:none}
+.w-auto small{display:block;margin-top:3px;font-weight:400;font-size:13px;color:#9fbcae}
+#welcome label.w-auto{display:flex;flex-direction:row;align-items:flex-start}
+#welcome label.w-auto[hidden]{display:none}
+#welcome .w-auto input{width:20px;height:20px;min-width:0;padding:0;margin:2px 0 0;flex:none}
+#welcome .w-auto span{flex:1}
