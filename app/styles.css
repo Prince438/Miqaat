@@ -1315,15 +1315,18 @@ html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:
 
 /* ---------- new Islamic month pages (half the screen) ---------- */
 /* side column: a stage half the screen wide shown at 0.66, so it fills the right half on any screen shape, which fills the right half exactly */
-body.side-half:not(.portrait) #stage{left:50vw;right:auto;bottom:auto;width:calc(50vw / .66);height:calc(100vh / .66);transform:scale(.66);grid-template-rows:9rem 1fr auto;padding:0 4.5rem 4rem}
+body.side-half:not(.portrait) #stage{left:50vw;right:auto;bottom:auto;width:calc(50vw / .66);height:calc(100vh / .66);transform:scale(.66);grid-template-rows:9rem 1fr auto auto 1fr;padding:0 4.5rem 4rem}
+body.side-half:not(.portrait) #stage>.top{grid-row:1}body.side-half:not(.portrait) #stage>main{grid-row:3}body.side-half:not(.portrait) #dayBox{grid-row:4}
 body.side-half:not(.portrait) main{grid-template-columns:1fr;grid-template-rows:auto auto;gap:2.4rem;align-content:center;justify-items:center}
 body.side-half:not(.portrait) .dial{zoom:.56}
 body.side-half:not(.portrait) .times{width:100%}
-body.side-half:not(.portrait) .row{height:7.2rem}
+body.side-half:not(.portrait):not([data-table="pillars"]):not([data-table="arches"]) .row{height:7.2rem}
+body.side-half:not(.portrait):is([data-table="pillars"],[data-table="arches"]) .row,body.side-half:not(.portrait):is([data-table="pillars"],[data-table="arches"]) #rows.six .row{height:36rem;padding-top:2.6rem;padding-bottom:2.4rem}
+body.side-half:not(.portrait):is([data-table="pillars"],[data-table="arches"]) .minor{margin-top:2rem}
 body.side-half:not(.portrait) .top{align-items:center;padding-bottom:0}
 body.side-half:not(.portrait) footer,body.side-half:not(.portrait) #sourceNote{display:none}
 #dayBox{display:none}
-body.side-half:not(.portrait) #dayBox:not([hidden]){display:block;margin-top:2.4rem;padding:2.4rem 3.2rem 2.6rem;border-radius:2rem;position:relative;
+body.side-half:not(.portrait) #dayBox:not([hidden]){display:block;margin-top:4rem;padding:2.4rem 3.2rem 2.6rem;border-radius:2rem;position:relative;
   background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:inset 0 0 0 .12rem var(--line),0 1.6rem 4rem rgba(0,0,0,.25)}
 .db-head{display:flex;align-items:center;gap:1.4rem;font-size:3rem;font-weight:600;color:var(--metal-pale);margin-bottom:1.6rem}
 .db-head svg{width:2.4rem;height:2.4rem;fill:var(--metal-pale);flex:none}
@@ -1450,3 +1453,4 @@ body.side-half:not(.portrait)[data-clock="analogue"] .dial{margin-bottom:8rem}
 body.side-half:not(.portrait)[data-clock="analogue"] .core{top:49.5rem;bottom:auto;height:auto;justify-content:flex-start}
 body.side-half:not(.portrait)[data-clock="analogue"] #nextLabel{font-size:3.4rem}
 body.side-half:not(.portrait)[data-clock="analogue"] #countdown{font-size:8rem}
+body.rtl #dayBox{direction:rtl}body.rtl .db-head i{background:linear-gradient(270deg,var(--line),transparent)}body.rtl .db-mark::before{margin:0 .4rem 0 0}

@@ -948,10 +948,10 @@ function dayBoxFill(now) {
   }));
   const timed = [];
   (S.notify.timed || []).forEach(line => { const x = parseTimed(line); if (x && (x.day < 0 || x.day === now.getDay())) timed.push(x); });
-  timed.sort((a, b) => a.hm.localeCompare(b.hm)).forEach(x => { const w = at(now, x.hm); items.push({ kind: 'timed', time: fmt(w), past: w < now, title: x.text }); });
+  timed.sort((a, b) => a.hm.localeCompare(b.hm)).forEach(x => { const w = at(now, x.hm); items.push({ kind: 'timed', time: dg(fmt(w)), past: w < now, title: x.text }); });
   const shown = items.slice(0, 5);
   box.innerHTML = shown.length ? `<div class="db-head"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 3.2-7.8H7.8V-3.2L11 0 7.8 3.2V7.8H3.2L0 11-3.2 7.8H-7.8V3.2L-11 0-7.8-3.2V-7.8H-3.2Z"/></svg><span>${esc(T('today'))}</span><i></i></div>
-    <ul class="db-list">${shown.map(x => `<li class="db-item db-${x.kind}${x.past ? ' past' : ''}">${x.time ? `<span class="db-time">${esc(x.time)}</span>` : `<span class="db-mark" aria-hidden="true"></span>`}<span class="db-txt"><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
+    <ul class="db-list">${shown.map(x => `<li class="db-item db-${x.kind}${x.past ? ' past' : ''}">${x.time ? `<span class="db-time">${esc(x.time)}</span>` : `<span class="db-mark" aria-hidden="true"></span>`}<span class="db-txt"><b dir="auto">${esc(x.title)}</b>${x.sub ? `<small dir="auto">${esc(x.sub)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
   box.hidden = !shown.length; box.classList.toggle('many', shown.length > 3);
 }
 function sideLayout(on, now) {
@@ -2523,7 +2523,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218122529';
+const BUILD = '20261218123218';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
