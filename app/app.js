@@ -938,9 +938,41 @@ function monthEvent(st, now) {
   }
   return null;
 }
+/* While the month pages fill the left half, the dashboard stands as one column on the right:
+   the clock, the times beneath it, and today's notices in a box of their own. Each part glides to its new place. */
+function dayBoxFill(now) {
+  const box = $('#dayBox'), items = [];
+  ['janazah', 'nikah'].forEach(key => specialActive(key, now).forEach(j => {
+    const t = SPECIAL[key].text(j, now), main = key === 'janazah' ? t.lines.find(l => /salaah|salat|صلاة|نماز|namaz|солат|намаз/i.test(l)) : '';
+    items.push({ kind: key, title: t.title, sub: main || t.lines[0] || '' });
+  }));
+  const timed = [];
+  (S.notify.timed || []).forEach(line => { const x = parseTimed(line); if (x && (x.day < 0 || x.day === now.getDay())) timed.push(x); });
+  timed.sort((a, b) => a.hm.localeCompare(b.hm)).forEach(x => { const w = at(now, x.hm); items.push({ kind: 'timed', time: fmt(w), past: w < now, title: x.text }); });
+  const shown = items.slice(0, 5);
+  box.innerHTML = shown.length ? `<div class="db-head"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 3.2-7.8H7.8V-3.2L11 0 7.8 3.2V7.8H3.2L0 11-3.2 7.8H-7.8V3.2L-11 0-7.8-3.2V-7.8H-3.2Z"/></svg><span>${esc(T('today'))}</span><i></i></div>
+    <ul class="db-list">${shown.map(x => `<li class="db-item db-${x.kind}${x.past ? ' past' : ''}">${x.time ? `<span class="db-time">${esc(x.time)}</span>` : `<span class="db-mark" aria-hidden="true"></span>`}<span class="db-txt"><b>${esc(x.title)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span></li>`).join('')}</ul>` : '';
+  box.hidden = !shown.length; box.classList.toggle('many', shown.length > 3);
+}
+function sideLayout(on, now) {
+  const body = document.body; if (body.classList.contains('side-half') === on) return;
+  if (body.classList.contains('portrait') || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (on) dayBoxFill(now); body.classList.toggle('side-half', on); return; }
+  const stage = $('#stage'), parts = ['.top', '.dialwrap', '.times', 'footer'].map(q => $(q, stage));
+  const first = parts.map(e => e.getBoundingClientRect());
+  if (on) dayBoxFill(now);
+  stage.style.transition = 'none'; body.classList.toggle('side-half', on);
+  const k = on ? .66 : 1, ease = 'cubic-bezier(.65,0,.25,1)';
+  parts.forEach((e, i) => {
+    const a = first[i], b = e.getBoundingClientRect(); if (!a.width || !b.width) return;
+    const dx = (a.left + a.width / 2 - b.left - b.width / 2) / k, dy = (a.top + a.height / 2 - b.top - b.height / 2) / k;
+    e.animate([{ transform: `translate(${dx}px,${dy}px) scale(${a.width / b.width})` }, { transform: 'none' }], { duration: 1100, delay: on ? 250 + i * 120 : i * 60, easing: ease, fill: 'backwards' });
+  });
+  if (on && !$('#dayBox').hidden) $('#dayBox').animate([{ opacity: 0, transform: 'translateY(4rem)' }, { opacity: 1, transform: 'none' }], { duration: 900, delay: 900, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' });
+  requestAnimationFrame(() => { stage.style.transition = ''; });
+}
 function monthPanel(ev, st, now) {
   const box = $('#monthPanel'), on = !!ev;
-  document.body.classList.toggle('side-half', on);
+  sideLayout(on, now);
   box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
   if (!on) { if (mpShown) { mpShown = ''; clearTimeout(mpTimer); } return; }
   if (mpShown === ev.id) return; mpShown = ev.id;
@@ -2491,7 +2523,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218121752';
+const BUILD = '20261218122212';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

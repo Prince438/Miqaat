@@ -1314,7 +1314,32 @@ html.remote #settings:not([hidden]){position:fixed;inset:0;width:auto;max-width:
 .s-tabs .s-dl{white-space:nowrap;padding:10px 10px;gap:8px}
 
 /* ---------- new Islamic month pages (half the screen) ---------- */
-body.side-half #stage{transform:translate(51vw,26vh) scale(.48)}
+/* side column: a 121 x 136 unit stage shown at 0.66, which fills the right half exactly */
+body.side-half:not(.portrait) #stage{left:50vw;right:auto;bottom:auto;width:121.2rem;height:136.4rem;transform:scale(.66);grid-template-rows:9rem 1fr auto;padding:0 4.5rem 4rem}
+body.side-half:not(.portrait) main{grid-template-columns:1fr;grid-template-rows:auto auto;gap:2.4rem;align-content:center;justify-items:center}
+body.side-half:not(.portrait) .dial{zoom:.56}
+body.side-half:not(.portrait) .times{width:100%}
+body.side-half:not(.portrait) .row{height:7.2rem}
+body.side-half:not(.portrait) .top{align-items:center;padding-bottom:0}
+body.side-half:not(.portrait) footer,body.side-half:not(.portrait) #sourceNote{display:none}
+#dayBox{display:none}
+body.side-half:not(.portrait) #dayBox:not([hidden]){display:block;margin-top:2.4rem;padding:2.4rem 3.2rem 2.6rem;border-radius:2rem;position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.025));box-shadow:inset 0 0 0 .12rem var(--line),0 1.6rem 4rem rgba(0,0,0,.25)}
+.db-head{display:flex;align-items:center;gap:1.4rem;font-size:3rem;font-weight:600;color:var(--metal-pale);margin-bottom:1.6rem}
+.db-head svg{width:2.4rem;height:2.4rem;fill:var(--metal-pale);flex:none}
+.db-head i{flex:1;height:.12rem;background:linear-gradient(90deg,var(--line),transparent)}
+.db-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.4rem}
+.db-item{display:flex;align-items:flex-start;gap:2rem;min-width:0}
+.db-time{flex:none;min-width:11rem;font-size:3rem;font-weight:700;font-variant-numeric:tabular-nums;color:var(--metal-pale);line-height:1.25}
+.db-mark{flex:none;width:11rem;height:3.6rem;display:flex;align-items:center}
+.db-mark::before{content:"";width:1.5rem;height:1.5rem;margin-left:.4rem;transform:rotate(45deg);background:var(--metal-pale)}
+.db-janazah .db-mark::before{background:#9fb3c8}.db-nikah .db-mark::before{background:#e6b98a}
+#dayBox.many .db-mark{height:3.2rem}
+.db-txt{min-width:0;flex:1}
+.db-txt b{display:block;font-size:3rem;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-txt small{display:block;font-size:2.4rem;color:var(--muted);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3rem}
+.db-item.past{opacity:.5}
+#dayBox.many .db-list{gap:1rem}#dayBox.many .db-txt b,#dayBox.many .db-time{font-size:2.6rem}#dayBox.many .db-txt small{font-size:2.1rem}
 body.portrait.side-half #stage{transform:translate(25vw,50vh) scale(.5)}
 body.side-half #gear{right:14px}
 #monthPanel{position:fixed;top:0;left:0;bottom:0;width:50vw;z-index:15;overflow:hidden;color:#f4ecd8;
@@ -1420,3 +1445,4 @@ body.portrait .mp-pages{inset:5rem 6rem 8rem}
 .jz-chip.mine{color:#2d4f86;background:#e3ebf8;box-shadow:inset 0 0 0 1px #b8c8e6}
 .mp-own{font-size:2.8rem;line-height:1.45;color:#f4ecd8;margin:3rem auto 0;max-width:70rem;padding-top:2.4rem;border-top:1px solid rgba(242,213,140,.3)}
 .mp-page.on .mp-list .mp-a:nth-child(5){animation-delay:5.3s}.mp-page.on .mp-list .mp-a:nth-child(6){animation-delay:6.3s}.mp-page.on .mp-a:nth-child(7){animation-delay:3.6s}
+body.side-half:not(.portrait) #nextLabel{font-size:3.8rem}body.side-half:not(.portrait) #countdown{font-size:8.4rem}
