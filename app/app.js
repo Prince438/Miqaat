@@ -39,7 +39,7 @@ const DEFAULTS = {
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
-  newMonth: { on: true, days: 3, after: 10, off: {} },
+  newMonth: { on: true, days: 3, after: 10, off: null, custom: null }, // off and custom are keyed by month, so they are kept whole
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -905,22 +905,24 @@ function monthPageList(h) {
   const tx = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
   const item = x => `<li class="mp-a"><b>${esc(x.when)}</b><span>${tx(x.t)}</span>${src(x.src)}</li>`;
   const off = new Set(((S.newMonth || {}).off || {})[h.m] || []), keep = p => (x, i) => !off.has(p + i);
+  const C = ((S.newMonth || {}).custom || {})[h.m] || {}, cu = k => (C[k] || []).filter(x => (x.t || '').trim()).map(x => ({ when: (x.when || '').trim(), t: x.t.trim() }));
+  const duaOwn = cu('dua');
   const pages = [];
   pages.push({ s: 10, cls: 'intro', html: `<div class="mp-kicker mp-a">A new Islamic month begins</div>
     <div class="mp-moon mp-a" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="mpGlow"><stop offset="0" stop-color="#fbeabb" stop-opacity=".55"/><stop offset="1" stop-color="#fbeabb" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#mpGlow)"/><path d="M60 18a33 33 0 1 0 0 64 27 27 0 1 1 0-64z" fill="#f2d58c"/></svg></div>
     <div class="mp-ar mp-a" lang="ar" dir="rtl">${esc(M.ar)}</div>
     <div class="mp-name mp-a">${esc(name)} ${dg(String(h.y))}</div>
     <div class="mp-mean mp-a">${esc(M.meaning)}</div>` });
-  if (!off.has('dua')) pages.push({ s: 18, cls: 'dua', html: `<div class="mp-title mp-a">Dua on seeing the new moon</div>
+  if (!off.has('dua') || duaOwn.length) pages.push({ s: (off.has('dua') ? 8 : 18) + 6 * duaOwn.length, cls: 'dua', html: (off.has('dua') ? `<div class="mp-title mp-a">Dua</div>` : `<div class="mp-title mp-a">Dua on seeing the new moon</div>
     <div class="mp-dua mp-a" lang="ar" dir="rtl">${esc(D.ar || '')}</div>
     <div class="mp-tr mp-a">${esc(D.tr || '')}</div>
-    <div class="mp-en mp-a">${esc(D.en || '')}</div><div class="mp-src mp-a">${esc(D.src || '')}</div>` });
-  const about = M.about.filter(keep('a')), events = M.events.filter(keep('e'));
-  if (about.length) pages.push({ s: 16, cls: 'about', html: `<div class="mp-title mp-a">About ${esc(name)}</div>
+    <div class="mp-en mp-a">${esc(D.en || '')}</div><div class="mp-src mp-a">${esc(D.src || '')}</div>`) + duaOwn.map(x => `<p class="mp-own mp-a">${tx(x.t)}</p>`).join('') });
+  const about = M.about.filter(keep('a')).concat(cu('a')), events = M.events.filter(keep('e')).concat(cu('e'));
+  if (about.length) pages.push({ s: 16 + 5 * cu('a').length, cls: 'about', html: `<div class="mp-title mp-a">About ${esc(name)}</div>
     ${about.map(x => `<p class="mp-p mp-a">${tx(x.t)}${src(x.src)}</p>`).join('')}` });
-  if (events.length) pages.push({ s: 16, cls: 'list', html: `<div class="mp-title mp-a">In the month of ${esc(name)}</div><ul class="mp-list">${events.map(item).join('')}</ul>` });
-  const dates = M.dates.filter(keep('d')).concat(M.dates.length > 1 ? [] : (window.EVERY_MONTH || []).filter(keep('w')));
-  if (dates.length) pages.push({ s: 18, cls: 'list', html: `<div class="mp-title mp-a">${M.dates.length ? 'Days to look forward to' : 'Sunnah fasts this month'}</div><ul class="mp-list">${dates.map(item).join('')}</ul>` });
+  if (events.length) pages.push({ s: 16 + 5 * cu('e').length, cls: 'list', html: `<div class="mp-title mp-a">In the month of ${esc(name)}</div><ul class="mp-list">${events.map(item).join('')}</ul>` });
+  const dates = M.dates.filter(keep('d')).concat(M.dates.length > 1 ? [] : (window.EVERY_MONTH || []).filter(keep('w'))).concat(cu('d'));
+  if (dates.length) pages.push({ s: 18 + 5 * cu('d').length, cls: 'list', html: `<div class="mp-title mp-a">${M.dates.length ? 'Days to look forward to' : 'Sunnah fasts this month'}</div><ul class="mp-list">${dates.map(item).join('')}</ul>` });
   return pages;
 }
 const monthDur = h => monthPageList(h).reduce((t, p) => t + p.s, 0) * 1000;
@@ -947,6 +949,9 @@ function monthPanel(ev, st, now) {
   const pages = monthPageList(h), wrap = $('#mpPages'), dots = $('#mpDots');
   wrap.innerHTML = pages.map((p, i) => `<section class="mp-page ${p.cls}" data-i="${i}">${p.html}</section>`).join('');
   dots.innerHTML = pages.map(() => '<i></i>').join('');
+  // a page with custom lines can run long: shrink it to fit rather than spill past the frame
+  $$('.mp-page', wrap).forEach(el => { el.style.zoom = ''; const k = el.children, a = k[0], b = k[k.length - 1]; if (!a) return;
+    const hgt = b.getBoundingClientRect().bottom - a.getBoundingClientRect().top; if (hgt > el.clientHeight) el.style.zoom = Math.max(.6, el.clientHeight / hgt * .96).toFixed(3); });
   // join partway if the pages already started (a restart or a late open), so every screen shows the same page
   let elapsed = ev.start ? Math.max(0, (now - ev.start) / 1000) : 0, i = 0;
   while (i < pages.length - 1 && elapsed >= pages[i].s) { elapsed -= pages[i].s; i++; }
@@ -967,14 +972,23 @@ function nmPicker() {
   const tx = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
   const tick = (m, id, text, sub) => { const o = new Set((S.newMonth.off || {})[m] || []);
     return `<label class="nm-item"><input type="checkbox" data-m="${m}" data-id="${id}"${o.has(id) ? '' : ' checked'}><span><span class="notr">${text}</span>${sub ? `<small class="notr">${esc(sub)}</small>` : ''}</span></label>`; };
-  const group = (title, rows) => rows ? `<div class="nm-group"><div class="nm-gt">${title}</div>${rows}</div>` : '';
+  const group = (title, rows, m, k) => `<div class="nm-group"><div class="nm-gt">${title}</div>${rows}${own(m, k)}</div>`;
+  const own = (m, k) => { const list = ((S.newMonth.custom || {})[m] || {})[k] || [], max = NM_MAX[k], when = k === 'e' || k === 'd';
+    return list.map((x, n) => `<div class="nm-own" data-m="${m}" data-k="${k}" data-n="${n}"><div class="nm-own-top"><span class="nm-own-tag">Your own</span><button type="button" class="nm-del" aria-label="Remove">Remove</button></div>
+      ${when ? `<input type="text" class="nm-when" maxlength="30" placeholder="${k === 'e' ? 'When, for example 2 AH' : 'When, for example 1st night'}" value="${esc(x.when || '')}">` : ''}
+      <textarea class="nm-text" rows="2" placeholder="Write it in a sentence or two">${esc(x.t || '')}</textarea>
+      <div class="nm-count"><span class="notr">${nmWords(x.t)} / ${NM_WORDS}</span> <span>words</span></div></div>`).join('')
+      + (list.length < max ? `<button type="button" class="btn nm-add" data-m="${m}" data-k="${k}">Add your own</button>` : ''); };
   const open = new Set($$('.nm-month[open]', box).map(d => d.dataset.m));
-  box.innerHTML = window.HIJRI_INFO.map((M, i) => { const m = i + 1, hid = ((S.newMonth.off || {})[m] || []).length;
+  box.innerHTML = window.HIJRI_INFO.map((M, i) => { const m = i + 1, hid = ((S.newMonth.off || {})[m] || []).length, mine = Object.values((S.newMonth.custom || {})[m] || {}).some(a => a.length);
     const rows = (a, p) => a.map((x, k) => tick(m, p + k, (x.when ? '<b>' + esc(x.when) + '</b> ' : '') + tx(x.t), x.src)).join('');
-    return `<details class="nm-month" data-m="${m}"${open.has(String(m)) ? ' open' : ''}><summary><span class="nm-name notr">${esc(HIJRI_MONTHS[i])}</span><span class="nm-ar notr" lang="ar" dir="rtl">${esc(M.ar)}</span><span class="jz-chip ${hid ? 'new' : 'ok'}">${hid ? 'Some hidden' : 'All shown'}</span><svg class="jz-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-      <div class="nm-body">${group('Dua page', tick(m, 'dua', 'Dua on seeing the new moon', D.src))}${group('About the month', rows(M.about, 'a'))}${group('History', rows(M.events, 'e'))}${group('Days to look forward to', rows(M.dates, 'd') + (M.dates.length > 1 ? '' : rows(W, 'w')))}
+    return `<details class="nm-month" data-m="${m}"${open.has(String(m)) ? ' open' : ''}><summary><span class="nm-name notr">${esc(HIJRI_MONTHS[i])}</span><span class="nm-ar notr" lang="ar" dir="rtl">${esc(M.ar)}</span>${mine ? '<span class="jz-chip mine">Your own added</span>' : ''}<span class="jz-chip ${hid ? 'new' : 'ok'}">${hid ? 'Some hidden' : 'All shown'}</span><svg class="jz-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="nm-body">${group('Dua page', tick(m, 'dua', 'Dua on seeing the new moon', D.src), m, 'dua')}${group('About the month', rows(M.about, 'a'), m, 'a')}${group('History', rows(M.events, 'e'), m, 'e')}${group('Days to look forward to', rows(M.dates, 'd') + (M.dates.length > 1 ? '' : rows(W, 'w')), m, 'd')}
       <div class="rowbtns"><button type="button" class="btn primary nm-prev" data-m="${m}">Preview this month</button><button type="button" class="btn nm-all" data-m="${m}">Tick all</button><button type="button" class="btn nm-none" data-m="${m}">Untick all</button></div></div></details>`; }).join('');
 }
+const NM_WORDS = 25, NM_MAX = { dua: 1, a: 2, e: 2, d: 2 };
+const nmWords = t => (String(t || '').trim().match(/\S+/g) || []).length;
+function nmCustom(m) { S.newMonth.custom = Object.assign({}, S.newMonth.custom); return S.newMonth.custom[m] = Object.assign({}, S.newMonth.custom[m]); }
 function nmSet(m, ids) { S.newMonth.off = Object.assign({}, S.newMonth.off); if (ids.length) S.newMonth.off[m] = ids; else delete S.newMonth.off[m]; save(); nmPicker(); }
 
 /* ---------------- nikah panel ---------------- */
@@ -1991,6 +2005,24 @@ function wire() {
   nmPicker();
   $('#nmMonths').onchange = ev => { const c = ev.target.closest('input[data-m]'); if (!c) return; const m = c.dataset.m;
     nmSet(m, $$('input[data-m="' + m + '"]', $('#nmMonths')).filter(x => !x.checked).map(x => x.dataset.id)); };
+  $('#nmMonths').addEventListener('input', ev => {
+    const row = ev.target.closest('.nm-own'); if (!row) return;
+    const { m, k } = row.dataset, n = +row.dataset.n, c = nmCustom(m), list = (c[k] || []).slice(), x = Object.assign({}, list[n]);
+    if (ev.target.classList.contains('nm-when')) x.when = ev.target.value;
+    else {
+      const ta = ev.target, words = ta.value.match(/\S+\s*/g) || [];
+      if (words.length > NM_WORDS) { const lead = ta.value.match(/^\s*/)[0]; ta.value = lead + words.slice(0, NM_WORDS).join(''); }
+      x.t = ta.value; const w = nmWords(x.t);
+      row.querySelector('.nm-count .notr').textContent = w + ' / ' + NM_WORDS; row.classList.toggle('full', w >= NM_WORDS);
+    }
+    list[n] = x; c[k] = list; save();
+  });
+  $('#nmMonths').addEventListener('click', ev => {
+    const add = ev.target.closest('.nm-add'), del = ev.target.closest('.nm-del');
+    if (add) { const { m, k } = add.dataset, c = nmCustom(m); c[k] = (c[k] || []).concat([{ when: '', t: '' }]); save(); nmPicker();
+      const rows = $$('.nm-own[data-m="' + m + '"][data-k="' + k + '"]', $('#nmMonths')); const last = rows[rows.length - 1]; if (last) (last.querySelector('input,textarea')).focus(); }
+    if (del) { const row = del.closest('.nm-own'), { m, k } = row.dataset, c = nmCustom(m); c[k] = (c[k] || []).filter((_, i) => i !== +row.dataset.n); if (!c[k].length) delete c[k]; if (!Object.keys(c).length) delete S.newMonth.custom[m]; save(); nmPicker(); }
+  });
   $('#nmMonths').onclick = ev => { const b = ev.target.closest('.nm-all,.nm-none,.nm-prev'); if (!b) return; const m = b.dataset.m; if (b.classList.contains('nm-prev')) return nmRun(+m);
     nmSet(m, b.classList.contains('nm-all') ? [] : $$('input[data-m="' + m + '"]', $('#nmMonths')).map(x => x.dataset.id)); };
   const nmRun = m => {
@@ -2459,7 +2491,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218121150';
+const BUILD = '20261218121752';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

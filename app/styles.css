@@ -1407,3 +1407,16 @@ body.portrait .mp-pages{inset:5rem 6rem 8rem}
 .nm-item small{display:block;font-size:12px;color:#7a7f78;font-style:italic}
 .nm-item .saw{font-family:"Amiri Quran";line-height:0}
 .nm-body .rowbtns{margin-top:10px}
+.nm-own{margin:8px 0;padding:10px 12px;border:1px dashed #d6c18e;border-radius:10px;background:#fdf8ea}
+.nm-own-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.nm-own-tag{font-size:12px;font-weight:600;color:#8a5a12}
+.nm-del{border:0;background:none;color:#a23a22;font-size:13px;cursor:pointer;padding:2px 4px;border-radius:6px}
+.nm-del:hover{text-decoration:underline}
+.nm-own .nm-when{width:100%;margin-bottom:6px}
+.nm-own textarea{width:100%;resize:vertical;min-height:58px}
+.nm-count{font-size:12px;color:#7a7f78;text-align:right;margin-top:3px}
+.nm-own.full .nm-count{color:#a23a22;font-weight:600}
+.nm-add{margin:6px 0 2px;padding:6px 12px;font-size:13.5px}
+.jz-chip.mine{color:#2d4f86;background:#e3ebf8;box-shadow:inset 0 0 0 1px #b8c8e6}
+.mp-own{font-size:2.8rem;line-height:1.45;color:#f4ecd8;margin:3rem auto 0;max-width:70rem;padding-top:2.4rem;border-top:1px solid rgba(242,213,140,.3)}
+.mp-page.on .mp-list .mp-a:nth-child(5){animation-delay:5.3s}.mp-page.on .mp-list .mp-a:nth-child(6){animation-delay:6.3s}.mp-page.on .mp-a:nth-child(7){animation-delay:3.6s}
