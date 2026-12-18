@@ -1,2 +1,1 @@
-- The settings menu no longer shows a sideways scroll bar under Close Miqaat.
-- Clearer wording at the top of the everyday settings: choose Advanced settings to see all settings.
+- Phone remote has moved to Settings, General.

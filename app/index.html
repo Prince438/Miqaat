@@ -223,6 +223,23 @@
       <label class="check adv"><input type="checkbox" data-bind="hijri.atMaghrib">New Hijri date starts at Maghrib</label>
       <p class="hint hj-local">The Hijri date is calculated from the Umm al-Qura calendar, so adjust it to match your local moon sighting. Once set, it moves on by itself each day.</p>
       <p class="hint">Online dates come from the free AlAdhan service (aladhan.com). Diyanet dates are only available there until January 2028.</p>
+      <h3 class="desk">Phone remote</h3>
+      <div class="desk" id="remoteBox">
+        <label class="check"><input type="checkbox" id="prefRemote">Let a phone on this Wi-Fi change the settings</label>
+        <div class="rm-on" id="remoteOn" hidden>
+          <img id="rmQr" alt="" width="132" height="132">
+          <div>
+            <p class="hint">On a phone connected to the same Wi-Fi, scan the code or open:</p>
+            <p class="rm-url notr" id="rmUrl"></p>
+            <p class="hint" id="rmMore" hidden>If that doesn't open, try: <span class="notr rm-more" id="rmMoreUrls"></span></p>
+            <p class="hint">PIN</p>
+            <p class="rm-pin notr" id="rmPin"></p>
+            <div class="rowbtns"><button type="button" class="btn" id="rmNewPin">New PIN</button></div>
+          </div>
+        </div>
+        <p class="hint" id="rmNoNet" hidden>This computer isn't on a network right now. Connect it to the masjid Wi-Fi or cable to use the phone remote.</p>
+        <p class="hint">Only people who know the PIN can change anything. Make a new PIN to lock out phones that used the old one.</p>
+      </div>
     </section>
 
     <section data-pane="times" hidden>
@@ -442,23 +459,7 @@
         <button class="btn" id="btnFull">Switch full screen (F11)</button>
       </div>
       <p class="hint">Keys: F11 full screen, S settings, Esc close settings or leave full screen.</p>
-      <h3 class="desk">Phone remote</h3>
-      <div class="desk" id="remoteBox">
-        <label class="check"><input type="checkbox" id="prefRemote">Let a phone on this Wi-Fi change the settings</label>
-        <div class="rm-on" id="remoteOn" hidden>
-          <img id="rmQr" alt="" width="132" height="132">
-          <div>
-            <p class="hint">On a phone connected to the same Wi-Fi, scan the code or open:</p>
-            <p class="rm-url notr" id="rmUrl"></p>
-            <p class="hint" id="rmMore" hidden>If that doesn't open, try: <span class="notr rm-more" id="rmMoreUrls"></span></p>
-            <p class="hint">PIN</p>
-            <p class="rm-pin notr" id="rmPin"></p>
-            <div class="rowbtns"><button type="button" class="btn" id="rmNewPin">New PIN</button></div>
-          </div>
-        </div>
-        <p class="hint" id="rmNoNet" hidden>This computer isn't on a network right now. Connect it to the masjid Wi-Fi or cable to use the phone remote.</p>
-        <p class="hint">Only people who know the PIN can change anything. Make a new PIN to lock out phones that used the old one.</p>
-      </div>
+
     </section>
 
     <section data-pane="messages" hidden>
