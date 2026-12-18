@@ -39,7 +39,7 @@ const DEFAULTS = {
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
-  newMonth: { on: true, days: 3, after: 10 },
+  newMonth: { on: true, days: 3, after: 10, off: {} },
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
   nikah: [],
@@ -904,21 +904,23 @@ function monthPageList(h) {
   const name = HIJRI_MONTHS[h.m - 1], D = window.NEW_MOON_DUA || {}, src = s => s ? `<span class="mp-src">${esc(s)}</span>` : '';
   const tx = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
   const item = x => `<li class="mp-a"><b>${esc(x.when)}</b><span>${tx(x.t)}</span>${src(x.src)}</li>`;
+  const off = new Set(((S.newMonth || {}).off || {})[h.m] || []), keep = p => (x, i) => !off.has(p + i);
   const pages = [];
   pages.push({ s: 10, cls: 'intro', html: `<div class="mp-kicker mp-a">A new Islamic month begins</div>
     <div class="mp-moon mp-a" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><radialGradient id="mpGlow"><stop offset="0" stop-color="#fbeabb" stop-opacity=".55"/><stop offset="1" stop-color="#fbeabb" stop-opacity="0"/></radialGradient></defs><circle cx="50" cy="50" r="48" fill="url(#mpGlow)"/><path d="M60 18a33 33 0 1 0 0 64 27 27 0 1 1 0-64z" fill="#f2d58c"/></svg></div>
     <div class="mp-ar mp-a" lang="ar" dir="rtl">${esc(M.ar)}</div>
     <div class="mp-name mp-a">${esc(name)} ${dg(String(h.y))}</div>
     <div class="mp-mean mp-a">${esc(M.meaning)}</div>` });
-  pages.push({ s: 18, cls: 'dua', html: `<div class="mp-title mp-a">Dua on seeing the new moon</div>
+  if (!off.has('dua')) pages.push({ s: 18, cls: 'dua', html: `<div class="mp-title mp-a">Dua on seeing the new moon</div>
     <div class="mp-dua mp-a" lang="ar" dir="rtl">${esc(D.ar || '')}</div>
     <div class="mp-tr mp-a">${esc(D.tr || '')}</div>
     <div class="mp-en mp-a">${esc(D.en || '')}</div><div class="mp-src mp-a">${esc(D.src || '')}</div>` });
-  pages.push({ s: 16, cls: 'about', html: `<div class="mp-title mp-a">About ${esc(name)}</div>
-    ${M.about.map(x => `<p class="mp-p mp-a">${tx(x.t)}${src(x.src)}</p>`).join('')}` });
-  if (M.events.length) pages.push({ s: 16, cls: 'list', html: `<div class="mp-title mp-a">In the month of ${esc(name)}</div><ul class="mp-list">${M.events.map(item).join('')}</ul>` });
-  const dates = M.dates.length > 1 ? M.dates : M.dates.concat(window.EVERY_MONTH || []);
-  pages.push({ s: 18, cls: 'list', html: `<div class="mp-title mp-a">${M.dates.length ? 'Days to look forward to' : 'Sunnah fasts this month'}</div><ul class="mp-list">${dates.map(item).join('')}</ul>` });
+  const about = M.about.filter(keep('a')), events = M.events.filter(keep('e'));
+  if (about.length) pages.push({ s: 16, cls: 'about', html: `<div class="mp-title mp-a">About ${esc(name)}</div>
+    ${about.map(x => `<p class="mp-p mp-a">${tx(x.t)}${src(x.src)}</p>`).join('')}` });
+  if (events.length) pages.push({ s: 16, cls: 'list', html: `<div class="mp-title mp-a">In the month of ${esc(name)}</div><ul class="mp-list">${events.map(item).join('')}</ul>` });
+  const dates = M.dates.filter(keep('d')).concat(M.dates.length > 1 ? [] : (window.EVERY_MONTH || []).filter(keep('w')));
+  if (dates.length) pages.push({ s: 18, cls: 'list', html: `<div class="mp-title mp-a">${M.dates.length ? 'Days to look forward to' : 'Sunnah fasts this month'}</div><ul class="mp-list">${dates.map(item).join('')}</ul>` });
   return pages;
 }
 const monthDur = h => monthPageList(h).reduce((t, p) => t + p.s, 0) * 1000;
@@ -955,6 +957,24 @@ function monthPanel(ev, st, now) {
   };
   requestAnimationFrame(() => show(i, pages[i].s - elapsed));
 }
+
+
+/* settings: one fold per month, tick what shows on its pages */
+function nmPicker() {
+  const box = $('#nmMonths'); if (!box || !window.HIJRI_INFO) return;
+  const W = window.EVERY_MONTH || [], D = window.NEW_MOON_DUA || {};
+  const tx = s => esc(s).replace(/ﷺ/g, '<span class="saw">ﷺ</span>');
+  const tick = (m, id, text, sub) => { const o = new Set((S.newMonth.off || {})[m] || []);
+    return `<label class="nm-item"><input type="checkbox" data-m="${m}" data-id="${id}"${o.has(id) ? '' : ' checked'}><span><span class="notr">${text}</span>${sub ? `<small class="notr">${esc(sub)}</small>` : ''}</span></label>`; };
+  const group = (title, rows) => rows ? `<div class="nm-group"><div class="nm-gt">${title}</div>${rows}</div>` : '';
+  const open = new Set($$('.nm-month[open]', box).map(d => d.dataset.m));
+  box.innerHTML = window.HIJRI_INFO.map((M, i) => { const m = i + 1, hid = ((S.newMonth.off || {})[m] || []).length;
+    const rows = (a, p) => a.map((x, k) => tick(m, p + k, (x.when ? '<b>' + esc(x.when) + '</b> ' : '') + tx(x.t), x.src)).join('');
+    return `<details class="nm-month" data-m="${m}"${open.has(String(m)) ? ' open' : ''}><summary><span class="nm-name notr">${esc(HIJRI_MONTHS[i])}</span><span class="nm-ar notr" lang="ar" dir="rtl">${esc(M.ar)}</span><span class="jz-chip ${hid ? 'new' : 'ok'}">${hid ? 'Some hidden' : 'All shown'}</span><svg class="jz-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="nm-body">${group('Dua page', tick(m, 'dua', 'Dua on seeing the new moon', D.src))}${group('About the month', rows(M.about, 'a'))}${group('History', rows(M.events, 'e'))}${group('Days to look forward to', rows(M.dates, 'd') + (M.dates.length > 1 ? '' : rows(W, 'w')))}
+      <div class="rowbtns"><button type="button" class="btn nm-all" data-m="${m}">Tick all</button><button type="button" class="btn nm-none" data-m="${m}">Untick all</button></div></div></details>`; }).join('');
+}
+function nmSet(m, ids) { S.newMonth.off = Object.assign({}, S.newMonth.off); if (ids.length) S.newMonth.off[m] = ids; else delete S.newMonth.off[m]; save(); nmPicker(); }
 
 /* ---------------- nikah panel ---------------- */
 const nikahDur = () => Math.max(10, +S.notify.nikahSeconds || 60) * 1000;
@@ -1352,7 +1372,7 @@ const shell = window.shell || {
   getPrefs: async () => ({}), setPrefs() {}, quit() {},
 };
 
-function fillForm() {
+function fillForm() { nmPicker();
   $$('#settings [data-bind]').forEach(inp => {
     const v = getPath(S, inp.dataset.bind);
     if (inp.type === 'checkbox') inp.checked = !!v;
@@ -1967,6 +1987,11 @@ function wire() {
   $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
   const sumKey = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum')) { ev.preventDefault(); cardClick({ target: ev.target }); } };
   $('#jzList').onkeydown = sumKey; $('#nkList').onkeydown = sumKey;
+  nmPicker();
+  $('#nmMonths').onchange = ev => { const c = ev.target.closest('input[data-m]'); if (!c) return; const m = c.dataset.m;
+    nmSet(m, $$('input[data-m="' + m + '"]', $('#nmMonths')).filter(x => !x.checked).map(x => x.dataset.id)); };
+  $('#nmMonths').onclick = ev => { const b = ev.target.closest('.nm-all,.nm-none'); if (!b) return; const m = b.dataset.m;
+    nmSet(m, b.classList.contains('nm-all') ? [] : $$('input[data-m="' + m + '"]', $('#nmMonths')).map(x => x.dataset.id)); };
   $('#nmPreview').onclick = () => {
     const st = { today: dayInfo(clock()) }, h = hijriParts(clock(), st);
     const ms = h ? monthDur(h) : 60000;
@@ -2432,7 +2457,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218114925';
+const BUILD = '20261218120506';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

@@ -1387,3 +1387,23 @@ body.portrait .mp-pages{inset:5rem 6rem 8rem}
 .mp-list .mp-src{font-size:1.7rem;margin-top:.4rem}
 .mp-p{font-size:3rem;margin-bottom:2.4rem}
 .saw{line-height:0;vertical-align:-.04em}
+
+/* new month picker */
+.nm-h{margin:18px 0 2px;font:600 17px "El Messiri",sans-serif;color:#14463a}
+#nmMonths{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.nm-month{border:1px solid #e3d7bb;border-radius:12px;background:#fffdf7;padding:0 14px}
+.nm-month summary{list-style:none;display:flex;align-items:center;gap:10px;padding:11px 0;cursor:pointer}
+.nm-month summary::-webkit-details-marker{display:none}
+.nm-month summary:focus-visible{outline:3px solid #b8893a;outline-offset:2px;border-radius:8px}
+.nm-name{flex:1;font:600 16px "El Messiri",sans-serif;color:#14463a}
+.nm-ar{font:600 18px "El Messiri",serif;color:#8a6a24}
+.nm-month[open] .jz-chev{transform:rotate(180deg)}
+.nm-month[open] summary{border-bottom:1px solid rgba(184,137,58,.25)}
+.nm-body{padding:6px 0 12px}
+.nm-group{margin-top:8px}
+.nm-gt{font-size:13px;font-weight:600;color:#8a6a24;margin:6px 0 2px}
+.s-body label.nm-item{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:14px;line-height:1.4;color:#1f2623;cursor:pointer}
+.s-body label.nm-item input{appearance:auto;-webkit-appearance:checkbox;flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#1d6b4f;cursor:pointer}
+.nm-item small{display:block;font-size:12px;color:#7a7f78;font-style:italic}
+.nm-item .saw{font-family:"Amiri Quran";line-height:0}
+.nm-body .rowbtns{margin-top:10px}
