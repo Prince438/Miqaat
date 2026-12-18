@@ -2037,7 +2037,7 @@ function welcome(again) {
       $('#wLat').value = lat; $('#wLng').value = lng; $('#wMethod').value = m;
       hint($('#wLocHint'), 'Location found. If this screen isn\'t at the masjid, type the masjid\'s own numbers instead.', 'ok');
       hint($('#wMethodHint'), 'We picked ' + $('#wMethod').selectedOptions[0].textContent + ', the method usually used in your area. Change it if your masjid follows another.', 'ok');
-    }, () => hint($('#wLocHint'), 'Couldn\'t get your location. Type the numbers in instead: right-click the masjid in Google Maps to copy them.', 'bad'), { timeout: 15000, maximumAge: 600000 });
+    }, () => hint($('#wLocHint'), 'Couldn\'t get your location. Type the numbers in instead: right click the masjid in Google Maps to copy them.', 'bad'), { timeout: 15000, maximumAge: 600000 });
   };
   const close = () => { box.hidden = true; };
   /* New masjids start on fixed adhaan and salaah times, filled in from today's times at their location so they start out right. */
@@ -2358,7 +2358,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218054700';
+const BUILD = '20261218055346';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
