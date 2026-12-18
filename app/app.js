@@ -75,7 +75,7 @@ function at(day, hm) {
   return new Date(day.getFullYear(), day.getMonth(), day.getDate(), +m[1], +m[2], 0);
 }
 function fmt(d) {
-  if (!d) return '–';
+  if (!d) return '--:--';
   let h = d.getHours(); const m = pad(d.getMinutes());
   if (S.display.h24) return pad(h) + ':' + m;
   h = h % 12 || 12; return h + ':' + m;
@@ -1618,7 +1618,7 @@ function monthGrid(full) {
     tr.querySelectorAll('input[data-m]').forEach(inp => {
       const k = inp.dataset.m, set = !!ov[k] && ov[k] !== filled[k];
       inp.classList.toggle('locked', !!ov[k] && !set);
-      inp.placeholder = fmt(mValue(base, k)) === '–' ? '' : fmt(mValue(base, k));
+      inp.placeholder = fmt(mValue(base, k)) === '--:--' ? '' : fmt(mValue(base, k));
       if (document.activeElement !== inp) { inp.value = ov[k] ? fmt(at(day, ov[k])) : ''; inp.classList.remove('bad'); }
       inp.classList.toggle('set', set); if (set) changedCount++;
     });
@@ -1711,7 +1711,7 @@ function wireClock() {
 /* ---------------- Hijri date ---------------- */
 function hijriForm() {
   const now = clock(), st = { today: dayInfo(now) }, h = hijriParts(now, st);
-  setText($('#hijriNow'), h ? h.d + ' ' + ((strLang !== 'en' && LANGS[strLang].hijri) || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y : '–');
+  setText($('#hijriNow'), h ? h.d + ' ' + ((strLang !== 'en' && LANGS[strLang].hijri) || HIJRI_MONTHS)[h.m - 1] + ' ' + h.y : '');
   const adj = +S.hijri.adjust || 0;
   const fol = S.hijri.follow || 'local', online = !!FEEDS[fol];
   if ($('#hjFollow')) $('#hjFollow').value = fol;
@@ -2358,7 +2358,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261218053056';
+const BUILD = '20261218054700';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {
