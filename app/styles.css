@@ -528,7 +528,7 @@ body[data-clock="horizon"] #countdown{font-size:4.2rem}
 .r-track{fill:none;stroke:var(--line);stroke-width:34}
 .r-arc{fill:none;stroke-width:34;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .r-name{fill:var(--muted);font-size:40px;text-anchor:middle;dominant-baseline:central}
-body[data-clock="countdown"] .core{padding-top:0;padding-bottom:9.6rem}
+body[data-clock="countdown"] .core{padding-top:0}
 body[data-clock="countdown"] #clock{font-size:5.4rem;order:1;margin:0 0 1.6rem;color:var(--muted);line-height:1}
 body[data-clock="countdown"] #clock small{display:none}
 body[data-clock="countdown"] #nextLabel{order:2;margin-top:0;font-size:2.4rem}
