@@ -1,6 +1,1 @@
-- New: on the first days of each Islamic month, a page about the month fills half the screen after each salaah, with the dua for the new moon, what the month is known for, events from its history and days to look forward to. It is off for now: turn it on or preview it in Settings, Notifications, New month.
-- Choose what shows each month: open a month under New month and untick anything you don't want on its pages, add your own lines to any page (up to 25 words each), or preview any month on its own.
-- While the month pages show, the dashboard turns into one column beside them: the clock on top, the times beneath it, and a box with today's janazah, nikah and timed notices when there are any. Each part glides into place.
-- Starting with Windows is now off by default. The welcome steps ask whether you want it on.
-- The Adhaan and Jamaat labels on the pillars and arches tables now follow the screen language.
-- The countdown clock now shows the time above the countdown.
+- Opening settings now checks for updates straight away, every time.

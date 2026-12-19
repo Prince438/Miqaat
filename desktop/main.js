@@ -148,7 +148,7 @@ function setupUpdates() {
   updater.on('download-progress', p => send('upd', { state: 'downloading', percent: Math.round(p.percent || 0) }));
   updater.on('update-downloaded', i => send('upd', { state: 'ready', version: i.version }));
   updater.on('error', e => send('upd', updError(e)));
-  // Check shortly after opening, every 3 hours, and when settings are opened if the last check was over 30 minutes ago.
+  // Check shortly after opening, every 3 hours, and each time settings are opened.
   autoCheck = (minGap = 0) => {
     if (!prefs.autoCheck || Date.now() - lastCheck < minGap) return;
     lastCheck = Date.now();
@@ -188,7 +188,8 @@ function wireIpc() {
     return displayList();
   });
 
-  ipcMain.on('upd:auto', () => autoCheck(30 * 60 * 1000));
+  // Opening settings checks right away (a few seconds' gap only stops two screens checking at once).
+  ipcMain.on('upd:auto', () => autoCheck(5 * 1000));
   ipcMain.handle('upd:check', async () => {
     lastCheck = Date.now();
     if (!updater) { send('upd', { state: app.isPackaged ? 'error' : 'dev', message: 'Updates work in the installed app.' }); return; }
