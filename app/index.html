@@ -243,8 +243,21 @@
             <div class="rowbtns"><button type="button" class="btn" id="rmNewPin">New PIN</button></div>
           </div>
         </div>
-        <p class="hint" id="rmNoNet" hidden>This computer isn't on a network right now. Connect it to the masjid Wi-Fi or cable to use the phone remote.</p>
+        <p class="hint" id="rmNoNet" hidden>This computer isn't on a network right now. Connect it to the masjid Wi-Fi, a cable or a phone's hotspot to use the phone remote.</p>
         <p class="hint">Only people who know the PIN can change anything. Make a new PIN to lock out phones that used the old one.</p>
+        <details class="rm-help"><summary>No Wi-Fi at the masjid?</summary>
+          <p class="hint">The phone remote only needs the phone and this computer on the same local network. That network doesn't need internet. There are two ways to make one.</p>
+          <h5 class="rm-h">With a phone's hotspot</h5>
+          <div class="rm-diagram" role="img" aria-label="A phone's hotspot, with this computer connected to it"><span class="rm-node"><svg viewBox="0 0 24 40"><rect x="2" y="1.5" width="20" height="37" rx="4"/><path d="M9 34h6"/></svg><span>Phone, hotspot on</span></span><span class="rm-link wifi" aria-hidden="true"><svg viewBox="0 0 60 20"><path d="M6 10h48"/></svg></span><span class="rm-node"><svg viewBox="0 0 48 40"><rect x="2" y="2" width="44" height="28" rx="3"/><path d="M18 38h12M24 30v8"/></svg><span>This computer</span></span></div>
+          <ol class="rm-steps"><li>On the phone, turn on its hotspot.</li><li>On this computer, connect to the phone's hotspot like any Wi-Fi network.</li><li>Close and open settings again. The new address appears above.</li><li>On that phone, open the address or scan the code, then type the PIN.</li></ol>
+          <p class="hint">Good for now and then. The hotspot has to be on each time.</p>
+          <h5 class="rm-h">With a Wi-Fi router</h5>
+          <div class="rm-diagram" role="img" aria-label="A Wi-Fi router with no internet, with phones on its Wi-Fi and this computer on a cable"><span class="rm-node"><svg viewBox="0 0 24 40"><rect x="2" y="1.5" width="20" height="37" rx="4"/><path d="M9 34h6"/></svg><span>Phones</span></span><span class="rm-link wifi" aria-hidden="true"><svg viewBox="0 0 60 20"><path d="M6 10h48"/></svg></span><span class="rm-node"><svg viewBox="0 0 48 40"><rect x="3" y="22" width="42" height="14" rx="4"/><path d="M12 22 8 6M36 22l4-16"/><circle cx="12" cy="29" r="1.6" class="f"/><circle cx="18" cy="29" r="1.6" class="f"/></svg><span>Router, no internet</span></span><span class="rm-link cable" aria-hidden="true"><svg viewBox="0 0 60 20"><path d="M6 10h48"/></svg></span><span class="rm-node"><svg viewBox="0 0 48 40"><rect x="2" y="2" width="44" height="28" rx="3"/><path d="M18 38h12M24 30v8"/></svg><span>This computer</span></span></div>
+          <p class="hint">A basic Wi-Fi router with nothing plugged into its internet port gives the masjid a local network that stays on. Connect this computer to it with a cable or its Wi-Fi, and phones join its Wi-Fi. Best if the remote is used often.</p>
+          <h5 class="rm-h">If it doesn't connect</h5>
+          <p class="hint">If the page won't open, open the network in this computer's Wi-Fi settings and set it to a private network.</p>
+          <p class="hint">The remote uses no mobile data. To stop Windows using data on a phone's hotspot, set it as a metered connection in the same place.</p>
+        </details>
       </div>
     </section>
 

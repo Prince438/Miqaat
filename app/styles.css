@@ -1454,3 +1454,23 @@ body.side-half:not(.portrait)[data-clock="analogue"] .core{top:49.5rem;bottom:au
 body.side-half:not(.portrait)[data-clock="analogue"] #nextLabel{font-size:3.4rem}
 body.side-half:not(.portrait)[data-clock="analogue"] #countdown{font-size:8rem}
 body.rtl #dayBox{direction:rtl}body.rtl .db-head i{background:linear-gradient(270deg,var(--line),transparent)}body.rtl .db-mark::before{margin:0 .4rem 0 0}
+.rm-help{margin-top:10px;border:1px solid #e3d7bb;border-radius:12px;background:#fffdf7;padding:0 14px}
+.rm-help summary{cursor:pointer;padding:10px 0;font-weight:600;color:#14463a;list-style:none;display:flex;align-items:center;gap:8px}
+.rm-help summary::-webkit-details-marker{display:none}
+.rm-help summary::after{content:"";margin-inline-start:auto;width:8px;height:8px;border-right:2px solid #8a6a24;border-bottom:2px solid #8a6a24;transform:rotate(45deg);transition:transform .2s}
+.rm-help[open] summary::after{transform:rotate(225deg)}
+.rm-help summary:focus-visible{outline:3px solid #b8893a;outline-offset:2px;border-radius:8px}
+.rm-help[open]{padding-bottom:12px}
+.rm-steps{margin:6px 0 10px;padding-left:22px;font-size:14px;line-height:1.5;color:#1f2623}
+.rm-steps li{margin:4px 0}
+.rm-h{margin:14px 0 6px;font:600 15px "El Messiri",sans-serif;color:#8a6a24}
+.rm-diagram{display:flex;align-items:flex-start;justify-content:center;gap:4px;padding:14px 10px 10px;margin:4px 0 8px;border-radius:10px;background:linear-gradient(180deg,#f6efdc,#fbf7ec);box-shadow:inset 0 0 0 1px #eadfc2}
+.rm-node{display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;text-align:center;font-size:12.5px;line-height:1.3;color:#3d4a44}
+.rm-node svg{height:40px;width:auto;fill:#fffdf7;stroke:#14463a;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.rm-node svg .f{fill:#1d6b4f;stroke:none}
+.rm-link{flex:0 1 70px;min-width:40px;display:flex;align-items:center;height:40px}
+.rm-link svg{width:100%;height:20px;fill:none;stroke-width:2.4;stroke-linecap:round}
+.rm-link.wifi svg{stroke:#b8893a;stroke-dasharray:2 6}
+.rm-link.cable svg{stroke:#14463a}
+@media (prefers-reduced-motion:no-preference){.rm-help[open] .rm-link.wifi svg path{animation:rmWave 1.6s linear infinite}}
+@keyframes rmWave{to{stroke-dashoffset:-16}}

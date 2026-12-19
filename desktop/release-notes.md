@@ -1,1 +1,1 @@
-- Opening settings now checks for updates straight away, every time.
+- No Wi-Fi at the masjid? The Phone remote section now explains how to use a phone's hotspot or a Wi-Fi router with no internet, with a diagram for each.
