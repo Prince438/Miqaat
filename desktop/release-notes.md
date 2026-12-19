@@ -3,3 +3,4 @@
 - While the month pages show, the dashboard turns into one column beside them: the clock on top, the times beneath it, and a box with today's janazah, nikah and timed notices when there are any. Each part glides into place.
 - Starting with Windows is now off by default. The welcome steps ask whether you want it on.
 - The Adhaan and Jamaat labels on the pillars and arches tables now follow the screen language.
+- The countdown clock now shows the time above the countdown, which stays in the centre.
