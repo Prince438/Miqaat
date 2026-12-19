@@ -39,6 +39,7 @@ const DEFAULTS = {
   jumuah: { show: true, adhaan: '12:30', khutbah: '12:45', salaah: '13:15', khutbahShow: true },
   hijri: { adjust: 0, atMaghrib: true, extra30: null, follow: 'local' },
   display: { theme: 'midnight', clock: 'analogue', h24: false, seconds: true, nightDim: false, shift: true, lang: 'en', arDigits: false, depth: true, noticeAnim: 'sweep', roll: true, sky: true, shimmer: true, table: 'rows', tdepth: true, tintro: true, tlight: true, tprog: true, colOp: 90, backOn: true, backOp: 30, backCol: 100, pstyle: 'scroll', panim: 'twin', pspeed: 'slowest', pglow: 'bright' },
+  posters: { list: [], secs: 20, after: 5, every: 15 },
   newMonth: { show: false, days: 3, after: 10, off: null, custom: null }, // off and custom are keyed by month, so they are kept whole
   notify: { begins: true, before: 10, seconds: 45, chime: false, timed: [], janazahEvery: 10, nikahEvery: 15, nikahSeconds: 60, janazahSeconds: 60 },
   janazah: [],
@@ -60,7 +61,7 @@ function load() {
 }
 let S = load();
 let rev = 0;
-let remotePush = null;
+let remotePush = null, REMOTE = null;
 function save() { rev++; if (remotePush) { remotePush(); return; } try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* storage unavailable: keep running with in-memory settings */ } }
 const getPath = (o, p) => p.split('.').reduce((a, k) => (a == null ? a : a[k]), o);
 function setPath(o, p, v) { const ks = p.split('.'); const last = ks.pop(); ks.reduce((a, k) => a[k], o)[last] = v; }
@@ -714,6 +715,7 @@ function render() {
   clockLive();
   showAlert(st, now);
   showBanner(st, now);
+  ppSweep(now);
   nightDim(st, now);
 }
 
@@ -854,8 +856,12 @@ function showBanner(st, now) {
   let e = eventsForDay(now).filter(x => x.kind !== 'alert' && now >= x.at && now < x.end).sort((x, y) => x.at - y.at)[0];
   // the new Islamic month pages come before the regular janazah and nikah rotation, after anything with a set time
   const mo = !e && $('#alert').hidden ? monthEvent(st, now) : null;
+  // posters come after the month pages, and also before the janazah and nikah rotation
+  const po = !e && !mo && $('#alert').hidden ? posterEvent(st, now) : null;
+  sideLayout(!!mo || !!(po && po.side), now);
   monthPanel(mo, st, now);
-  if (mo) { nikahPanel(null, now); janazahPanel(null, now); box.classList.remove('in'); holdTicker(false); return; }
+  posterPanel(po, st, now);
+  if (mo || po) { nikahPanel(null, now); janazahPanel(null, now); box.classList.remove('in'); holdTicker(false); return; }
   if (!e) { // nothing with a set time is due: a regular janazah or nikah slide-in may take the gap
     for (const key of Object.keys(SPECIAL)) {
       const list = specialActive(key, now), every = +N[SPECIAL[key].every] || 0;
@@ -972,7 +978,6 @@ function sideLayout(on, now) {
 }
 function monthPanel(ev, st, now) {
   const box = $('#monthPanel'), on = !!ev;
-  sideLayout(on, now);
   box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
   if (!on) { if (mpShown) { mpShown = ''; clearTimeout(mpTimer); } return; }
   if (mpShown === ev.id) return; mpShown = ev.id;
@@ -996,6 +1001,176 @@ function monthPanel(ev, st, now) {
   requestAnimationFrame(() => show(i, pages[i].s - elapsed));
 }
 
+
+
+/* ---------------- posters ---------------- */
+/* Pictures the masjid adds (an Eid programme, a class flyer). In the Windows app they are kept on the computer
+   and can come from a phone through the phone remote; in a browser they stay in that browser. A portrait poster
+   fills the left half beside the clock column; a landscape poster fills the screen with the time along the bottom. */
+const PP_MAX = 20, ppBroken = new Set(), ppWeb = new Map(), ppWebWait = new Set();
+let ppShown = '', ppPreview = null;
+const ppDB = (() => {
+  let p = null;
+  const db = () => p || (p = new Promise((ok, bad) => { const r = indexedDB.open('miqaat-posters', 1); r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error); }));
+  const run = (mode, fn) => db().then(d => new Promise((ok, bad) => { const t = d.transaction('p', mode), q = fn(t.objectStore('p')); t.oncomplete = () => ok(q && q.result); t.onerror = () => bad(t.error); }));
+  return { put: (k, v) => run('readwrite', st => st.put(v, k)), get: k => run('readonly', st => st.get(k)), del: k => run('readwrite', st => st.delete(k)), keys: () => run('readonly', st => st.getAllKeys()) };
+})();
+const PSTORE = {
+  url(id) {
+    if (isDesktop) return 'miqaat://posters/' + id + '.jpg';
+    if (REMOTE) return '/api/posters/' + id + '.jpg?t=' + encodeURIComponent(REMOTE.token());
+    if (ppWeb.has(id)) return ppWeb.get(id);
+    if (!ppWebWait.has(id)) { ppWebWait.add(id); ppDB.get(id).then(b => { if (b) ppWeb.set(id, URL.createObjectURL(b)); else ppBroken.add(id); ppShown = ''; ppList(); }).catch(() => ppBroken.add(id)); }
+    return '';
+  },
+  async add(blob) {
+    if (isDesktop) return shell.posters.add(new Uint8Array(await blob.arrayBuffer()));
+    if (REMOTE) {
+      const r = await fetch('/api/posters', { method: 'POST', headers: { Authorization: 'Bearer ' + REMOTE.token(), 'Content-Type': 'image/jpeg' }, body: blob });
+      if (r.status === 401) { REMOTE.relogin(); return { error: 'pin' }; }
+      return r.json();
+    }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join('');
+    await ppDB.put(id, blob); ppWeb.set(id, URL.createObjectURL(blob)); return { id };
+  },
+  remove(id) {
+    if (isDesktop) return shell.posters.remove(id);
+    if (REMOTE) return fetch('/api/posters/' + id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + REMOTE.token() } }).catch(() => {});
+    if (ppWeb.has(id)) { URL.revokeObjectURL(ppWeb.get(id)); ppWeb.delete(id); }
+    return ppDB.del(id).catch(() => {});
+  },
+};
+/* A phone photo can be 12 MB; the screen needs far less. Make it screen sized here so it sends in a moment. */
+async function ppPrep(file) {
+  const src = URL.createObjectURL(file);
+  try {
+    const img = new Image(); img.src = src; await img.decode();
+    const k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight)), w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.86));
+    return blob ? { blob, w, h } : null;
+  } catch (e) { return null; } finally { URL.revokeObjectURL(src); }
+}
+const ppTall = p => !p.w || !p.h || p.h >= p.w * 0.9;
+function ppToday(now, mode) {
+  const d = dayKey(now);
+  return (S.posters.list || []).filter(p => p.on !== false && !ppBroken.has(p.id) && (!p.from || p.from <= d) && (!p.until || p.until >= d)
+    && (!mode || p.mode === mode || p.mode === 'both') && PSTORE.url(p.id));
+}
+/* where the month pages sit after a jamaat today, so the posters can follow them */
+function monthSlot(st, now) {
+  const N = S.newMonth; if (!N || !N.show || !window.HIJRI_INFO) return null;
+  const h = hijriParts(now, st); if (!h || h.d > Math.max(1, +N.days || 3)) return null;
+  return { after: Math.max(0, +N.after || 0) * 60000, dur: monthDur(h) };
+}
+function posterEvent(st, now) {
+  const P = S.posters, secs = Math.max(5, +P.secs || 20) * 1000, portraitScreen = document.body.classList.contains('portrait');
+  const ev = (id, p) => ({ id, p, side: portraitScreen || ppTall(p) });
+  if (ppPreview) {
+    if (Date.now() < ppPreview.until) { const p = (P.list || []).find(x => x.id === ppPreview.id); if (p) return ev('pv' + ppPreview.until, p); }
+    else ppPreview = null;
+  }
+  if (!(P.list || []).length) return null;
+  const A = ppToday(now, 'after');
+  if (A.length) {
+    const ms = monthSlot(st, now);
+    for (const k of PRAYERS) {
+      const j = st.today.jamaat[k.k]; if (!j) continue;
+      let s = j.getTime() + Math.max(0, +P.after || 0) * 60000;
+      if (ms) s = Math.max(s, j.getTime() + ms.after + ms.dur);
+      if (now >= s && now < s + A.length * secs) { const i = Math.floor((now - s) / secs); return ev(dayKey(now) + k.k + i, A[i]); }
+    }
+  }
+  const D = ppToday(now, 'day'), every = Math.max(1, +P.every || 15);
+  if (D.length) {
+    const min = now.getHours() * 60 + now.getMinutes(), slot = Math.floor(min / every);
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, slot * every);
+    if (now - start < secs) return ev(dayKey(now) + 'd' + slot, D[slot % D.length]);
+  }
+  return null;
+}
+function posterPanel(ev, st, now) {
+  const box = $('#posterPanel'), on = !!ev;
+  box.classList.toggle('in', on); box.setAttribute('aria-hidden', on ? 'false' : 'true');
+  if (!on) { ppShown = ''; return; }
+  box.classList.toggle('full', !ev.side); box.classList.toggle('side', !!ev.side);
+  if (!ev.side) { // the time along the bottom of a full screen poster
+    setText($('#ppMasjid'), S.masjid.name || '');
+    setText($('#ppTime'), dg(fmt(now)));
+    setText($('#ppNext'), ($('#nextLabel').textContent || '') + '  ' + ($('#countdown').textContent || ''));
+  }
+  if (ppShown === ev.id) return; ppShown = ev.id;
+  const url = PSTORE.url(ev.p.id), img = $('#ppImg');
+  $('#ppBack').style.backgroundImage = `url("${url}")`;
+  img.onerror = () => { ppBroken.add(ev.p.id); ppShown = ''; };
+  img.classList.remove('show'); img.alt = ev.p.name || '';
+  img.onload = () => requestAnimationFrame(() => img.classList.add('show'));
+  img.src = url;
+}
+
+/* settings: the list of posters */
+function ppStatus(p) {
+  const d = dayKey(clock());
+  if (ppBroken.has(p.id)) return ['bad', 'Picture missing'];
+  if (p.on === false) return ['off', 'Hidden'];
+  if (p.until && p.until < d) return ['off', 'Ended'];
+  if (p.from && p.from > d) return ['new', 'Starts later'];
+  return ['ok', 'Showing'];
+}
+function ppList() {
+  const box = $('#ppList'); if (!box) return;
+  const list = S.posters.list || [];
+  $('#ppCount').innerHTML = `<span class="notr">${list.length} / ${PP_MAX}</span> <span>posters</span>`;
+  $('#ppAdd').classList.toggle('off', list.length >= PP_MAX);
+  box.innerHTML = list.length ? list.map(p => { const [c, t] = ppStatus(p), url = PSTORE.url(p.id);
+    return `<div class="pp-card" data-id="${p.id}">
+      <div class="pp-thumb ${ppTall(p) ? 'tall' : 'wide'}">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : ''}</div>
+      <div class="pp-fields">
+        <div class="pp-top"><input type="text" class="pp-name" maxlength="60" placeholder="Name, for example Eid programme" value="${esc(p.name || '')}" aria-label="Poster name"><span class="jz-chip ${c}">${t}</span></div>
+        <div class="pp-shape">${ppTall(p) ? 'Portrait: shows beside the clock and times' : 'Landscape: fills the screen with the time along the bottom'}</div>
+        <label class="check"><input type="checkbox" class="pp-on"${p.on === false ? '' : ' checked'}>Show on the screen</label>
+        <div class="pp-grid">
+          <label><span>When</span><select class="pp-mode"><option value="after"${p.mode === 'after' ? ' selected' : ''}>After each salaah</option><option value="day"${p.mode === 'day' ? ' selected' : ''}>Through the day</option><option value="both"${p.mode === 'both' ? ' selected' : ''}>Both</option></select></label>
+          <label><span>From</span><input type="date" class="pp-from" value="${esc(p.from || '')}"></label>
+          <label><span>Until</span><input type="date" class="pp-until" value="${esc(p.until || '')}"></label>
+        </div>
+        <div class="rowbtns"><button type="button" class="btn pp-prev">Preview on the screen</button><button type="button" class="btn pp-del">Remove</button></div>
+      </div></div>`; }).join('') : `<p class="pp-empty">No posters yet. Add a photo or picture of a poster, and it shows on the screen.</p>`;
+}
+function ppMsg(t, bad) { const m = $('#ppMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); m.hidden = !t; }
+async function ppAddFiles(files) {
+  files = [...files].filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name));
+  if (!files.length) return ppMsg("That file isn't a picture. Choose a photo or an image file.", true);
+  let added = 0, err = '';
+  for (const f of files) {
+    if ((S.posters.list || []).length >= PP_MAX) { err = "There's room for 20 posters. Remove one to add another."; break; }
+    ppMsg(files.length > 1 ? 'Adding the posters...' : 'Adding the poster...');
+    const pic = await ppPrep(f);
+    if (!pic) { err = "Miqaat couldn't open that picture. Try a JPEG or PNG."; continue; }
+    let out; try { out = await PSTORE.add(pic.blob); } catch (e) { out = { error: 'net' }; }
+    if (!out || out.error) { err = out && out.error === 'full' ? "There's room for 20 posters. Remove one to add another." : out && out.error === 'pin' ? 'Type the PIN again, then add the poster.' : "Couldn't save the poster. Check the connection to the masjid screen and try again."; if (out && (out.error === 'full' || out.error === 'pin')) break; continue; }
+    S.posters.list = (S.posters.list || []).concat([{ id: out.id, w: out.w || pic.w, h: out.h || pic.h, name: f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').slice(0, 60), on: true, mode: 'after', from: '', until: '' }]);
+    added++; changed(); ppList();
+  }
+  ppMsg(err || (added === 1 ? 'Poster added.' : 'Posters added.'), !!err);
+}
+function ppEdit(id, fn) { S.posters.list = (S.posters.list || []).map(p => (p.id === id ? Object.assign({}, p, fn(p)) : p)); save(); render(); }
+/* a poster whose until date passed more than a week ago is removed, with its picture */
+/* tidy pictures no poster uses any more, after a reset or a settings file from elsewhere */
+function ppTidy() {
+  if (REMOTE) return; const keep = (S.posters.list || []).map(p => p.id);
+  if (isDesktop) { if (shell.posters) shell.posters.prune(keep); return; }
+  ppDB.keys().then(ks => ks.forEach(k => { if (!keep.includes(k)) ppDB.del(k); })).catch(() => {});
+}
+setTimeout(() => { try { ppTidy(); } catch (e) { /* storage unavailable */ } }, 30000);
+let ppSwept = '';
+function ppSweep(now) {
+  const d = dayKey(now); if (ppSwept === d || REMOTE) return; ppSwept = d;
+  const cut = dayKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 7)), old = (S.posters.list || []).filter(p => p.until && p.until < cut);
+  if (!old.length) return;
+  old.forEach(p => PSTORE.remove(p.id)); S.posters.list = S.posters.list.filter(p => !old.includes(p)); save();
+}
 
 /* settings: one fold per month, tick what shows on its pages */
 function nmPicker() {
@@ -1420,7 +1595,7 @@ const shell = window.shell || {
   getPrefs: async () => ({}), setPrefs() {}, quit() {},
 };
 
-function fillForm() { nmPicker();
+function fillForm() { nmPicker(); ppList();
   $$('#settings [data-bind]').forEach(inp => {
     const v = getPath(S, inp.dataset.bind);
     if (inp.type === 'checkbox') inp.checked = !!v;
@@ -1904,6 +2079,7 @@ const PANE_INFO = {
   janazah: ['Notifications', 'Janazah notices for the screen.'],
   nikah: ['Notifications', 'Nikah announcements for the screen.'],
   newmonth: ['Notifications', 'Pages about the new Islamic month, shown after each salaah.'],
+  posters: ['Posters', 'Pictures of posters and flyers to show on the screen.'],
   backup: ['Backup', 'Copy your settings to another computer, or start again.'],
   updates: ['Updates', 'Check for new versions of Miqaat for Windows and install them when it suits you.'],
 };
@@ -2035,6 +2211,30 @@ function wire() {
   $('#jzList').onclick = cardClick; $('#nkList').onclick = cardClick;
   const sumKey = ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('jz-sum')) { ev.preventDefault(); cardClick({ target: ev.target }); } };
   $('#jzList').onkeydown = sumKey; $('#nkList').onkeydown = sumKey;
+  $('#ppFile').onchange = e => { const f = e.target.files; ppAddFiles(f).finally(() => { e.target.value = ''; }); };
+  $('#ppList').addEventListener('input', e => { const c = e.target.closest('.pp-card'); if (c && e.target.classList.contains('pp-name')) ppEdit(c.dataset.id, () => ({ name: e.target.value })); });
+  $('#ppList').addEventListener('change', e => {
+    const c = e.target.closest('.pp-card'); if (!c) return; const id = c.dataset.id, t = e.target;
+    if (t.classList.contains('pp-on')) ppEdit(id, () => ({ on: t.checked }));
+    else if (t.classList.contains('pp-mode')) ppEdit(id, () => ({ mode: t.value }));
+    else if (t.classList.contains('pp-from')) ppEdit(id, () => ({ from: t.value }));
+    else if (t.classList.contains('pp-until')) ppEdit(id, () => ({ until: t.value }));
+    else return;
+    ppList();
+  });
+  $('#ppList').addEventListener('click', e => {
+    const c = e.target.closest('.pp-card'); if (!c) return; const id = c.dataset.id;
+    const del = e.target.closest('.pp-del'), pv = e.target.closest('.pp-prev');
+    if (del) {
+      if (!del.classList.contains('sure')) { del.classList.add('sure'); del.textContent = tw('Press again to remove'); setTimeout(() => { if (del.isConnected) { del.classList.remove('sure'); del.textContent = tw('Remove'); } }, 4000); return; }
+      PSTORE.remove(id); S.posters.list = (S.posters.list || []).filter(p => p.id !== id); changed(); ppList(); ppMsg('Poster removed.');
+    }
+    if (pv) {
+      const ms = Math.max(5, +S.posters.secs || 20) * 1000;
+      ppPreview = { id, until: Date.now() + ms }; ppShown = ''; closeSettings(); render();
+      setTimeout(() => { openSettings(); $('[data-tab="posters"]').click(); const k = $('.pp-card[data-id="' + id + '"]'); if (k) k.scrollIntoView({ block: 'center' }); }, ms + 1200);
+    }
+  });
   nmPicker();
   $('#nmMonths').onchange = ev => { const c = ev.target.closest('input[data-m]'); if (!c) return; const m = c.dataset.m;
     nmSet(m, $$('input[data-m="' + m + '"]', $('#nmMonths')).filter(x => !x.checked).map(x => x.dataset.id)); };
@@ -2087,14 +2287,14 @@ function wire() {
   $('#bkSave').onclick = () => download('miqaat-settings.json', JSON.stringify(S, null, 1), 'application/json', $('#bkStatus'));
   $('#bkLoad').onclick = () => $('#bkFile').click();
   $('#bkFile').onchange = e => readFile(e.target, text => {
-    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.masjid) throw 0; S = merge(DEFAULTS, o); changed(); fillForm(); setText($('#bkStatus'), 'Settings loaded.'); }
+    try { const o = JSON.parse(text); if (!o || typeof o !== 'object' || !o.masjid) throw 0; S = merge(DEFAULTS, o); changed(); fillForm(); ppTidy(); setText($('#bkStatus'), 'Settings loaded.'); }
     catch (err) { setText($('#bkStatus'), 'That file is not a Miqaat settings file.'); }
   });
   let resetArmed = 0;
   $('#bkWelcome').onclick = () => { closeSettings(); welcome(true); };
   $('#bkReset').onclick = e => {
     if (Date.now() - resetArmed > 4000) { resetArmed = Date.now(); e.target.textContent = 'Click again to reset everything'; setTimeout(() => { e.target.textContent = 'Reset all settings'; }, 4000); return; }
-    S = merge(DEFAULTS, {}); changed(); fillForm(); e.target.textContent = 'Reset all settings'; setText($('#bkStatus'), 'All settings reset.');
+    S = merge(DEFAULTS, {}); changed(); fillForm(); ppTidy(); e.target.textContent = 'Reset all settings'; setText($('#bkStatus'), 'All settings reset.');
   };
 
   document.addEventListener('keydown', e => {
@@ -2490,6 +2690,7 @@ if (!isDesktop && new URLSearchParams(location.search).get('remote') && location
     if (r.status === 401) return login();
     const j = await r.json();
     remotePush = () => { clearTimeout(timer); timer = setTimeout(push, 500); };
+    REMOTE = { token: () => token, relogin: () => login() };
     S = merge(DEFAULTS, j.settings || {}); rowsSig = ''; dialSig = ''; render(); openSettings();
     bar('Connected to the masjid screen');
   };
@@ -2524,7 +2725,7 @@ if (!isDesktop) {
   ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, wake, { passive: true }));
 }
 /* Pick up a new version overnight. The site build stamps BUILD; between 1 and 2 am the screen checks once and reloads if there is a newer one. */
-const BUILD = '20261219050347';
+const BUILD = '20261219172832';
 if (!isDesktop && !/^__/.test(BUILD) && /^https?:$/.test(location.protocol)) {
   let checked = '';
   setInterval(() => {

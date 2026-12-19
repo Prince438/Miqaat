@@ -1474,3 +1474,52 @@ body.rtl #dayBox{direction:rtl}body.rtl .db-head i{background:linear-gradient(27
 .rm-link.cable svg{stroke:#14463a}
 @media (prefers-reduced-motion:no-preference){.rm-help[open] .rm-link.wifi svg path{animation:rmWave 1.6s linear infinite}}
 @keyframes rmWave{to{stroke-dashoffset:-16}}
+
+/* ---------------- posters ---------------- */
+#posterPanel{position:fixed;inset:0;z-index:16;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s linear .9s;overflow:hidden;background:#0b0f14}
+#posterPanel.in{opacity:1;visibility:visible;transition:opacity .9s ease}
+#posterPanel.side{right:auto;width:50vw}
+body.portrait #posterPanel.side{width:auto;right:0;bottom:auto;height:50vh}
+.pp-back{position:absolute;inset:-6%;background:center/cover no-repeat;filter:blur(3.2rem) brightness(.42) saturate(1.15);transform:scale(1.08)}
+.pp-img{position:absolute;inset:4.2rem;width:calc(100% - 8.4rem);height:calc(100% - 8.4rem);object-fit:contain;opacity:0;transform:scale(.985);transition:opacity .8s ease,transform 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 1.6rem 3.2rem rgba(0,0,0,.45))}
+.pp-img.show{opacity:1;transform:none}
+#posterPanel.full .pp-img{inset:2.4rem 2.4rem 11rem;width:calc(100% - 4.8rem);height:calc(100% - 13.4rem)}
+.pp-bar{display:none}
+#posterPanel.full .pp-bar{position:absolute;left:0;right:0;bottom:0;height:8.6rem;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3rem;padding:0 9rem 0 4rem;
+  background:linear-gradient(180deg,rgba(8,12,18,.55),rgba(8,12,18,.88));box-shadow:0 -.12rem 0 rgba(226,183,94,.45);color:#f4ecd8}
+.pp-masjid{font:600 3.2rem "El Messiri",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-time{font-size:5.2rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:#f2d58c}
+.pp-next{justify-self:end;font-size:3rem;font-variant-numeric:tabular-nums;white-space:nowrap;opacity:.92}
+body.rtl .pp-next{justify-self:start}
+body.rtl #posterPanel.full .pp-bar{padding:0 4rem 0 9rem}
+@media (prefers-reduced-motion:reduce){#posterPanel,.pp-img{transition:none}}
+
+/* posters in settings */
+.pp-addrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:12px 0 6px}
+.pp-add{position:relative;cursor:pointer}
+.pp-add input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.pp-add.off{opacity:.45;pointer-events:none}
+.pp-add:focus-within{outline:3px solid #b8893a;outline-offset:2px}
+.pp-msg{margin:6px 0;padding:8px 12px;border-radius:10px;background:#eef5ef;color:#14463a;font-size:14px}
+.pp-msg.bad{background:#fbeee9;color:#a23a22}
+#ppList{display:flex;flex-direction:column;gap:12px;margin:10px 0 6px}
+.pp-empty{padding:22px;border:1px dashed #d6c18e;border-radius:12px;text-align:center;color:#6a6f67;font-size:14px;background:#fffdf7}
+.pp-card{display:grid;grid-template-columns:120px 1fr;gap:16px;padding:14px;border:1px solid #e3d7bb;border-radius:14px;background:#fffdf7}
+.pp-thumb{width:120px;height:160px;border-radius:10px;overflow:hidden;background:#efe6cf;display:flex;align-items:center;justify-content:center;align-self:start}
+.pp-thumb.wide{height:90px}
+.pp-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.pp-fields{min-width:0;display:flex;flex-direction:column;gap:8px}
+.pp-top{display:flex;align-items:center;gap:10px}
+.pp-top .pp-name{flex:1;min-width:0;font-weight:600}
+.pp-shape{font-size:13px;color:#6a6f67}
+.pp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pp-grid label:first-child{grid-column:1/-1}
+.pp-grid label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#4b524c;min-width:0}
+.pp-grid select,.pp-grid input{width:100%;min-width:0}
+.pp-card .rowbtns{margin-top:2px}
+.pp-del.sure{background:#a23a22;color:#fff;border-color:#a23a22}
+.jz-chip.bad{color:#a23a22;background:#fbeee9;box-shadow:inset 0 0 0 1px #efc4b6}
+.jz-chip.off{color:#6a6f67;background:#efede6;box-shadow:inset 0 0 0 1px #dcd8cc}
+.pp-h{margin:20px 0 4px;font:600 17px "El Messiri",sans-serif;color:#14463a}
+.s-body .two.pp-three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:640px){.pp-card{grid-template-columns:1fr;gap:12px}.pp-thumb,.pp-thumb.wide{width:100%;height:200px;background:#1d2622}.pp-thumb img{object-fit:contain}.s-body .two.pp-three{grid-template-columns:1fr}}

@@ -17,6 +17,11 @@ contextBridge.exposeInMainWorld('shell', {
     install: () => ipcRenderer.send('upd:install'),
     on: cb => ipcRenderer.on('upd', (e, d) => cb(d)),
   },
+  posters: {
+    add: bytes => ipcRenderer.invoke('posters:add', bytes),
+    remove: id => ipcRenderer.invoke('posters:remove', id),
+    prune: keep => ipcRenderer.invoke('posters:prune', keep),
+  },
   remote: {
     info: () => ipcRenderer.invoke('remote:info'),
     set: on => ipcRenderer.invoke('remote:set', on),

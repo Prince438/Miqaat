@@ -119,6 +119,7 @@
   </footer>
 </div>
 
+<aside id="posterPanel" aria-hidden="true"><div class="pp-back" id="ppBack" aria-hidden="true"></div><img class="pp-img" id="ppImg" alt=""><div class="pp-bar" aria-hidden="true"><span class="pp-masjid" id="ppMasjid"></span><span class="pp-time" id="ppTime"></span><span class="pp-next" id="ppNext"></span></div></aside>
 <aside id="monthPanel" aria-live="polite" aria-hidden="true" dir="ltr" lang="en"><div class="mp-sky" aria-hidden="true"></div><div class="mp-pages" id="mpPages"></div><div class="mp-dots" id="mpDots"></div></aside>
 <aside id="janazahPanel" aria-live="polite" aria-hidden="true">
   <div class="jp-body" id="jpBody"></div>
@@ -159,6 +160,7 @@
     <button data-tab="notify"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Notifications</span></button>
     <button class="sub" data-tab="jamaat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><span>Jamaat alerts</span></button>
     <button data-tab="display"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></svg><span>Display</span></button>
+    <button data-tab="posters"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="10" cy="9" r="1.6"/><path d="M5 17l4.5-4.5 3 3 2-2L19 17"/></svg><span>Posters</span></button>
     <button class="sub" data-tab="messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v10H9l-5 4z"/></svg><span>Messages</span></button>
     <button class="sub" data-tab="janazah"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg><span>Janazah</span></button>
     <button class="sub" data-tab="nikah"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M12 3l2 2-2 2-2-2z"/></svg><span>Nikah</span></button>
@@ -549,6 +551,22 @@
         <p class="upd-msg" id="updMsg" aria-live="polite" hidden></p>
         <p class="hint">Updates never install by themselves. Miqaat restarts after an update and keeps all your settings.</p>
       </div>
+    </section>
+
+    <section data-pane="posters">
+      <h3>Posters</h3>
+      <p class="hint">Put posters and flyers on the screen, such as an Eid programme or a class. A portrait poster shows on the left half, beside the clock and times. A landscape poster fills the screen, with the time and the next jamaat along the bottom.</p>
+      <div class="pp-addrow"><label class="btn primary pp-add" id="ppAdd"><input type="file" id="ppFile" accept="image/*" multiple>Add posters</label><span class="hint" id="ppCount"></span></div>
+      <p class="hint desk">You can also add posters from a phone, with the phone remote in General.</p>
+      <p class="pp-msg" id="ppMsg" role="status" hidden></p>
+      <div id="ppList"></div>
+      <h4 class="pp-h">How long and how often</h4>
+      <div class="two pp-three">
+        <label>Seconds each poster shows<input type="number" min="5" max="120" data-bind="posters.secs"></label>
+        <label>Minutes after each jamaat<input type="number" min="0" max="60" data-bind="posters.after"></label>
+        <label>Through the day, every so many minutes<input type="number" min="1" max="240" data-bind="posters.every"></label>
+      </div>
+      <p class="hint">After each salaah, the posters show one after another, following the new month pages when those are on. Through the day, one poster shows each time, taking turns. Posters wait while a jamaat alert or timed notice is on the screen. A poster is removed a week after its until date.</p>
     </section>
 
     <section data-pane="backup" hidden>

@@ -1,1 +1,1 @@
-- No Wi-Fi at the masjid? The Phone remote section now explains how to use a phone's hotspot or a Wi-Fi router with no internet, with a diagram for each.
+- New: Posters. Add pictures of posters and flyers in Settings, Posters, or straight from a phone with the phone remote. Portrait posters show beside the clock and times; landscape posters fill the screen with the time along the bottom. Choose after each salaah, through the day or both, with from and until dates.

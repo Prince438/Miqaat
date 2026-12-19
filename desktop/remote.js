@@ -5,6 +5,7 @@ const os = require('os');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const posters = require('./posters');
 
 const PORT = 8787;
 const KEY = 'miqaat.settings.v1';
@@ -33,6 +34,14 @@ async function info() {
 }
 
 function json(res, code, obj) { res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(obj)); }
+function raw(req, limit) {
+  return new Promise((ok, bad) => {
+    let n = 0; const parts = [];
+    req.on('data', c => { n += c.length; if (n > limit) { bad(new Error('too big')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => ok(Buffer.concat(parts)));
+    req.on('error', bad);
+  });
+}
 function body(req, limit = 8 * 1024 * 1024) {
   return new Promise((ok, bad) => {
     let n = 0; const parts = [];
@@ -41,7 +50,7 @@ function body(req, limit = 8 * 1024 * 1024) {
     req.on('error', bad);
   });
 }
-const authed = req => tokens.has(String(req.headers.authorization || '').replace(/^Bearer /, ''));
+const authed = (req, u) => tokens.has(String(req.headers.authorization || '').replace(/^Bearer /, '') || (u && u.searchParams.get('t')) || '');
 
 async function handle(req, res) {
   const u = new URL(req.url, 'http://x');
@@ -71,6 +80,23 @@ async function handle(req, res) {
       win.webContents.send('remote:settings', s);
       return json(res, 200, { ok: true });
     }
+  }
+
+  // Posters: the phone sends a picture it has already made screen sized; this computer checks it and keeps it.
+  const pm = u.pathname.match(/^\/api\/posters(?:\/([a-f0-9]{16})(?:\.jpg)?)?$/);
+  if (pm) {
+    if (!authed(req, u)) return json(res, 401, { error: 'pin' });
+    if (req.method === 'POST' && !pm[1]) {
+      let buf; try { buf = await raw(req, 12 * 1024 * 1024); } catch (e) { return json(res, 413, { error: 'size' }); }
+      const out = posters.add(buf);
+      return json(res, out.error ? (out.error === 'full' ? 409 : 400) : 200, out);
+    }
+    if (req.method === 'GET' && pm[1]) {
+      const f = posters.file(pm[1]);
+      return fs.readFile(f, (err, data) => { if (err) return json(res, 404, { error: 'not found' }); res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, max-age=86400' }); res.end(data); });
+    }
+    if (req.method === 'DELETE' && pm[1]) { posters.remove(pm[1]); return json(res, 200, { ok: true }); }
+    return json(res, 405, { error: 'method' });
   }
 
   // The settings page itself, served from the app's own copy of the dashboard.

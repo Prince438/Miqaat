@@ -32,6 +32,7 @@
       "main.js",
       "preload.js",
       "remote.js",
+      "posters.js",
       "app/**/*",
       "!app/presets/**/*.webp.tmp"
     ],

@@ -4,6 +4,7 @@ const { app, BrowserWindow, ipcMain, screen, powerSaveBlocker, protocol, net, sh
 const path = require('path');
 const fs = require('fs');
 const { pathToFileURL } = require('url');
+const posters = require('./posters');
 
 const APP_DIR = path.join(__dirname, 'app');
 const PREFS_FILE = () => path.join(app.getPath('userData'), 'prefs.json');
@@ -40,6 +41,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'miqaat', privileges: { standard
 function serveFiles() {
   protocol.handle('miqaat', req => {
     const u = new URL(req.url);
+    if (u.hostname === 'posters') { const f = posters.file(decodeURIComponent(u.pathname).replace(/^\/+|\.jpg$/g, '')); return f && fs.existsSync(f) ? net.fetch(pathToFileURL(f).toString()) : new Response('Not found', { status: 404 }); }
     let rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
     if (!rel || rel.endsWith('/')) rel += 'index.html';
     const file = path.normalize(path.join(APP_DIR, rel));
@@ -189,6 +191,10 @@ function wireIpc() {
   });
 
   // Opening settings checks right away (a few seconds' gap only stops two screens checking at once).
+  ipcMain.handle('posters:add', (e, bytes) => posters.add(bytes));
+  ipcMain.handle('posters:remove', (e, id) => posters.remove(id));
+  ipcMain.handle('posters:prune', (e, keep) => posters.prune(keep));
+
   ipcMain.on('upd:auto', () => autoCheck(5 * 1000));
   ipcMain.handle('upd:check', async () => {
     lastCheck = Date.now();
