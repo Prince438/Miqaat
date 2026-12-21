@@ -23,7 +23,7 @@
     : '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
   var choose = {
     Instagram: ios ? 'Open in external browser' : 'Open in Chrome',
-    Threads: ios ? 'Open in Safari' : 'Open in browser',
+    Threads: ios ? 'Open in external browser' : 'Open in browser',
     Facebook: ios ? 'Open in external browser' : 'Open in Chrome',
     LinkedIn: ios ? 'Open in Safari' : 'Open in browser',
     TikTok: 'Open in browser',
